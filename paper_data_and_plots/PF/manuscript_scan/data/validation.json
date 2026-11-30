@@ -1,0 +1,22 @@
+{
+  "selected_cells": 48,
+  "target_met": 48,
+  "source_revision": "5e03da7b7241bddcca0d340a4075b25c3a6aafb2",
+  "jobs": {
+    "16": 59708348,
+    "32": 59708350
+  },
+  "max_selected_native_gates": {
+    "16": 753,
+    "32": 1031
+  },
+  "matched_warm_beta_Eh": 0.17997262923745438,
+  "matched_warm_cutoff_delta_F_Eh": 0.3123954957830932,
+  "max_native_gates": null,
+  "main_additional_iteration_limit": 500,
+  "no_optimizer_or_cluster_access": true,
+  "plotting_exports": {
+    "pf_d16.json": "00e1f73cc1714cf11e272e7ed1e188ff123d5c915deccc19ed71ddafbb75eab5",
+    "pf_d32.json": "32e57c27f7aef2f4db5b418e1f5d5bb85142930301e89bec1d3aed4347430713"
+  }
+}

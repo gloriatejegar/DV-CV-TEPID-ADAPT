@@ -1,0 +1,7 @@
+* -text
+*.py diff
+*.md diff
+*.json diff
+*.csv diff
+*.sh diff
+*.slurm diff

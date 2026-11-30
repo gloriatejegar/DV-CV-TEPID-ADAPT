@@ -1,0 +1,9 @@
+# JCH final-circuit gate composition, 17 November 2026
+
+- Analyze the existing four raw JCH result cases in Desktop/TEPID RESULTS/JCH, using the selected final circuits from the archived October 12 source 24727ee0fa59c7c07df9633c1f8ec5398223996f. Do not access clusters, run optimizations, or change scientific repositories.
+- Identify cases explicitly by J/g=0.5 or 1.5 and delta/g=0 or 2. Smaller J/g means stronger local g relative to hopping; do not conflate stronger hopping with stronger light-matter coupling.
+- Count only the selected physical gates in each final winner. Include inherited and accepted rescue gates. Exclude reference loading, weights, discarded trials and continuation-only auxiliary states. Retain zero-angle occurrences in the reported physical gate counts.
+- Primary percentages are 100 times pooled gate occurrences divided by the sum of final Ng over the selected circuits. Report both all six temperatures and the coldest endpoint, and keep detunings separate. Also supply a pooled-by-hopping summary and individual pool-member counts.
+- Check original hashes, case identities, 24 unique cells per case, saved Ng, pool membership, gate-parameter names, target flags and agreement with the existing portable plotting exports. Keep all six gate families and all 18 exact pool entries, including zeros.
+- Preserve all existing Desktop datasets, plotting scripts, PDFs and archives. Add only a gate_composition folder and an index note in its parent's documentation if needed. Copy into Desktop only through an approved filesystem write.
+- Use a standard-library-only reproducible analysis script, a frozen named-gate input with source hashes, a full-precision JSON result and a human-readable text report. The flattened optimizer register [0] is not the physical site; physical indices are encoded in each saved gate name.

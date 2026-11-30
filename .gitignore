@@ -1,0 +1,9 @@
+/runs/
+/.venv/
+/tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mplconfig/
+.cache/
+*.egg-info/

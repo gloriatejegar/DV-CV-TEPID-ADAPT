@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "source_revision": "5e03da7b7241bddcca0d340a4075b25c3a6aafb2",
+  "note": "Recovered archived PF results matching manuscript Table VI and Table VIII; separate from the supplied desktop revision.",
+  "files": {
+    "PF/manuscript_scan/data/pf_d16.json": {
+      "sha256": "00e1f73cc1714cf11e272e7ed1e188ff123d5c915deccc19ed71ddafbb75eab5",
+      "bytes": 38227,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\data\\pf_d16.json"
+    },
+    "PF/manuscript_scan/data/pf_d32.json": {
+      "sha256": "32e57c27f7aef2f4db5b418e1f5d5bb85142930301e89bec1d3aed4347430713",
+      "bytes": 39841,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\data\\pf_d32.json"
+    },
+    "PF/manuscript_scan/data/validation.json": {
+      "sha256": "c870b0ae8e38806d27f9ff7a904b8cd2bfdbbce19f066fdca9130206fa310eec",
+      "bytes": 675,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\data\\validation.json"
+    },
+    "PF/manuscript_scan/pdf/pf_d16_four_panel.pdf": {
+      "sha256": "bf55e2f3d62a870b564f793b8fd66fe357d005cc1afa349440ed31bf5bd1a1a9",
+      "bytes": 65698,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\pdf\\pf_d16_four_panel.pdf"
+    },
+    "PF/manuscript_scan/pdf/pf_d32_four_panel.pdf": {
+      "sha256": "7b81161dfbdfee26db789230bc7c2787dea3600089f139f0571588a37c81e2b5",
+      "bytes": 65537,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\pdf\\pf_d32_four_panel.pdf"
+    },
+    "PF/manuscript_scan/pdf/pf_state_accuracy_cutoffs.pdf": {
+      "sha256": "88263a6901446d9fd3e431fb5187ef70b2c5864aaec019a2136eaabb7cf7e882",
+      "bytes": 81250,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_result_figures_20261026\\pdf\\pf_state_accuracy_cutoffs.pdf"
+    },
+    "PF/manuscript_correlations/data/complex_curves.csv": {
+      "sha256": "5bcb8770e7a64b7a71ce900ba01de521e0621d40d9701081b10be037f606dd02",
+      "bytes": 2127414,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_correlations_20261026\\data\\complex_curves.csv"
+    },
+    "PF/manuscript_correlations/data/correlations.json": {
+      "sha256": "ce7319f7d3eefb559bd3f021fcd7c8e8bd91c6ca11f8889de7c76a9d8016d7d9",
+      "bytes": 38375,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_correlations_20261026\\data\\correlations.json"
+    },
+    "PF/manuscript_correlations/data/correlations.npz": {
+      "sha256": "8ae245771703a0642eb8faa3d3be97f0f188d1423fd93496bf5705616cbe973e",
+      "bytes": 2039164,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_correlations_20261026\\data\\correlations.npz"
+    },
+    "PF/manuscript_correlations/data/error_summary.csv": {
+      "sha256": "77dcea67ee0a7faef6bf2440ec509e11aa74f06f7a592a04b5ea1f4180872de4",
+      "bytes": 3509,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_correlations_20261026\\data\\error_summary.csv"
+    },
+    "PF/manuscript_correlations/data/reconstructed_states.npz": {
+      "sha256": "11c887c642da9b38a70885859e46a307e5882014b468109aa8555d9d5e3da8e2",
+      "bytes": 5879850,
+      "source_path": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pdf\\pf_correlations_20261026\\data\\reconstructed_states.npz"
+    },
+    "PF/manuscript_scan/pdf/pf_d16_free_energy.pdf": {
+      "sha256": "065ca07d4cb4b99ffc89ff5fe162f3649556e55677d954ca4ee13d2cad28086d",
+      "bytes": 46310,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_scan/pdf/pf_d32_free_energy.pdf": {
+      "sha256": "9d1c11aa1b28f9c1fc19a92207e0c8de4b0df1358b4af1c2ac0b7eb2200e46f1",
+      "bytes": 46271,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_scan/pdf/pf_state_accuracy_d16.pdf": {
+      "sha256": "45c5c9c97bf87e6f864629b31cb3f1d1ce3052b081de49636f73603d84c69c0e",
+      "bytes": 67475,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_scan/pdf/pf_state_accuracy_d32.pdf": {
+      "sha256": "d2a500a93cc94348d2956e94d728678ec5df328184191901d525109185e42ce5",
+      "bytes": 67470,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation.pdf": {
+      "sha256": "2f08bfeec49fa70f01df9b8a79ae238b9d6e1c3e2b57075146d9151a26c00930",
+      "bytes": 70687,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation_errors.pdf": {
+      "sha256": "67b0f8ef40788862c729df045ad8a43bd07053b8d26f4867f381053c62ac00bb",
+      "bytes": 70613,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation_errors_beta_2p3626.pdf": {
+      "sha256": "4f443302bc5d69c9dce70411ed7b7b6672a6f1c50b3fef215e41aad1cd58a1a9",
+      "bytes": 65554,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation_errors_beta_4p4361.pdf": {
+      "sha256": "7d9a8c549a7e5cd2cc32a415ed1ad538738662579cd6b4208db03b1d748eb8e4",
+      "bytes": 65537,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation_imaginary.pdf": {
+      "sha256": "3ae28abdcbedec22b5ffc1f66b655d29c15801d581f7f2a270a32ff8245ba7b3",
+      "bytes": 61863,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_correlation_real.pdf": {
+      "sha256": "5d5f8c08a42f2afbc3a68a7998d70863f194f0653d7c49362592c26e3ed427cc",
+      "bytes": 62149,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_dipole_cutoff_check.pdf": {
+      "sha256": "d35381fac9e541b2d50d297099f28626ae3fdff6b14ea5a7b74a2bbfa5704ea8",
+      "bytes": 62205,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/pdf/pf_thermal_correlation_complex_error.pdf": {
+      "sha256": "af1f7f8b065c215d46a00215726dc91f3d755efbae2c487d190739832dff18a0",
+      "bytes": 72049,
+      "generated_from": "Archived manuscript data with the unchanged supplied PF plotting scripts"
+    },
+    "PF/manuscript_correlations/data/MANIFEST.json": {
+      "sha256": "dac459e6dbc718ffc1d11830e3e763bbcf225c697c71eb0c8988017947d435e9",
+      "bytes": 1847,
+      "generated_from": "Hash inventory of archived inputs, generated PDFs, and staged shared scripts"
+    }
+  }
+}

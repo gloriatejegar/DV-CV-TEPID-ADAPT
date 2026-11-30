@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "cases": {
+    "bh_m1": {
+      "model": "bh",
+      "profile": "bh_weak",
+      "description": "Bose-Hubbard, Lambda=-1",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.05980006991740083,
+        0.10299372857008224,
+        0.17738621609338795,
+        0.30551248213641596,
+        0.5261844961618359,
+        0.90624815740739
+      ],
+      "reference_export": "BH/data/bh_lambda_m1.json",
+      "recorded_source_revision": "1760d2b3d6823a6428748f8b098b32774d49dae1",
+      "environment": {
+        "BH_LAMBDA_BH": "-1",
+        "TEPID_BH_RANKS": "3,5,7,9",
+        "TEPID_BH_BETA_COUNT": "6",
+        "TEPID_BH_INITIAL_CIRCUIT": "none",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "bh_m3": {
+      "model": "bh",
+      "profile": "bh_strong",
+      "description": "Bose-Hubbard, Lambda=-3",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.055148236144304974,
+        0.09388021872351154,
+        0.15981463930255757,
+        0.27205644898023773,
+        0.46312848281447905,
+        0.788395174597099
+      ],
+      "reference_export": "BH/data/bh_lambda_m3.json",
+      "recorded_source_revision": "e8d56feed1388a58f12daf66f1c8460d2d1a7de2",
+      "environment": {
+        "BH_LAMBDA_BH": "-3",
+        "TEPID_BH_RANKS": "3,5,7,9",
+        "TEPID_BH_BETA_COUNT": "6",
+        "TEPID_BH_INITIAL_CIRCUIT": "none",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "bh_p1": {
+      "model": "bh",
+      "profile": "bh_weak",
+      "description": "Bose-Hubbard, Lambda=+1",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.06543649131890561,
+        0.11514546153219507,
+        0.2026159570024445,
+        0.356533600940388,
+        0.6273751114182297,
+        1.1039619530638447
+      ],
+      "reference_export": "BH/data/bh_lambda_p1.json",
+      "recorded_source_revision": "1760d2b3d6823a6428748f8b098b32774d49dae1",
+      "environment": {
+        "BH_LAMBDA_BH": "1",
+        "TEPID_BH_RANKS": "3,5,7,9",
+        "TEPID_BH_BETA_COUNT": "6",
+        "TEPID_BH_INITIAL_CIRCUIT": "none",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "bh_p3": {
+      "model": "bh",
+      "profile": "bh_strong",
+      "description": "Bose-Hubbard, Lambda=+3",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.07218233133971808,
+        0.13382013626037678,
+        0.24809158330540226,
+        0.45994149630234465,
+        0.8526939011890018,
+        1.5808247243840015
+      ],
+      "reference_export": "BH/data/bh_lambda_p3.json",
+      "recorded_source_revision": "e8d56feed1388a58f12daf66f1c8460d2d1a7de2",
+      "environment": {
+        "BH_LAMBDA_BH": "3",
+        "TEPID_BH_RANKS": "3,5,7,9",
+        "TEPID_BH_BETA_COUNT": "6",
+        "TEPID_BH_INITIAL_CIRCUIT": "none",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "bkc_um05": {
+      "model": "bkc_kerr",
+      "profile": "bkc_kerr",
+      "description": "BKC+Kerr, U/J=-0.5",
+      "ranks": [
+        3,
+        5,
+        7
+      ],
+      "betas": [
+        0.06877634964803292,
+        0.11447791221927785,
+        0.19054794930453983,
+        0.31716617013959825,
+        0.5279216063367204,
+        0.8787230438683764
+      ],
+      "reference_export": "BKC+Kerr/data/bkc_kerr_um05.json",
+      "recorded_source_revision": null,
+      "reproduction_source_note": "Protocol-matched fixed-BFGS source. Original plotting exports omit the run Git revision.",
+      "environment": {
+        "BKC_KERR_U": "-0.5",
+        "BKC_KERR_CUTOFF": "6",
+        "BKC_KERR_BETA_COUNT": "6",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "bkc_um10": {
+      "model": "bkc_kerr",
+      "profile": "bkc_kerr",
+      "description": "BKC+Kerr, U/J=-1.0",
+      "ranks": [
+        3,
+        5,
+        7
+      ],
+      "betas": [
+        0.060102447128883796,
+        0.10086407501944575,
+        0.16927033948737855,
+        0.2840699012472818,
+        0.47672680895554914,
+        0.8000441066760686
+      ],
+      "reference_export": "BKC+Kerr/data/bkc_kerr_um10.json",
+      "recorded_source_revision": null,
+      "reproduction_source_note": "Protocol-matched fixed-BFGS source. Original plotting exports omit the run Git revision.",
+      "environment": {
+        "BKC_KERR_U": "-1.0",
+        "BKC_KERR_CUTOFF": "6",
+        "BKC_KERR_BETA_COUNT": "6",
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4",
+        "TEPID_LOOKAHEAD_WORKERS": "4"
+      }
+    },
+    "jch_j05_d0": {
+      "model": "jch",
+      "profile": "jch",
+      "description": "JCH, J/g=0.5, delta/g=0",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.14826678437384544,
+        0.2632660376883835,
+        0.467461453978681,
+        0.8300357040907619,
+        1.473831188008215,
+        2.6169698002631776
+      ],
+      "reference_export": "JCH/data/jch_j05_d0.json",
+      "recorded_source_revision": "24727ee0fa59c7c07df9633c1f8ec5398223996f",
+      "arguments": [
+        "--case",
+        "0",
+        "--total-excitation",
+        "3",
+        "--boson-cutoff",
+        "4",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    },
+    "jch_j15_d0": {
+      "model": "jch",
+      "profile": "jch",
+      "description": "JCH, J/g=1.5, delta/g=0",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.06872590951024904,
+        0.1183687864200389,
+        0.20387026811865333,
+        0.35113214792354497,
+        0.6047658957001263,
+        1.0416072432126384
+      ],
+      "reference_export": "JCH/data/jch_j15_d0.json",
+      "recorded_source_revision": "24727ee0fa59c7c07df9633c1f8ec5398223996f",
+      "arguments": [
+        "--case",
+        "1",
+        "--total-excitation",
+        "3",
+        "--boson-cutoff",
+        "4",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    },
+    "jch_j05_d2": {
+      "model": "jch",
+      "profile": "jch",
+      "description": "JCH, J/g=0.5, delta/g=2",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.11620657252206001,
+        0.20864010695065888,
+        0.3745975230455984,
+        0.6725615047018862,
+        1.2075332851354807,
+        2.1680346325447317
+      ],
+      "reference_export": "JCH/data/jch_j05_d2.json",
+      "recorded_source_revision": "24727ee0fa59c7c07df9633c1f8ec5398223996f",
+      "arguments": [
+        "--case",
+        "2",
+        "--total-excitation",
+        "3",
+        "--boson-cutoff",
+        "4",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    },
+    "jch_j15_d2": {
+      "model": "jch",
+      "profile": "jch",
+      "description": "JCH, J/g=1.5, delta/g=2",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.05786650098161772,
+        0.09801150024820507,
+        0.1660071719898097,
+        0.28117497520459533,
+        0.47624066920529096,
+        0.8066335734183667
+      ],
+      "reference_export": "JCH/data/jch_j15_d2.json",
+      "recorded_source_revision": "24727ee0fa59c7c07df9633c1f8ec5398223996f",
+      "arguments": [
+        "--case",
+        "3",
+        "--total-excitation",
+        "3",
+        "--boson-cutoff",
+        "4",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    },
+    "pf_d16": {
+      "model": "pf",
+      "profile": "pf",
+      "description": "H2 Pauli-Fierz, D=16",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.17997262923745438,
+        0.341636926863898,
+        0.648519668193626,
+        1.2310664537780522,
+        2.3368984595933417,
+        4.436067926057149
+      ],
+      "reference_export": "PF/Section V/data/pf_d16.json",
+      "recorded_source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "arguments": [
+        "--photon-cutoff",
+        "16",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      }
+    },
+    "pf_d32": {
+      "model": "pf",
+      "profile": "pf",
+      "description": "H2 Pauli-Fierz, D=32",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.1901094186177943,
+        0.35694602049509266,
+        0.6701954194254607,
+        1.2583468491842853,
+        2.3626493809961477,
+        4.436067926057149
+      ],
+      "reference_export": "PF/Section V/data/pf_d32.json",
+      "recorded_source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "arguments": [
+        "--photon-cutoff",
+        "32",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      }
+    },
+    "pf_rank_scan": {
+      "model": "pf_rank_scan",
+      "profile": "pf",
+      "description": "H2 ranks 3 to 100, reference updates, 10% / 1e-4 Eh target",
+      "ranks": [
+        3,
+        5,
+        7,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "betas": [
+        0.1901094186177943,
+        0.35694602049509266,
+        0.6701954194254607,
+        1.2583468491842853,
+        2.3626493809961477,
+        4.436067926057149
+      ],
+      "reference_export": "PF/rank_scan/data/plotted_results.json",
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "requires": "NERSC compute node for the full grid"
+    },
+    "pf_paper_d16": {
+      "model": "pf",
+      "profile": "pf_manuscript",
+      "dataset": "manuscript",
+      "description": "Paper PF Table VI, D=16, historical native-cost cadence",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.17997262923745438,
+        0.341636926863898,
+        0.648519668193626,
+        1.2310664537780522,
+        2.3368984595933417,
+        4.436067926057149
+      ],
+      "reference_export": "PF/manuscript_scan/data/pf_d16.json",
+      "recorded_source_revision": "5e03da7b7241bddcca0d340a4075b25c3a6aafb2",
+      "arguments": [
+        "--photon-cutoff",
+        "16",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    },
+    "pf_paper_d32": {
+      "model": "pf",
+      "profile": "pf_manuscript",
+      "dataset": "manuscript",
+      "description": "Paper PF Table VI, D=32, historical native-cost cadence",
+      "ranks": [
+        3,
+        5,
+        7,
+        9
+      ],
+      "betas": [
+        0.1901094186177943,
+        0.35694602049509266,
+        0.6701954194254607,
+        1.2583468491842853,
+        2.3626493809961477,
+        4.436067926057149
+      ],
+      "reference_export": "PF/manuscript_scan/data/pf_d32.json",
+      "recorded_source_revision": "5e03da7b7241bddcca0d340a4075b25c3a6aafb2",
+      "arguments": [
+        "--photon-cutoff",
+        "32",
+        "--max-gates",
+        "none"
+      ],
+      "environment": {
+        "TEPID_CANDIDATE_RESTART_WORKERS": "4"
+      },
+      "historical_shared_first_success_ceiling": true
+    }
+  }
+}

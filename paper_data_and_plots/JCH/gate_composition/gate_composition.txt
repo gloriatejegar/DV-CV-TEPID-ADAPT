@@ -1,0 +1,145 @@
+JCH FINAL-CIRCUIT GATE COMPOSITION
+Analysis date: 17 November 2026
+
+Saved raw JCH scans: N_S=3, Q=3, D=4, g=1, periodic boundaries,
+m={3,5,7,9}, six inverse temperatures per case, eta_rank=0.01.
+Source revision: 24727ee0fa59c7c07df9633c1f8ec5398223996f
+
+Coupling labels: J/g=0.5 has stronger local g relative to hopping;
+J/g=1.5 has stronger hopping relative to local g. g itself is fixed.
+Detuning is retained explicitly rather than mixed in the main comparison.
+
+Method: count all occurrences in the selected final circuit for every cell.
+Percentage = 100 * occurrences / sum of selected final physical Ng.
+This is gate-count-weighted, NOT an equal-weight mean of circuit percentages.
+Inherited and accepted rescue gates count; discarded trials, reference loading,
+thermal-weight parameters and continuation-only auxiliary states do not.
+No zero/small-angle pruning is applied. These are logical pool-gate counts,
+not a hardware decomposition or measured gate importance. Each pool gate has
+one variational parameter. A circuit reused at another temperature/rank is
+counted separately as part of that final preparation, not deduplicated.
+Displayed percentages have two decimal places; rounding can affect their sum.
+
+1. ALL SELECTED FINAL CIRCUITS (24 per case: 6 temperatures x 4 ranks)
+
+Gate family                   | J/g=0.5, delta/g=0 | J/g=1.5, delta/g=0 | J/g=0.5, delta/g=2 | J/g=1.5, delta/g=2
+------------------------------+--------------------+--------------------+--------------------+-------------------
+Red-sideband X                | 9.11%              | 9.53%              | 0.00%              | 1.38%             
+Red-sideband Y                | 36.79%             | 39.31%             | 50.40%             | 50.28%            
+Beam-splitter X               | 8.62%              | 5.63%              | 0.00%              | 0.96%             
+Beam-splitter Y               | 32.69%             | 34.69%             | 49.60%             | 45.86%            
+Bosonic number-phase rotation | 5.42%              | 4.30%              | 0.00%              | 0.73%             
+Qubit Z rotation              | 7.37%              | 6.54%              | 0.00%              | 0.79%             
+Total physical gates          | 4928               | 3958               | 3889               | 3033              
+Selected circuits             | 24                 | 24                 | 24                 | 24                
+
+Exact counts underlying the percentages:
+
+Gate family | J/g=0.5, delta/g=0 | J/g=1.5, delta/g=0 | J/g=0.5, delta/g=2 | J/g=1.5, delta/g=2
+------------+--------------------+--------------------+--------------------+-------------------
+JCHRX       | 449                | 377                | 0                  | 42                
+JCHRY       | 1813               | 1556               | 1960               | 1525              
+JCHBSX      | 425                | 223                | 0                  | 29                
+JCHBSY      | 1611               | 1373               | 1929               | 1391              
+JCHN        | 267                | 170                | 0                  | 22                
+JCHZ        | 363                | 259                | 0                  | 24                
+
+2. BOTH DETUNINGS POOLED BY HOPPING (48 final circuits per column)
+
+Gate family                   | J/g=0.5 | J/g=1.5
+------------------------------+---------+--------
+Red-sideband X                | 5.09%   | 5.99%  
+Red-sideband Y                | 42.79%  | 44.07% 
+Beam-splitter X               | 4.82%   | 3.60%  
+Beam-splitter Y               | 40.15%  | 39.54% 
+Bosonic number-phase rotation | 3.03%   | 2.75%  
+Qubit Z rotation              | 4.12%   | 4.05%  
+Total physical gates          | 8817    | 6991   
+
+3. COLDEST-TEMPERATURE ENDPOINT ONLY (4 final circuits per case)
+
+Gate family                   | J/g=0.5, delta/g=0 | J/g=1.5, delta/g=0 | J/g=0.5, delta/g=2 | J/g=1.5, delta/g=2
+------------------------------+--------------------+--------------------+--------------------+-------------------
+Red-sideband X                | 2.51%              | 2.91%              | 0.00%              | 0.00%             
+Red-sideband Y                | 48.53%             | 47.09%             | 50.32%             | 52.65%            
+Beam-splitter X               | 2.29%              | 1.80%              | 0.00%              | 0.00%             
+Beam-splitter Y               | 42.77%             | 44.39%             | 49.68%             | 47.35%            
+Bosonic number-phase rotation | 1.84%              | 1.50%              | 0.00%              | 0.00%             
+Qubit Z rotation              | 2.06%              | 2.30%              | 0.00%              | 0.00%             
+Total physical gates          | 1356               | 998                | 1745               | 849               
+
+Endpoint beta*g values: jch_j05_d0=2.61696980, jch_j15_d0=1.04160724, jch_j05_d2=2.16803463, jch_j15_d2=0.80663357
+
+4. EXACT POOL ELEMENTS, ALL TEMPERATURES (physical sites are in gate names)
+
+Pool member | J/g=0.5, delta/g=0 | J/g=1.5, delta/g=0 | J/g=0.5, delta/g=2 | J/g=1.5, delta/g=2
+------------+--------------------+--------------------+--------------------+-------------------
+JCHRX_0     | 3.02%              | 3.16%              | 0.00%              | 0.43%             
+JCHRX_1     | 3.19%              | 3.23%              | 0.00%              | 0.43%             
+JCHRX_2     | 2.90%              | 3.13%              | 0.00%              | 0.53%             
+JCHRY_0     | 12.93%             | 12.71%             | 17.20%             | 16.25%            
+JCHRY_1     | 11.69%             | 13.72%             | 16.87%             | 17.24%            
+JCHRY_2     | 12.18%             | 12.89%             | 16.33%             | 16.78%            
+JCHN_0      | 1.70%              | 1.21%              | 0.00%              | 0.30%             
+JCHN_1      | 1.89%              | 1.54%              | 0.00%              | 0.20%             
+JCHN_2      | 1.83%              | 1.54%              | 0.00%              | 0.23%             
+JCHZ_0      | 2.44%              | 2.12%              | 0.00%              | 0.30%             
+JCHZ_1      | 2.50%              | 2.12%              | 0.00%              | 0.30%             
+JCHZ_2      | 2.44%              | 2.30%              | 0.00%              | 0.20%             
+JCHBSX_0_1  | 2.80%              | 1.77%              | 0.00%              | 0.30%             
+JCHBSX_0_2  | 2.86%              | 1.92%              | 0.00%              | 0.36%             
+JCHBSX_1_2  | 2.96%              | 1.95%              | 0.00%              | 0.30%             
+JCHBSY_0_1  | 10.82%             | 11.34%             | 15.66%             | 14.90%            
+JCHBSY_0_2  | 10.94%             | 11.52%             | 16.95%             | 15.33%            
+JCHBSY_1_2  | 10.94%             | 11.82%             | 17.00%             | 15.63%            
+
+5. COLDEST ENDPOINT, SEPARATE RANKS
+
+J/g=0.5, delta/g=0, beta*g=2.61696980
+m | Ng  | RX (%) | RY (%) | BSX (%) | BSY (%) | N (%) | Z (%)
+--+-----+--------+--------+---------+---------+-------+------
+3 | 191 | 17.80  | 21.47  | 16.23   | 16.75   | 13.09 | 14.66
+5 | 211 | 0.00   | 53.55  | 0.00    | 46.45   | 0.00  | 0.00 
+7 | 438 | 0.00   | 53.20  | 0.00    | 46.80   | 0.00  | 0.00 
+9 | 516 | 0.00   | 52.52  | 0.00    | 47.48   | 0.00  | 0.00 
+
+J/g=1.5, delta/g=0, beta*g=1.04160724
+m | Ng  | RX (%) | RY (%) | BSX (%) | BSY (%) | N (%) | Z (%)
+--+-----+--------+--------+---------+---------+-------+------
+3 | 140 | 20.71  | 25.00  | 12.86   | 14.29   | 10.71 | 16.43
+5 | 226 | 0.00   | 51.33  | 0.00    | 48.67   | 0.00  | 0.00 
+7 | 272 | 0.00   | 53.68  | 0.00    | 46.32   | 0.00  | 0.00 
+9 | 360 | 0.00   | 48.06  | 0.00    | 51.94   | 0.00  | 0.00 
+
+J/g=0.5, delta/g=2, beta*g=2.16803463
+m | Ng   | RX (%) | RY (%) | BSX (%) | BSY (%) | N (%) | Z (%)
+--+------+--------+--------+---------+---------+-------+------
+3 | 80   | 0.00   | 50.00  | 0.00    | 50.00   | 0.00  | 0.00 
+5 | 223  | 0.00   | 48.88  | 0.00    | 51.12   | 0.00  | 0.00 
+7 | 416  | 0.00   | 49.28  | 0.00    | 50.72   | 0.00  | 0.00 
+9 | 1026 | 0.00   | 51.07  | 0.00    | 48.93   | 0.00  | 0.00 
+
+J/g=1.5, delta/g=2, beta*g=0.80663357
+m | Ng  | RX (%) | RY (%) | BSX (%) | BSY (%) | N (%) | Z (%)
+--+-----+--------+--------+---------+---------+-------+------
+3 | 71  | 0.00   | 56.34  | 0.00    | 43.66   | 0.00  | 0.00 
+5 | 181 | 0.00   | 52.49  | 0.00    | 47.51   | 0.00  | 0.00 
+7 | 260 | 0.00   | 52.69  | 0.00    | 47.31   | 0.00  | 0.00 
+9 | 337 | 0.00   | 51.93  | 0.00    | 48.07   | 0.00  | 0.00 
+
+GATE IDENTITIES
+All gates are U(theta)=exp(-i theta G). Let T_r=a_r sigma_r^+ and
+B_rs=a_r^dagger a_s. JCHRX: G=T+T^dagger; JCHRY: G=-i(T-T^dagger).
+These are the two red-sideband phase quadratures, NOT bare qubit Rx/Ry.
+JCHBSX: G=B+B^dagger; JCHBSY: G=-i(B-B^dagger).
+JCHN: G=N_r. JCHZ: G=sigma_r^+ sigma_r^- - I/2.
+Each family has three distinct site or site-pair pool entries (18 total).
+Every generator preserves the combined excitation number Q.
+The saved register field [0] denotes the encoded sector register, not site 0.
+
+REPRODUCE
+python analyze_gate_composition.py
+Only the Python standard library and adjacent selected_final_circuits.json are needed.
+gate_composition.json also contains full-precision counts and percentages for
+all 96 individual circuits, per-rank groups, endpoints and hopping groups.
+Original source hashes are retained in selected_final_circuits.json.

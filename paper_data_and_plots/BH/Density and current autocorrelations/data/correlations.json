@@ -1,0 +1,282 @@
+{
+  "schema": "cv-tepid.bh-thermal-correlations.v1",
+  "time_points": 2001,
+  "time_max": 20,
+  "time_unit": "tau=t*J/hbar",
+  "correlation": "Tr[rho A(t) A]; unsymmetrized; coherent initial state",
+  "evolution": "Complete N_B=9, N_S=3 periodic 55-state sector; no rank projection",
+  "normalization": "Observable-specific full-Gibbs C_G(0), shared by all three curves",
+  "cases": {
+    "lambda_m3": {
+      "lambda_BH": -3,
+      "beta_J": 0.46312848281447905,
+      "rank": 9,
+      "dimension": 55,
+      "num_physical_gates": 34,
+      "winning_strategy": "fresh_start",
+      "stopping_reason": "rank_error_below_truncation_budget",
+      "tournament_finalized": true,
+      "circuit_optimization_gap": 0.000151044641473419,
+      "rank_truncation_gap": 0.023603119959309637,
+      "rank_target": 0.00023603119959309638,
+      "met_target": true,
+      "optimization_to_truncation_ratio": 0.00639935066778506,
+      "exact_ground_population": 0.675714403197685,
+      "omitted_gibbs_probability": 0.010871747834407253,
+      "production_source_revision": "e8d56feed1388a58f12daf66f1c8460d2d1a7de2",
+      "original_record_sha256": "f044391fb87f595e1ddadc57571e7fe8a534747dabbae1fe89e7f7dcc778819e",
+      "compact_input_sha256": "3e7f4fab63e5f91ed2856bdbda89c6d526da1c964c08eb232f7e619f953bdba3",
+      "checks": {
+        "orthonormality_max_abs": 1.670767243080076e-15,
+        "finite_generator_expm_max_abs": 9.519548347971846e-16,
+        "energy_abs_residual": 0.0,
+        "entropy_abs_residual": 0.0,
+        "free_energy_abs_residual": 0.0,
+        "exact_free_energy_abs_residual": 5.329070518200751e-15,
+        "exact_rank_m_free_energy_abs_residual": 5.329070518200751e-15,
+        "circuit_optimization_gap_abs_residual": 5.329070518200751e-15,
+        "rank_truncation_gap_abs_residual": 0.0
+      },
+      "trace_norm_errors": {
+        "optimization": 0.011408240186009652,
+        "truncation": 0.021743495668814485,
+        "total": 0.022640070595487387
+      },
+      "observables": {
+        "imbalance": {
+          "equal_time_full_gibbs": 6.465735353861267,
+          "sampled_complex_error": {
+            "optimization": {
+              "max_raw": 0.012447432469506471,
+              "rms_raw": 0.007965312858251939,
+              "max_normalized": 0.0019251379446071821,
+              "rms_normalized": 0.0012319268300233074
+            },
+            "truncation": {
+              "max_raw": 0.18631363550076915,
+              "rms_raw": 0.0829443175411984,
+              "max_normalized": 0.02881553687308044,
+              "rms_normalized": 0.012828288354187733
+            },
+            "total": {
+              "max_raw": 0.19248801642192834,
+              "rms_raw": 0.08697024474573921,
+              "max_normalized": 0.029770475574286626,
+              "rms_normalized": 0.013450944090033242
+            }
+          },
+          "refined_grid_complex_error": {
+            "optimization": {
+              "max_raw": 0.01244809646855628,
+              "rms_raw": 0.007965198904779635,
+              "max_normalized": 0.0019252406396624959,
+              "rms_normalized": 0.001231909205814139
+            },
+            "truncation": {
+              "max_raw": 0.18631363550076915,
+              "rms_raw": 0.08294525471274838,
+              "max_normalized": 0.02881553687308044,
+              "rms_normalized": 0.012828433298497808
+            },
+            "total": {
+              "max_raw": 0.19249141634162173,
+              "rms_raw": 0.0869704373680301,
+              "max_normalized": 0.029771001410793585,
+              "rms_normalized": 0.013450973881275903
+            }
+          },
+          "max_normalized_error_sampling_change": 5.258365069586712e-07,
+          "independent_expm_max_abs_residual": 2.3381550598478505e-13
+        },
+        "current": {
+          "equal_time_full_gibbs": 10.00360224745091,
+          "sampled_complex_error": {
+            "optimization": {
+              "max_raw": 0.01805872054386303,
+              "rms_raw": 0.010100177401542202,
+              "max_normalized": 0.001805221768834792,
+              "rms_normalized": 0.0010096540377858287
+            },
+            "truncation": {
+              "max_raw": 0.26396363532496186,
+              "rms_raw": 0.11095988870876525,
+              "max_normalized": 0.026386858333179365,
+              "rms_normalized": 0.011091993260431735
+            },
+            "total": {
+              "max_raw": 0.27498225421818584,
+              "rms_raw": 0.11741523363420463,
+              "max_normalized": 0.027488323447511724,
+              "rms_normalized": 0.011737295299213246
+            }
+          },
+          "refined_grid_complex_error": {
+            "optimization": {
+              "max_raw": 0.018059472253877332,
+              "rms_raw": 0.010100146162594468,
+              "max_normalized": 0.0018052969127675179,
+              "rms_normalized": 0.0010096509150159542
+            },
+            "truncation": {
+              "max_raw": 0.26396363532496186,
+              "rms_raw": 0.11096337824845838,
+              "max_normalized": 0.026386858333179365,
+              "rms_normalized": 0.011092342088744458
+            },
+            "total": {
+              "max_raw": 0.27498384814916277,
+              "rms_raw": 0.11741897464422374,
+              "max_normalized": 0.027488482783212753,
+              "rms_normalized": 0.011737669265503245
+            }
+          },
+          "max_normalized_error_sampling_change": 1.5933570102905081e-07,
+          "independent_expm_max_abs_residual": 3.691272051747733e-13
+        }
+      }
+    },
+    "lambda_p3": {
+      "lambda_BH": 3,
+      "beta_J": 0.45994149630234465,
+      "rank": 9,
+      "dimension": 55,
+      "num_physical_gates": 91,
+      "winning_strategy": "adaptive_rank_continuation",
+      "stopping_reason": "rank_error_below_truncation_budget",
+      "tournament_finalized": true,
+      "circuit_optimization_gap": 0.0011361873991653226,
+      "rank_truncation_gap": 0.11476730430844029,
+      "rank_target": 0.001147673043084403,
+      "met_target": true,
+      "optimization_to_truncation_ratio": 0.009899922334254603,
+      "exact_ground_population": 0.38599060384102113,
+      "omitted_gibbs_probability": 0.05141724551602944,
+      "production_source_revision": "e8d56feed1388a58f12daf66f1c8460d2d1a7de2",
+      "original_record_sha256": "6f2aedea2aa26f99cd1f962f39137207de3e2828be3a918fe3fa0ad322e0ccb2",
+      "compact_input_sha256": "e54bc634759c6006a174a0824996a62425773d571f326d63ee570eed46bed88e",
+      "checks": {
+        "orthonormality_max_abs": 5.14744807288984e-15,
+        "finite_generator_expm_max_abs": 9.519548347971846e-16,
+        "energy_abs_residual": 0.0,
+        "entropy_abs_residual": 0.0,
+        "free_energy_abs_residual": 0.0,
+        "exact_free_energy_abs_residual": 1.0658141036401503e-14,
+        "exact_rank_m_free_energy_abs_residual": 1.0658141036401503e-14,
+        "circuit_optimization_gap_abs_residual": 1.0658141036401503e-14,
+        "rank_truncation_gap_abs_residual": 0.0
+      },
+      "trace_norm_errors": {
+        "optimization": 0.03505562379937902,
+        "truncation": 0.10283449103205877,
+        "total": 0.10417105702975182
+      },
+      "observables": {
+        "imbalance": {
+          "equal_time_full_gibbs": 16.385501398812227,
+          "sampled_complex_error": {
+            "optimization": {
+              "max_raw": 0.2307943065930687,
+              "rms_raw": 0.08771405651426656,
+              "max_normalized": 0.014085275816448242,
+              "rms_normalized": 0.005353150592060911
+            },
+            "truncation": {
+              "max_raw": 0.971845304243206,
+              "rms_raw": 0.4498108659793389,
+              "max_normalized": 0.05931129482028877,
+              "rms_normalized": 0.027451760860485192
+            },
+            "total": {
+              "max_raw": 0.9503347460507362,
+              "rms_raw": 0.4243187261873364,
+              "max_normalized": 0.057998514840664275,
+              "rms_normalized": 0.02589598669333945
+            }
+          },
+          "refined_grid_complex_error": {
+            "optimization": {
+              "max_raw": 0.23080000219213456,
+              "rms_raw": 0.08771938932348308,
+              "max_normalized": 0.014085623416373764,
+              "rms_normalized": 0.005353476051080243
+            },
+            "truncation": {
+              "max_raw": 0.9718923221222551,
+              "rms_raw": 0.44980740952090226,
+              "max_normalized": 0.059314164300929284,
+              "rms_normalized": 0.027451549914335148
+            },
+            "total": {
+              "max_raw": 0.9504089687892899,
+              "rms_raw": 0.42431180928089546,
+              "max_normalized": 0.0580030446220086,
+              "rms_normalized": 0.025895564557557788
+            }
+          },
+          "max_normalized_error_sampling_change": 4.5297813443256896e-06,
+          "independent_expm_max_abs_residual": 6.071084856445162e-13
+        },
+        "current": {
+          "equal_time_full_gibbs": 8.148929318063587,
+          "sampled_complex_error": {
+            "optimization": {
+              "max_raw": 0.1563918002553882,
+              "rms_raw": 0.07115668299021426,
+              "max_normalized": 0.01919169919767463,
+              "rms_normalized": 0.008732028492685843
+            },
+            "truncation": {
+              "max_raw": 0.8267991509108069,
+              "rms_raw": 0.32638827429992917,
+              "max_normalized": 0.10146107772441416,
+              "rms_normalized": 0.040052902849019696
+            },
+            "total": {
+              "max_raw": 0.8138363802928587,
+              "rms_raw": 0.30803214843373905,
+              "max_normalized": 0.09987034474441225,
+              "rms_normalized": 0.03780032154051571
+            }
+          },
+          "refined_grid_complex_error": {
+            "optimization": {
+              "max_raw": 0.15640159600204398,
+              "rms_raw": 0.07115665910875386,
+              "max_normalized": 0.019192901287700622,
+              "rms_normalized": 0.008732025562060302
+            },
+            "truncation": {
+              "max_raw": 0.8267991509108069,
+              "rms_raw": 0.32635414599586837,
+              "max_normalized": 0.10146107772441416,
+              "rms_normalized": 0.04004871477685356
+            },
+            "total": {
+              "max_raw": 0.8138363802928587,
+              "rms_raw": 0.30799512865772355,
+              "max_normalized": 0.09987034474441225,
+              "rms_normalized": 0.03779577863990012
+            }
+          },
+          "max_normalized_error_sampling_change": 1.202090025992364e-06,
+          "independent_expm_max_abs_residual": 1.3069885713686288e-13
+        }
+      }
+    }
+  },
+  "arrays_sha256": "e61da358bdb3f062000572eb4fa539bbacb8688953a4f96547d589eff1f7c8ec",
+  "states_sha256": "c4a2b06d8da5d424b0c0b6bbf8f36f62d000fc467e3f43c676ee6c86ee8ac57e",
+  "postprocessing_code_sha256": {
+    "compute_correlations.py": "8693d140f9b4e18b2f2f14430cab63ee6d3ea80d98af5078fc68394de17cf9ef",
+    "exact_spectral.py": "c437509be79c545b1c2d2eca24a7f2cf3d44822014f6c895d69060f823324ec7",
+    "plot_correlations.py": "70f89696dfa6f55dc2c88dc4820571628a277b3b4eb043a1594708053a530a79",
+    "verify_exports.py": "57cd097fae78bdcc1b14a9ae666dbc51bc447773c6158eaffd4888abbf72d2b9"
+  },
+  "source_report_code_sha256": {
+    "compute_correlations.py": "3bef7cf749a6fdc33477d28f67943a74420f47c72901d6a73ebfe0c68eb47184",
+    "exact_spectral.py": "c437509be79c545b1c2d2eca24a7f2cf3d44822014f6c895d69060f823324ec7",
+    "frozen_circuit.py": "65bf1d64abee88e9e675edd409fa889399da7e3ddbbadbabbddd621cbc7e4678",
+    "plot_correlations.py": "7ef3051f078ac8e29130ab999c82252ea52fac0b1b61c838a83ddfb6a956bcf0"
+  },
+  "packaging_note": "Portable Desktop layout; saved numerical arrays and compact input records copied unchanged."
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "cv-tepid-bkc-cutoff-bundle-v1",
+  "files": {
+    "assemble_data.py": "01e93e332ea9a2e5963f103d33f13fe81031b49b148d0f7725eb708b16accbe2",
+    "data/analysis.json": "2df5d93b8d165c2b87006c074091eb657f3fdafe0e1c3ddd53ecb9f1707277c3",
+    "data/cutoff_curves.npz": "1451e02c66e7286a904bfd6ecd6be497857d722bd69dcd4164325deedb9dbfe6",
+    "data/inputs.json": "79bbb7d5e148d13808c62bf63f4a94bd5f3db17ba6d784162a5daf9579a0973f",
+    "pdf/bkc_thermal_cutoff_checks.pdf": "65c0623454e9a07f3aa48d8cece0c233fb5fb40584ae47a4ec3ac5431b8f00e4",
+    "pdf/bkc_thermal_cutoff_differences.pdf": "32220312f3776de694d4dcabad502686081cacbd04554e84e046856918377887",
+    "plot_results.py": "be5832e1de318212ad37309617fdcaf30359c794d92305fc2c9925b65f173d00",
+    "verify_bundle.py": "1cb55613c405ee74a9930dbf598b69fd80d435fe1718923c9122251a85e4a8ae"
+  }
+}

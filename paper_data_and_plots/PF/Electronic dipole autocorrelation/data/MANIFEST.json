@@ -1,0 +1,26 @@
+{
+  "schema": "cv-tepid.pf-dipole-simple-folder.v1",
+  "files": {
+    "compute_correlations.py": "661c1656c79502b4756a5f97b86d82dc4069ae933dc8a340d32c5f2386e800af",
+    "data/complex_curves.csv": "4ef0cc8773aa4485a6e586db3074869c7673ce8e12b122a0dd55c45d15f008e2",
+    "data/correlations.json": "6275922c5da5ecde155b004a0a5cb44a336e348f6f2f2d4be72b924ab497c262",
+    "data/correlations.npz": "6b4413aeaa59dc7e25eb2049a099109b3a6daaa3d2dd4ce322e1b206dab97cae",
+    "data/error_summary.csv": "ac2b8a26e357ab7e61ee2d3b04fedfc0f470907073915864c0882d1c8f5791d6",
+    "data/reconstructed_states.npz": "c00ce869f252fcf0a57e3e7846940c60e82992b60f28ea4ecd3a66b424c302fc",
+    "data/selected_reported_states.json": "120184bac77a1ec13de940ef65a6a08d6d304d5c41177be4c9de38eaeb41003a",
+    "exact_spectral.py": "ebec1549d3e2f8329373b2fc0dbcaac52ae8e0bf94cbf83af1075de8f02f9b70",
+    "pdf/pf_dipole_correlation.pdf": "d930a89e86e2d91a614db845cbfffbd82094e5a40238908ffb0383d302e5e57d",
+    "pdf/pf_dipole_correlation_errors.pdf": "d6eb194e18c02cd623570cebfab3f91e2f0ec86b3529e7235aab81d95e519b81",
+    "pdf/pf_dipole_correlation_errors_beta_2p3626.pdf": "3dd88a049da9dbb2adced02e315a33fcaa706de6b81ab3b329917ec57799f4bd",
+    "pdf/pf_dipole_correlation_errors_beta_4p4361.pdf": "6641bd4f9a7d3b70d6a6082755d9939f88175b455f6b61e2785cc70c5778c7ad",
+    "pdf/pf_dipole_correlation_imaginary.pdf": "f5c27b049083e2bc68ebfb1ac167799656b4d853fc007e9c3e9d20d06a96c196",
+    "pdf/pf_dipole_correlation_real.pdf": "95ed3322926c29010cea32ece3785275a14566cd3db0fe5d58291d3044a27454",
+    "pdf/pf_dipole_cutoff_check.pdf": "9a59e15066bd47352b5a3b16f9aa423d2583e36aad3dfcdbdb599353e0a28f43",
+    "pdf/pf_thermal_correlation_complex_error.pdf": "59c51a1f8e64d921b7f0fdc2042ed15b68e62498f09311d25103939ea6936d6d",
+    "plot_correlations.py": "7474e589d206caff8ae657003850e80bc11399da96caa5632053d36b6d759c76",
+    "verify_exports.py": "02e4687f1f17c48f63b9b02f9b37dc51194ff79fed8dfbf8879d42486d013155"
+  },
+  "recovery_folder": "C:\\Users\\TESTER\\Documents\\CV_TEPID_ADAPT\\output\\pf_dipole_desktop_before_cleanup_20261026",
+  "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+  "job_id": 61060196
+}

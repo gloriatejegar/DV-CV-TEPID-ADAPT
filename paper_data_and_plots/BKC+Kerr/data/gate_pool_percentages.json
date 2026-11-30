@@ -1,0 +1,583 @@
+{
+  "schema": "cv-tepid.bkc-kerr-finalized-gate-pool-percentages.v1",
+  "counting_method": {
+    "percentage": "100 * gate occurrences / sum of selected final physical gate counts",
+    "aggregation": "Count the saved gate sequence in each selected final rank-temperature circuit once; a gate inherited into another selected circuit is counted there too",
+    "interaction_strength": {
+      "weak": "U/J = -0.5",
+      "strong": "U/J = -1.0"
+    },
+    "ranks": [
+      3,
+      5,
+      7
+    ],
+    "temperatures_per_scan": 6,
+    "gate_cost": "Every BKC+Kerr pool operation counts as one physical gate, including two-parameter BSU and S2U",
+    "included": "All gates retained in selected final circuits, including accepted rescue-block gates",
+    "excluded": "Reference and probability loading, discarded candidate circuits and trial gates",
+    "gate_parameters": "Count saved gates regardless of angle size",
+    "site_indexing": "Zero-based; pair labels use ascending site order"
+  },
+  "pool_operators": [
+    "BSU_0_1",
+    "BSU_0_2",
+    "BSU_1_2",
+    "CK_0_1",
+    "CK_0_2",
+    "CK_1_2",
+    "K_0",
+    "K_1",
+    "K_2",
+    "R_0",
+    "R_1",
+    "R_2",
+    "S2U_0_1",
+    "S2U_0_2",
+    "S2U_1_2",
+    "SU_0",
+    "SU_1",
+    "SU_2"
+  ],
+  "by_strength": {
+    "weak": {
+      "job_id": 2264193,
+      "finalized_circuits": 18,
+      "total_physical_gates": 1488,
+      "families": {
+        "BSU": {
+          "count": 277,
+          "percentage": 18.615591397849464
+        },
+        "S2U": {
+          "count": 369,
+          "percentage": 24.798387096774192
+        },
+        "SU": {
+          "count": 353,
+          "percentage": 23.723118279569892
+        },
+        "R": {
+          "count": 85,
+          "percentage": 5.712365591397849
+        },
+        "K": {
+          "count": 186,
+          "percentage": 12.5
+        },
+        "CK": {
+          "count": 218,
+          "percentage": 14.650537634408602
+        }
+      },
+      "operators": {
+        "BSU_0_1": {
+          "count": 84,
+          "percentage": 5.645161290322581
+        },
+        "BSU_0_2": {
+          "count": 99,
+          "percentage": 6.653225806451613
+        },
+        "BSU_1_2": {
+          "count": 94,
+          "percentage": 6.317204301075269
+        },
+        "CK_0_1": {
+          "count": 77,
+          "percentage": 5.174731182795699
+        },
+        "CK_0_2": {
+          "count": 68,
+          "percentage": 4.56989247311828
+        },
+        "CK_1_2": {
+          "count": 73,
+          "percentage": 4.905913978494624
+        },
+        "K_0": {
+          "count": 64,
+          "percentage": 4.301075268817204
+        },
+        "K_1": {
+          "count": 65,
+          "percentage": 4.368279569892473
+        },
+        "K_2": {
+          "count": 57,
+          "percentage": 3.8306451612903225
+        },
+        "R_0": {
+          "count": 29,
+          "percentage": 1.9489247311827957
+        },
+        "R_1": {
+          "count": 33,
+          "percentage": 2.217741935483871
+        },
+        "R_2": {
+          "count": 23,
+          "percentage": 1.5456989247311828
+        },
+        "S2U_0_1": {
+          "count": 125,
+          "percentage": 8.400537634408602
+        },
+        "S2U_0_2": {
+          "count": 121,
+          "percentage": 8.131720430107526
+        },
+        "S2U_1_2": {
+          "count": 123,
+          "percentage": 8.266129032258064
+        },
+        "SU_0": {
+          "count": 117,
+          "percentage": 7.862903225806452
+        },
+        "SU_1": {
+          "count": 122,
+          "percentage": 8.198924731182796
+        },
+        "SU_2": {
+          "count": 114,
+          "percentage": 7.661290322580645
+        }
+      },
+      "source_root": "/gpfs/scratch/gtejedorgarc/bkck_raw_um05_m357_d528223_20261007",
+      "source_winner_glob": "cells/*/winner.json",
+      "source_summary_sha256": "425683d4b9d8dfe229a468cbd04e47c63168845fdb4ff642aee2c9deda0c1ecb"
+    },
+    "strong": {
+      "job_id": 2264194,
+      "finalized_circuits": 18,
+      "total_physical_gates": 1442,
+      "families": {
+        "BSU": {
+          "count": 285,
+          "percentage": 19.764216366158113
+        },
+        "S2U": {
+          "count": 351,
+          "percentage": 24.34119278779473
+        },
+        "SU": {
+          "count": 331,
+          "percentage": 22.954230235783633
+        },
+        "R": {
+          "count": 77,
+          "percentage": 5.339805825242719
+        },
+        "K": {
+          "count": 181,
+          "percentage": 12.552011095700417
+        },
+        "CK": {
+          "count": 217,
+          "percentage": 15.048543689320388
+        }
+      },
+      "operators": {
+        "BSU_0_1": {
+          "count": 81,
+          "percentage": 5.617198335644938
+        },
+        "BSU_0_2": {
+          "count": 96,
+          "percentage": 6.657420249653259
+        },
+        "BSU_1_2": {
+          "count": 108,
+          "percentage": 7.489597780859917
+        },
+        "CK_0_1": {
+          "count": 76,
+          "percentage": 5.270457697642164
+        },
+        "CK_0_2": {
+          "count": 70,
+          "percentage": 4.854368932038835
+        },
+        "CK_1_2": {
+          "count": 71,
+          "percentage": 4.923717059639389
+        },
+        "K_0": {
+          "count": 61,
+          "percentage": 4.230235783633842
+        },
+        "K_1": {
+          "count": 62,
+          "percentage": 4.2995839112343965
+        },
+        "K_2": {
+          "count": 58,
+          "percentage": 4.0221914008321775
+        },
+        "R_0": {
+          "count": 23,
+          "percentage": 1.59500693481276
+        },
+        "R_1": {
+          "count": 26,
+          "percentage": 1.8030513176144245
+        },
+        "R_2": {
+          "count": 28,
+          "percentage": 1.941747572815534
+        },
+        "S2U_0_1": {
+          "count": 121,
+          "percentage": 8.39112343966713
+        },
+        "S2U_0_2": {
+          "count": 117,
+          "percentage": 8.11373092926491
+        },
+        "S2U_1_2": {
+          "count": 113,
+          "percentage": 7.836338418862691
+        },
+        "SU_0": {
+          "count": 109,
+          "percentage": 7.558945908460472
+        },
+        "SU_1": {
+          "count": 117,
+          "percentage": 8.11373092926491
+        },
+        "SU_2": {
+          "count": 105,
+          "percentage": 7.281553398058253
+        }
+      },
+      "source_root": "/gpfs/scratch/gtejedorgarc/bkck_raw_um10_m357_d528223_20261007",
+      "source_winner_glob": "cells/*/winner.json",
+      "source_summary_sha256": "aa0ce21ac2c9df9355000b6b1ef45794c196aed1c559381ffdff3607755252f1"
+    }
+  },
+  "by_interaction": {
+    "-0.5": {
+      "job_id": 2264193,
+      "finalized_circuits": 18,
+      "total_physical_gates": 1488,
+      "families": {
+        "BSU": {
+          "count": 277,
+          "percentage": 18.615591397849464
+        },
+        "S2U": {
+          "count": 369,
+          "percentage": 24.798387096774192
+        },
+        "SU": {
+          "count": 353,
+          "percentage": 23.723118279569892
+        },
+        "R": {
+          "count": 85,
+          "percentage": 5.712365591397849
+        },
+        "K": {
+          "count": 186,
+          "percentage": 12.5
+        },
+        "CK": {
+          "count": 218,
+          "percentage": 14.650537634408602
+        }
+      },
+      "operators": {
+        "BSU_0_1": {
+          "count": 84,
+          "percentage": 5.645161290322581
+        },
+        "BSU_0_2": {
+          "count": 99,
+          "percentage": 6.653225806451613
+        },
+        "BSU_1_2": {
+          "count": 94,
+          "percentage": 6.317204301075269
+        },
+        "CK_0_1": {
+          "count": 77,
+          "percentage": 5.174731182795699
+        },
+        "CK_0_2": {
+          "count": 68,
+          "percentage": 4.56989247311828
+        },
+        "CK_1_2": {
+          "count": 73,
+          "percentage": 4.905913978494624
+        },
+        "K_0": {
+          "count": 64,
+          "percentage": 4.301075268817204
+        },
+        "K_1": {
+          "count": 65,
+          "percentage": 4.368279569892473
+        },
+        "K_2": {
+          "count": 57,
+          "percentage": 3.8306451612903225
+        },
+        "R_0": {
+          "count": 29,
+          "percentage": 1.9489247311827957
+        },
+        "R_1": {
+          "count": 33,
+          "percentage": 2.217741935483871
+        },
+        "R_2": {
+          "count": 23,
+          "percentage": 1.5456989247311828
+        },
+        "S2U_0_1": {
+          "count": 125,
+          "percentage": 8.400537634408602
+        },
+        "S2U_0_2": {
+          "count": 121,
+          "percentage": 8.131720430107526
+        },
+        "S2U_1_2": {
+          "count": 123,
+          "percentage": 8.266129032258064
+        },
+        "SU_0": {
+          "count": 117,
+          "percentage": 7.862903225806452
+        },
+        "SU_1": {
+          "count": 122,
+          "percentage": 8.198924731182796
+        },
+        "SU_2": {
+          "count": 114,
+          "percentage": 7.661290322580645
+        }
+      },
+      "source_root": "/gpfs/scratch/gtejedorgarc/bkck_raw_um05_m357_d528223_20261007",
+      "source_winner_glob": "cells/*/winner.json",
+      "source_summary_sha256": "425683d4b9d8dfe229a468cbd04e47c63168845fdb4ff642aee2c9deda0c1ecb"
+    },
+    "-1.0": {
+      "job_id": 2264194,
+      "finalized_circuits": 18,
+      "total_physical_gates": 1442,
+      "families": {
+        "BSU": {
+          "count": 285,
+          "percentage": 19.764216366158113
+        },
+        "S2U": {
+          "count": 351,
+          "percentage": 24.34119278779473
+        },
+        "SU": {
+          "count": 331,
+          "percentage": 22.954230235783633
+        },
+        "R": {
+          "count": 77,
+          "percentage": 5.339805825242719
+        },
+        "K": {
+          "count": 181,
+          "percentage": 12.552011095700417
+        },
+        "CK": {
+          "count": 217,
+          "percentage": 15.048543689320388
+        }
+      },
+      "operators": {
+        "BSU_0_1": {
+          "count": 81,
+          "percentage": 5.617198335644938
+        },
+        "BSU_0_2": {
+          "count": 96,
+          "percentage": 6.657420249653259
+        },
+        "BSU_1_2": {
+          "count": 108,
+          "percentage": 7.489597780859917
+        },
+        "CK_0_1": {
+          "count": 76,
+          "percentage": 5.270457697642164
+        },
+        "CK_0_2": {
+          "count": 70,
+          "percentage": 4.854368932038835
+        },
+        "CK_1_2": {
+          "count": 71,
+          "percentage": 4.923717059639389
+        },
+        "K_0": {
+          "count": 61,
+          "percentage": 4.230235783633842
+        },
+        "K_1": {
+          "count": 62,
+          "percentage": 4.2995839112343965
+        },
+        "K_2": {
+          "count": 58,
+          "percentage": 4.0221914008321775
+        },
+        "R_0": {
+          "count": 23,
+          "percentage": 1.59500693481276
+        },
+        "R_1": {
+          "count": 26,
+          "percentage": 1.8030513176144245
+        },
+        "R_2": {
+          "count": 28,
+          "percentage": 1.941747572815534
+        },
+        "S2U_0_1": {
+          "count": 121,
+          "percentage": 8.39112343966713
+        },
+        "S2U_0_2": {
+          "count": 117,
+          "percentage": 8.11373092926491
+        },
+        "S2U_1_2": {
+          "count": 113,
+          "percentage": 7.836338418862691
+        },
+        "SU_0": {
+          "count": 109,
+          "percentage": 7.558945908460472
+        },
+        "SU_1": {
+          "count": 117,
+          "percentage": 8.11373092926491
+        },
+        "SU_2": {
+          "count": 105,
+          "percentage": 7.281553398058253
+        }
+      },
+      "source_root": "/gpfs/scratch/gtejedorgarc/bkck_raw_um10_m357_d528223_20261007",
+      "source_winner_glob": "cells/*/winner.json",
+      "source_summary_sha256": "aa0ce21ac2c9df9355000b6b1ef45794c196aed1c559381ffdff3607755252f1"
+    }
+  },
+  "all_finalized": {
+    "finalized_circuits": 36,
+    "total_physical_gates": 2930,
+    "families": {
+      "BSU": {
+        "count": 562,
+        "percentage": 19.18088737201365
+      },
+      "S2U": {
+        "count": 720,
+        "percentage": 24.573378839590443
+      },
+      "SU": {
+        "count": 684,
+        "percentage": 23.344709897610922
+      },
+      "R": {
+        "count": 162,
+        "percentage": 5.5290102389078495
+      },
+      "K": {
+        "count": 367,
+        "percentage": 12.525597269624573
+      },
+      "CK": {
+        "count": 435,
+        "percentage": 14.84641638225256
+      }
+    },
+    "operators": {
+      "BSU_0_1": {
+        "count": 165,
+        "percentage": 5.631399317406143
+      },
+      "BSU_0_2": {
+        "count": 195,
+        "percentage": 6.6552901023890785
+      },
+      "BSU_1_2": {
+        "count": 202,
+        "percentage": 6.8941979522184305
+      },
+      "CK_0_1": {
+        "count": 153,
+        "percentage": 5.221843003412969
+      },
+      "CK_0_2": {
+        "count": 138,
+        "percentage": 4.709897610921502
+      },
+      "CK_1_2": {
+        "count": 144,
+        "percentage": 4.914675767918089
+      },
+      "K_0": {
+        "count": 125,
+        "percentage": 4.266211604095563
+      },
+      "K_1": {
+        "count": 127,
+        "percentage": 4.334470989761092
+      },
+      "K_2": {
+        "count": 115,
+        "percentage": 3.9249146757679183
+      },
+      "R_0": {
+        "count": 52,
+        "percentage": 1.7747440273037542
+      },
+      "R_1": {
+        "count": 59,
+        "percentage": 2.013651877133106
+      },
+      "R_2": {
+        "count": 51,
+        "percentage": 1.7406143344709897
+      },
+      "S2U_0_1": {
+        "count": 246,
+        "percentage": 8.395904436860068
+      },
+      "S2U_0_2": {
+        "count": 238,
+        "percentage": 8.122866894197951
+      },
+      "S2U_1_2": {
+        "count": 236,
+        "percentage": 8.054607508532424
+      },
+      "SU_0": {
+        "count": 226,
+        "percentage": 7.713310580204778
+      },
+      "SU_1": {
+        "count": 239,
+        "percentage": 8.156996587030717
+      },
+      "SU_2": {
+        "count": 219,
+        "percentage": 7.474402730375426
+      }
+    }
+  },
+  "source_validation": "All 18 winner.json records per interaction were counted on SeaWulf. Their selected_gates totals match the local plotting exports' summed num_physical_gates. The source summary CSV hashes match those embedded in the local plotting exports."
+}

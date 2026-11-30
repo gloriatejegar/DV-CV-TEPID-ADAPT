@@ -1,0 +1,976 @@
+{
+  "schema": "cv-tepid.pf-held-out-dipole-correlations.v2-cdz",
+  "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+  "source_files": {
+    "scripts/tepid_pauli_fierz.py": "9d5ab482aaa491fbcc990d755a1527347eb826869f9831c4597f7cc77ff9741a",
+    "scripts/tepid_ho_ansatz.py": "30273896a61439154739609073f98a984745ee5ac7efac2091978ad19b10da29",
+    "scripts/thermal_correlations.py": "ebec1549d3e2f8329373b2fc0dbcaac52ae8e0bf94cbf83af1075de8f02f9b70"
+  },
+  "job_id": 61060196,
+  "native_cost_convention": "declared_native_fermionic_rotations_CDZ_mode_gates_not_CNOT_counts_v2",
+  "selected_record_source_sha256": "b148ce46cb11a638e25027b79a5a5d15e91ce6faa80e192c3808686b5396bffc",
+  "model": "H2/STO-3G PF, R=.74 Angstrom, lambda=.25, omega=1 Eh",
+  "observable": "electronic dipole tensor photon identity",
+  "full_sector": "Ne=2,Sz=0; triplet and both combined parities",
+  "dimension": 128,
+  "photon_cutoff": 32,
+  "ranks": [
+    3,
+    5,
+    7,
+    9
+  ],
+  "betas_Eh": [
+    2.3626493809961477,
+    4.436067926057149
+  ],
+  "time_points": 2001,
+  "time_interval": [
+    0.0,
+    20.0
+  ],
+  "time_unit": "tau=t*Eh/hbar",
+  "correlation_units": "(e*a0)^2",
+  "no_optimization": true,
+  "no_dephasing": true,
+  "cases": {
+    "b0_m3": {
+      "D": 32,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 3,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 47,
+      "logical_pool_operations": 7,
+      "strategy": "fresh_start",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -0.9256553864805989,
+      "entropy": 0.7898729635100037,
+      "free_energy_Eh": -1.2599720099556295,
+      "exact_rank_free_energy_Eh": -1.260187234061707,
+      "exact_full_free_energy_Eh": -1.3001278020982054,
+      "delta_F_opt_Eh": 0.0002152241060775495,
+      "delta_F_trunc_Eh": 0.03994056803649837,
+      "target_Eh": 0.00039940568036498373,
+      "ground_population": 0.6486578727195097,
+      "omitted_gibbs_probability": 0.09004993840761732,
+      "nonstationarity_frobenius": 0.026753872838708462,
+      "mean_dipole": 2.370651396899518e-17,
+      "gram_error": 1.4432899320127035e-15,
+      "checks": {
+        "energy_saved_residual": 1.5543122344752192e-15,
+        "entropy_saved_residual": 0.0,
+        "free_energy_saved_residual": 1.7763568394002505e-15,
+        "exact_rank_saved_residual": 5.329070518200751e-15,
+        "exact_full_saved_residual": 3.774758283725532e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 2.0258072695016063e-13
+      },
+      "equal_time_full_gibbs": 1.2706524195794149,
+      "equal_time_rank": 1.2136446229278754,
+      "equal_time_tepid": 1.2174118238119283,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.004856828516401204,
+          "rms_raw": 0.002616932276253014,
+          "max_normalized": 0.003822310839347247,
+          "rms_normalized": 0.002059518587403483
+        },
+        "truncation": {
+          "max_raw": 0.1618719374453417,
+          "rms_raw": 0.08458599496143104,
+          "max_normalized": 0.12739277472821497,
+          "rms_normalized": 0.06656894809158664
+        },
+        "total": {
+          "max_raw": 0.16163663247175433,
+          "rms_raw": 0.08402889453889655,
+          "max_normalized": 0.12720759035366724,
+          "rms_normalized": 0.06613051157350336
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.05656925980987874,
+        "truncation": 0.6238192091401563,
+        "total": 0.6282465122657982
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.004856884115639808,
+          "rms_raw": 0.002616805960506363,
+          "max_normalized": 0.003822354595796885,
+          "rms_normalized": 0.002059419177254252
+        },
+        "truncation": {
+          "max_raw": 0.1618719374453417,
+          "rms_raw": 0.08458856512658759,
+          "max_normalized": 0.12739277472821497,
+          "rms_normalized": 0.06657097080457798
+        },
+        "total": {
+          "max_raw": 0.16163724411575464,
+          "rms_raw": 0.08403177871517378,
+          "max_normalized": 0.12720807171583276,
+          "rms_normalized": 0.06613278141239305
+        }
+      },
+      "refined_max_change": 4.813621655164191e-07
+    },
+    "b0_m5": {
+      "D": 32,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 5,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 55,
+      "logical_pool_operations": 8,
+      "strategy": "fresh_start",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -0.8598539467490746,
+      "entropy": 1.007339888462545,
+      "free_energy_Eh": -1.2862142423414011,
+      "exact_rank_free_energy_Eh": -1.2863089758937207,
+      "exact_full_free_energy_Eh": -1.3001278020982054,
+      "delta_F_opt_Eh": 9.473355231959246e-05,
+      "delta_F_trunc_Eh": 0.013818826204484713,
+      "target_Eh": 0.00013818826204484714,
+      "ground_population": 0.6486578727195097,
+      "omitted_gibbs_probability": 0.03212181462412367,
+      "nonstationarity_frobenius": 0.010202078979329555,
+      "mean_dipole": 4.08585930494097e-17,
+      "gram_error": 4.218847493575595e-15,
+      "checks": {
+        "energy_saved_residual": 1.7763568394002505e-15,
+        "entropy_saved_residual": 2.220446049250313e-16,
+        "free_energy_saved_residual": 1.9984014443252818e-15,
+        "exact_rank_saved_residual": 3.774758283725532e-15,
+        "exact_full_saved_residual": 3.774758283725532e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 1.847873425656112e-13
+      },
+      "equal_time_full_gibbs": 1.2706524195794149,
+      "equal_time_rank": 1.2772780848698353,
+      "equal_time_tepid": 1.2808387207778338,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.007339573635998191,
+          "rms_raw": 0.0033121596417185505,
+          "max_normalized": 0.005776224499243928,
+          "rms_normalized": 0.0026066606340818784
+        },
+        "truncation": {
+          "max_raw": 0.05062981716055504,
+          "rms_raw": 0.02870887926853115,
+          "max_normalized": 0.039845528470573786,
+          "rms_normalized": 0.022593809940592385
+        },
+        "total": {
+          "max_raw": 0.05105895828240431,
+          "rms_raw": 0.028692633406997795,
+          "max_normalized": 0.04018326136686915,
+          "rms_normalized": 0.022581024491729246
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.03743888419123506,
+        "truncation": 0.22252325042426105,
+        "total": 0.22686914288675594
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.007339573635998191,
+          "rms_raw": 0.0033123151057345983,
+          "max_normalized": 0.005776224499243928,
+          "rms_normalized": 0.0026067829838398865
+        },
+        "truncation": {
+          "max_raw": 0.05062981716055504,
+          "rms_raw": 0.028711866446674932,
+          "max_normalized": 0.039845528470573786,
+          "rms_normalized": 0.02259616084167104
+        },
+        "total": {
+          "max_raw": 0.05105896880095501,
+          "rms_raw": 0.028695502527780678,
+          "max_normalized": 0.040183269644939956,
+          "rms_normalized": 0.022583282481985805
+        }
+      },
+      "refined_max_change": 8.278070805223248e-09
+    },
+    "b0_m7": {
+      "D": 32,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 7,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 239,
+      "logical_pool_operations": 32,
+      "strategy": "adaptive_temperature_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -0.8255320224018274,
+      "entropy": 1.113127180323308,
+      "free_energy_Eh": -1.2966671765540647,
+      "exact_rank_free_energy_Eh": -1.2966914253744664,
+      "exact_full_free_energy_Eh": -1.3001278020982054,
+      "delta_F_opt_Eh": 2.4248820401640003e-05,
+      "delta_F_trunc_Eh": 0.0034363767237390874,
+      "target_Eh": 3.436376723739088e-05,
+      "ground_population": 0.6486578727195097,
+      "omitted_gibbs_probability": 0.008086083653517928,
+      "nonstationarity_frobenius": 0.004962866551230222,
+      "mean_dipole": -6.665213334479096e-17,
+      "gram_error": 1.6653345369377348e-14,
+      "checks": {
+        "energy_saved_residual": 5.218048215738236e-15,
+        "entropy_saved_residual": 0.0,
+        "free_energy_saved_residual": 5.10702591327572e-15,
+        "exact_rank_saved_residual": 3.552713678800501e-15,
+        "exact_full_saved_residual": 3.774758283725532e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 1.7988177850993325e-13
+      },
+      "equal_time_full_gibbs": 1.2706524195794149,
+      "equal_time_rank": 1.2656925343778178,
+      "equal_time_tepid": 1.2662599890888224,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.002147192790445956,
+          "rms_raw": 0.0008520426394830445,
+          "max_normalized": 0.001689834889038086,
+          "rms_normalized": 0.0006705552410352078
+        },
+        "truncation": {
+          "max_raw": 0.017131949639161807,
+          "rms_raw": 0.00782393945376736,
+          "max_normalized": 0.013482797793618865,
+          "rms_normalized": 0.006157419081102509
+        },
+        "total": {
+          "max_raw": 0.017629979908319444,
+          "rms_raw": 0.007898745852136306,
+          "max_normalized": 0.013874746261574,
+          "rms_normalized": 0.006216291513261184
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.013156460470979557,
+        "truncation": 0.05601618833924776,
+        "total": 0.05924458185734727
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.002147192790445956,
+          "rms_raw": 0.0008520633161635786,
+          "max_normalized": 0.001689834889038086,
+          "rms_normalized": 0.0006705715135265796
+        },
+        "truncation": {
+          "max_raw": 0.017131949639161807,
+          "rms_raw": 0.007824440387911087,
+          "max_normalized": 0.013482797793618865,
+          "rms_normalized": 0.006157813314911856
+        },
+        "total": {
+          "max_raw": 0.017630026853667876,
+          "rms_raw": 0.007899375888551292,
+          "max_normalized": 0.013874783207435596,
+          "rms_normalized": 0.006216787350207053
+        }
+      },
+      "refined_max_change": 3.6945861595777396e-08
+    },
+    "b0_m9": {
+      "D": 32,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 457,
+      "logical_pool_operations": 70,
+      "strategy": "adaptive_temperature_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -0.8150535378503696,
+      "entropy": 1.1430389405316654,
+      "free_energy_Eh": -1.2988489540156465,
+      "exact_rank_free_energy_Eh": -1.2988536336296947,
+      "exact_full_free_energy_Eh": -1.3001278020982054,
+      "delta_F_opt_Eh": 4.6796140482641135e-06,
+      "delta_F_trunc_Eh": 0.0012741684685106947,
+      "target_Eh": 1.2741684685106946e-05,
+      "ground_population": 0.6486578727195097,
+      "omitted_gibbs_probability": 0.003005886592765683,
+      "nonstationarity_frobenius": 0.0026187934449975613,
+      "mean_dipole": 1.048081379858942e-16,
+      "gram_error": 3.352873534367973e-14,
+      "checks": {
+        "energy_saved_residual": 1.199040866595169e-14,
+        "entropy_saved_residual": 0.0,
+        "free_energy_saved_residual": 1.199040866595169e-14,
+        "exact_rank_saved_residual": 3.552713678800501e-15,
+        "exact_full_saved_residual": 3.774758283725532e-15,
+        "shared_JAX_state_max_abs_residual": 1.665460968822851e-14,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 1.779989733758534e-13
+      },
+      "equal_time_full_gibbs": 1.2706524195794149,
+      "equal_time_rank": 1.2713067647202714,
+      "equal_time_tepid": 1.2713344143859497,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.00024951125226055316,
+          "rms_raw": 0.00012759456232242137,
+          "max_normalized": 0.00019636467724442,
+          "rms_normalized": 0.00010041657368791309
+        },
+        "truncation": {
+          "max_raw": 0.004940379152355856,
+          "rms_raw": 0.0025829317455405296,
+          "max_normalized": 0.003888064962715074,
+          "rms_normalized": 0.0020327602621616056
+        },
+        "total": {
+          "max_raw": 0.005064691747559627,
+          "rms_raw": 0.0025939516708489443,
+          "max_normalized": 0.0039858986372024825,
+          "rms_normalized": 0.002041432913422178
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.004296564805451641,
+        "truncation": 0.020823221317223976,
+        "total": 0.02215187889117791
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.00024951125226055316,
+          "rms_raw": 0.00012757963643385717,
+          "max_normalized": 0.00019636467724442,
+          "rms_normalized": 0.0001004048270541884
+        },
+        "truncation": {
+          "max_raw": 0.004940379152355856,
+          "rms_raw": 0.002583141135887055,
+          "max_normalized": 0.003888064962715074,
+          "rms_normalized": 0.002032925051795103
+        },
+        "total": {
+          "max_raw": 0.005064691747559627,
+          "rms_raw": 0.0025941811823466535,
+          "max_normalized": 0.0039858986372024825,
+          "rms_normalized": 0.0020416135383469584
+        }
+      },
+      "refined_max_change": 0.0
+    },
+    "b1_m3": {
+      "D": 32,
+      "beta_Eh": 4.436067926057149,
+      "rank": 3,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 56,
+      "logical_pool_operations": 9,
+      "strategy": "fresh_start",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -1.0563596746515582,
+      "entropy": 0.36710658762303716,
+      "free_energy_Eh": -1.1391146265012986,
+      "exact_rank_free_energy_Eh": -1.139128406331737,
+      "exact_full_free_energy_Eh": -1.1406733930939774,
+      "delta_F_opt_Eh": 1.3779830438487295e-05,
+      "delta_F_trunc_Eh": 0.0015449867622403524,
+      "target_Eh": 1.5449867622403525e-05,
+      "ground_population": 0.9000000000002111,
+      "omitted_gibbs_probability": 0.006830233415920373,
+      "nonstationarity_frobenius": 0.008698783395659,
+      "mean_dipole": 1.1657242714658209e-17,
+      "gram_error": 2.1094237467877974e-15,
+      "checks": {
+        "energy_saved_residual": 2.886579864025407e-15,
+        "entropy_saved_residual": 5.551115123125783e-17,
+        "free_energy_saved_residual": 2.886579864025407e-15,
+        "exact_rank_saved_residual": 1.7763568394002505e-15,
+        "exact_full_saved_residual": 1.5543122344752192e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 2.6073416956493565e-13
+      },
+      "equal_time_full_gibbs": 1.2629674248553977,
+      "equal_time_rank": 1.2579940223555104,
+      "equal_time_tepid": 1.2582549040452515,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.0004107481830402927,
+          "rms_raw": 0.0002030620500470946,
+          "max_normalized": 0.00032522468510010934,
+          "rms_normalized": 0.00016078170034381054
+        },
+        "truncation": {
+          "max_raw": 0.015331760780582905,
+          "rms_raw": 0.00786592747453111,
+          "max_normalized": 0.012139474446332852,
+          "rms_normalized": 0.006228131715615478
+        },
+        "total": {
+          "max_raw": 0.015329236176594548,
+          "rms_raw": 0.007773168409826252,
+          "max_normalized": 0.012137475500090316,
+          "rms_normalized": 0.006154686381334209
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.013192688490465957,
+        "truncation": 0.04731631007314128,
+        "total": 0.05085337020919041
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.0004107490156105872,
+          "rms_raw": 0.00020305814967835277,
+          "max_normalized": 0.0003252253443176617,
+          "rms_normalized": 0.0001607786120862157
+        },
+        "truncation": {
+          "max_raw": 0.015331863225590893,
+          "rms_raw": 0.007866179710862802,
+          "max_normalized": 0.012139555560861992,
+          "rms_normalized": 0.00622833143282649
+        },
+        "total": {
+          "max_raw": 0.015329236176594548,
+          "rms_raw": 0.007773438625367435,
+          "max_normalized": 0.012137475500090316,
+          "rms_normalized": 0.006154900334232648
+        }
+      },
+      "refined_max_change": 8.111452914037753e-08
+    },
+    "b1_m5": {
+      "D": 32,
+      "beta_Eh": 4.436067926057149,
+      "rank": 5,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 101,
+      "logical_pool_operations": 14,
+      "strategy": "adaptive_temperature_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -1.04952803773548,
+      "entropy": 0.4031854216908696,
+      "free_energy_Eh": -1.1404160557756429,
+      "exact_rank_free_energy_Eh": -1.140417072143199,
+      "exact_full_free_energy_Eh": -1.1406733930939774,
+      "delta_F_opt_Eh": 1.0163675561170038e-06,
+      "delta_F_trunc_Eh": 0.00025632095077843253,
+      "target_Eh": 2.5632095077843256e-06,
+      "ground_population": 0.9000000000002111,
+      "omitted_gibbs_probability": 0.0011364109439924164,
+      "nonstationarity_frobenius": 0.0015714819996812046,
+      "mean_dipole": 4.2768093249924106e-17,
+      "gram_error": 6.661338147750939e-15,
+      "checks": {
+        "energy_saved_residual": 6.8833827526759706e-15,
+        "entropy_saved_residual": 0.0,
+        "free_energy_saved_residual": 6.8833827526759706e-15,
+        "exact_rank_saved_residual": 1.5543122344752192e-15,
+        "exact_full_saved_residual": 1.5543122344752192e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 2.5809676800949926e-13
+      },
+      "equal_time_full_gibbs": 1.2629674248553977,
+      "equal_time_rank": 1.2636575608449117,
+      "equal_time_tepid": 1.2637102485112333,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.00013032933074863377,
+          "rms_raw": 6.05709015720015e-05,
+          "max_normalized": 0.00010319294716849542,
+          "rms_normalized": 4.795919544713238e-05
+        },
+        "truncation": {
+          "max_raw": 0.0018709761107565967,
+          "rms_raw": 0.0011445351849998797,
+          "max_normalized": 0.001481412801261135,
+          "rms_normalized": 0.0009062270035435967
+        },
+        "total": {
+          "max_raw": 0.0018909104084961598,
+          "rms_raw": 0.0011418083752996542,
+          "max_normalized": 0.001497196500307724,
+          "rms_normalized": 0.000904067953637351
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.0021961965168700655,
+        "truncation": 0.007872464866445435,
+        "total": 0.00856650151262109
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 0.00013032933074863377,
+          "rms_raw": 6.0568792871550655e-05,
+          "max_normalized": 0.00010319294716849542,
+          "rms_normalized": 4.795752580751275e-05
+        },
+        "truncation": {
+          "max_raw": 0.0018709768154249462,
+          "rms_raw": 0.0011446119284249233,
+          "max_normalized": 0.0014814133592077105,
+          "rms_normalized": 0.0009062877679176679
+        },
+        "total": {
+          "max_raw": 0.0018909104084961598,
+          "rms_raw": 0.001141876671814881,
+          "max_normalized": 0.001497196500307724,
+          "rms_normalized": 0.0009041220298659874
+        }
+      },
+      "refined_max_change": 5.579465754430163e-10
+    },
+    "b1_m7": {
+      "D": 32,
+      "beta_Eh": 4.436067926057149,
+      "rank": 7,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 455,
+      "logical_pool_operations": 81,
+      "strategy": "fresh_start",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -1.0478367597217977,
+      "entropy": 0.411761580132662,
+      "free_energy_Eh": -1.140658057095087,
+      "exact_rank_free_energy_Eh": -1.1406580754356619,
+      "exact_full_free_energy_Eh": -1.1406733930939774,
+      "delta_F_opt_Eh": 1.834057483662832e-08,
+      "delta_F_trunc_Eh": 1.5317658315527893e-05,
+      "target_Eh": 1.5317658315527895e-07,
+      "ground_population": 0.9000000000002111,
+      "omitted_gibbs_probability": 6.794786419483945e-05,
+      "nonstationarity_frobenius": 0.00015917538681023698,
+      "mean_dipole": 3.088992450379305e-16,
+      "gram_error": 5.617728504603292e-14,
+      "checks": {
+        "energy_saved_residual": 6.8833827526759706e-15,
+        "entropy_saved_residual": 0.0,
+        "free_energy_saved_residual": 6.8833827526759706e-15,
+        "exact_rank_saved_residual": 1.5543122344752192e-15,
+        "exact_full_saved_residual": 1.5543122344752192e-15,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 2.5771454763051743e-13
+      },
+      "equal_time_full_gibbs": 1.2629674248553977,
+      "equal_time_rank": 1.262915922199295,
+      "equal_time_tepid": 1.2629118166224307,
+      "metrics": {
+        "optimization": {
+          "max_raw": 4.885777949137261e-06,
+          "rms_raw": 2.61238370439053e-06,
+          "max_normalized": 3.868490867606228e-06,
+          "rms_normalized": 2.0684489979538723e-06
+        },
+        "truncation": {
+          "max_raw": 0.0001586832119585633,
+          "rms_raw": 7.682283507036391e-05,
+          "max_normalized": 0.00012564315502969648,
+          "rms_normalized": 6.082724982329585e-05
+        },
+        "total": {
+          "max_raw": 0.0001583845938578419,
+          "rms_raw": 7.61696188535804e-05,
+          "max_normalized": 0.00012540671338057355,
+          "rms_normalized": 6.031004232931927e-05
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.00014559807552280175,
+        "truncation": 0.0004707075168995176,
+        "total": 0.0005341033822737596
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 4.885777949137261e-06,
+          "rms_raw": 2.612177856067749e-06,
+          "max_normalized": 3.868490867606228e-06,
+          "rms_normalized": 2.0682860101216213e-06
+        },
+        "truncation": {
+          "max_raw": 0.00015868324248112772,
+          "rms_raw": 7.682694721254898e-05,
+          "max_normalized": 0.0001256431791970375,
+          "rms_normalized": 6.083050576015071e-05
+        },
+        "total": {
+          "max_raw": 0.00015838510181162883,
+          "rms_raw": 7.617343675087404e-05,
+          "max_normalized": 0.00012540711557130064,
+          "rms_normalized": 6.031306528717116e-05
+        }
+      },
+      "refined_max_change": 4.021907270927976e-10
+    },
+    "b1_m9": {
+      "D": 32,
+      "beta_Eh": 4.436067926057149,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 1003,
+      "logical_pool_operations": 252,
+      "strategy": "adaptive_rank_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "reported_D32_state",
+      "energy_Eh": -1.0477126596271304,
+      "entropy": 0.41236668791306635,
+      "free_energy_Eh": -1.1406703633383053,
+      "exact_rank_free_energy_Eh": -1.1406703895797203,
+      "exact_full_free_energy_Eh": -1.1406733930939774,
+      "delta_F_opt_Eh": 2.6241415040928473e-08,
+      "delta_F_trunc_Eh": 3.0035142570827844e-06,
+      "target_Eh": 3.003514257082785e-08,
+      "ground_population": 0.9000000000002111,
+      "omitted_gibbs_probability": 1.3323704500134426e-05,
+      "nonstationarity_frobenius": 0.00018552204132773797,
+      "mean_dipole": -9.593226097939246e-17,
+      "gram_error": 1.3145040611561932e-13,
+      "checks": {
+        "energy_saved_residual": 2.042810365310288e-14,
+        "entropy_saved_residual": 5.551115123125783e-17,
+        "free_energy_saved_residual": 2.042810365310288e-14,
+        "exact_rank_saved_residual": 1.5543122344752192e-15,
+        "exact_full_saved_residual": 1.5543122344752192e-15,
+        "shared_JAX_state_max_abs_residual": 6.572536267181725e-14,
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17,
+        "independent_expm_max_abs_residual": 2.580601894530004e-13
+      },
+      "equal_time_full_gibbs": 1.2629674248553977,
+      "equal_time_rank": 1.2629758690020498,
+      "equal_time_tepid": 1.2629748582884752,
+      "metrics": {
+        "optimization": {
+          "max_raw": 1.8945512668291856e-06,
+          "rms_raw": 1.1136536475828507e-06,
+          "max_normalized": 1.5000792811786896e-06,
+          "rms_normalized": 8.817754327356126e-07
+        },
+        "truncation": {
+          "max_raw": 2.0043228126146362e-05,
+          "rms_raw": 1.2611120405116807e-05,
+          "max_normalized": 1.586994860808955e-05,
+          "rms_normalized": 9.985309325425163e-06
+        },
+        "total": {
+          "max_raw": 2.1065140180591106e-05,
+          "rms_raw": 1.241530423226574e-05,
+          "max_normalized": 1.6679084326345898e-05,
+          "rms_normalized": 9.830264809630557e-06
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.0001327746524629101,
+        "truncation": 9.229970559726141e-05,
+        "total": 0.0001880647556343953
+      },
+      "refined_metrics": {
+        "optimization": {
+          "max_raw": 1.8945699482670598e-06,
+          "rms_raw": 1.1136399396705637e-06,
+          "max_normalized": 1.5000940728807609e-06,
+          "rms_normalized": 8.817645790017656e-07
+        },
+        "truncation": {
+          "max_raw": 2.0043228126146362e-05,
+          "rms_raw": 1.261176007918633e-05,
+          "max_normalized": 1.586994860808955e-05,
+          "rms_normalized": 9.98581581043573e-06
+        },
+        "total": {
+          "max_raw": 2.1065222793065632e-05,
+          "rms_raw": 1.2416119345090548e-05,
+          "max_normalized": 1.667914973775153e-05,
+          "rms_normalized": 9.83091020460177e-06
+        }
+      },
+      "refined_max_change": 6.541140563158759e-11
+    }
+  },
+  "cutoff_checks": {
+    "D48_b0_m9": {
+      "D": 48,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 457,
+      "logical_pool_operations": 70,
+      "strategy": "adaptive_temperature_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "same_D32_gates_and_weights_lifted_without_optimization",
+      "energy_Eh": -0.8150535378519496,
+      "entropy": 1.1430389405316654,
+      "free_energy_Eh": -1.2988489540172266,
+      "exact_rank_free_energy_Eh": -1.298853633629699,
+      "exact_full_free_energy_Eh": -1.3001278020982099,
+      "delta_F_opt_Eh": 4.679612472413552e-06,
+      "delta_F_trunc_Eh": 0.0012741684685109167,
+      "target_Eh": 1.2741684685109167e-05,
+      "ground_population": 0.6486578727195031,
+      "omitted_gibbs_probability": 0.003005886592765572,
+      "nonstationarity_frobenius": 0.0026187990770644622,
+      "mean_dipole": 4.95447700554584e-16,
+      "gram_error": 3.175237850427948e-14,
+      "checks": {
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17
+      },
+      "equal_time_full_gibbs": 1.2706524195794033,
+      "equal_time_rank": 1.2713067647202592,
+      "equal_time_tepid": 1.2713344143848062,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.00024951125597888084,
+          "rms_raw": 0.00012759456284877713,
+          "max_normalized": 0.00019636468017073558,
+          "rms_normalized": 0.00010041657410215455
+        },
+        "truncation": {
+          "max_raw": 0.004940379152356076,
+          "rms_raw": 0.0025829317455404476,
+          "max_normalized": 0.003888064962715282,
+          "rms_normalized": 0.002032760262161559
+        },
+        "total": {
+          "max_raw": 0.0050646917501156255,
+          "rms_raw": 0.0025939516714757554,
+          "max_normalized": 0.003985898639214083,
+          "rms_normalized": 0.002041432913915495
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.004296564610589152,
+        "truncation": 0.02082322131722379,
+        "total": 0.02215187875278315
+      },
+      "relative_to_D32_full_equal_time": {
+        "tepid": 4.286885130158093e-12,
+        "rank_exact": 1.8264718288853993e-13,
+        "full_exact": 1.8221951862509765e-13
+      }
+    },
+    "D48_b1_m9": {
+      "D": 48,
+      "beta_Eh": 4.436067926057149,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 1003,
+      "logical_pool_operations": 252,
+      "strategy": "adaptive_rank_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "same_D32_gates_and_weights_lifted_without_optimization",
+      "energy_Eh": -1.047712659627156,
+      "entropy": 0.41236668791306635,
+      "free_energy_Eh": -1.1406703633383308,
+      "exact_rank_free_energy_Eh": -1.140670389579722,
+      "exact_full_free_energy_Eh": -1.1406733930939792,
+      "delta_F_opt_Eh": 2.6241391282155746e-08,
+      "delta_F_trunc_Eh": 3.0035142570827844e-06,
+      "target_Eh": 3.003514257082785e-08,
+      "ground_population": 0.9000000000002037,
+      "omitted_gibbs_probability": 1.3323704500023403e-05,
+      "nonstationarity_frobenius": 0.00018552771310260884,
+      "mean_dipole": 2.189237096327365e-16,
+      "gram_error": 4.773959005888173e-14,
+      "checks": {
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17
+      },
+      "equal_time_full_gibbs": 1.2629674248553877,
+      "equal_time_rank": 1.2629758690020398,
+      "equal_time_tepid": 1.2629748582885247,
+      "metrics": {
+        "optimization": {
+          "max_raw": 1.8945511846637854e-06,
+          "rms_raw": 1.1136536216028387e-06,
+          "max_normalized": 1.500079216121283e-06,
+          "rms_normalized": 8.817754121650083e-07
+        },
+        "truncation": {
+          "max_raw": 2.0043228125701402e-05,
+          "rms_raw": 1.2611120405054789e-05,
+          "max_normalized": 1.586994860773736e-05,
+          "rms_normalized": 9.985309325376138e-06
+        },
+        "total": {
+          "max_raw": 2.1065140219935844e-05,
+          "rms_raw": 1.241530428353067e-05,
+          "max_normalized": 1.6679084357498645e-05,
+          "rms_normalized": 9.83026485022149e-06
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.00013277465043551445,
+        "truncation": 9.229970559766444e-05,
+        "total": 0.00018806475382206496
+      },
+      "relative_to_D32_full_equal_time": {
+        "tepid": 2.2479174877932175e-13,
+        "rank_exact": 2.8479787284145123e-13,
+        "full_exact": 2.847726786434472e-13
+      }
+    },
+    "D64_b0_m9": {
+      "D": 64,
+      "beta_Eh": 2.3626493809961477,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 457,
+      "logical_pool_operations": 70,
+      "strategy": "adaptive_temperature_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "same_D32_gates_and_weights_lifted_without_optimization",
+      "energy_Eh": -0.8150535378519879,
+      "entropy": 1.1430389405316654,
+      "free_energy_Eh": -1.2988489540172647,
+      "exact_rank_free_energy_Eh": -1.2988536336296972,
+      "exact_full_free_energy_Eh": -1.300127802098208,
+      "delta_F_opt_Eh": 4.6796124324455235e-06,
+      "delta_F_trunc_Eh": 0.0012741684685109167,
+      "target_Eh": 1.2741684685109167e-05,
+      "ground_population": 0.6486578727195057,
+      "omitted_gibbs_probability": 0.003005886592765572,
+      "nonstationarity_frobenius": 0.00261879907625564,
+      "mean_dipole": 1.712620329066205e-15,
+      "gram_error": 6.572520305780927e-14,
+      "checks": {
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17
+      },
+      "equal_time_full_gibbs": 1.2706524195794056,
+      "equal_time_rank": 1.2713067647202616,
+      "equal_time_tepid": 1.2713344143848524,
+      "metrics": {
+        "optimization": {
+          "max_raw": 0.0002495112559691782,
+          "rms_raw": 0.0001275945628512363,
+          "max_normalized": 0.00019636468016309927,
+          "rms_normalized": 0.00010041657410408973
+        },
+        "truncation": {
+          "max_raw": 0.004940379152356164,
+          "rms_raw": 0.002582931745540425,
+          "max_normalized": 0.0038880649627153446,
+          "rms_normalized": 0.002032760262161538
+        },
+        "total": {
+          "max_raw": 0.005064691750148189,
+          "rms_raw": 0.002593951671497937,
+          "max_normalized": 0.003985898639239703,
+          "rms_normalized": 0.002041432913932948
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.004296564610587378,
+        "truncation": 0.020823221317223056,
+        "total": 0.022151878752906803
+      },
+      "relative_to_D32_full_equal_time": {
+        "tepid": 4.242162380534491e-12,
+        "rank_exact": 1.8962842404338778e-13,
+        "full_exact": 1.8863825427961773e-13
+      }
+    },
+    "D64_b1_m9": {
+      "D": 64,
+      "beta_Eh": 4.436067926057149,
+      "rank": 9,
+      "source_D": 32,
+      "job_id": 61060196,
+      "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
+      "selected_native_gates": 1003,
+      "logical_pool_operations": 252,
+      "strategy": "adaptive_rank_continuation",
+      "original_stopping_reason": "rank_error_below_truncation_budget",
+      "preparation": "same_D32_gates_and_weights_lifted_without_optimization",
+      "energy_Eh": -1.0477126596272275,
+      "entropy": 0.41236668791306635,
+      "free_energy_Eh": -1.1406703633384023,
+      "exact_rank_free_energy_Eh": -1.1406703895797214,
+      "exact_full_free_energy_Eh": -1.1406733930939785,
+      "delta_F_opt_Eh": 2.6241319117659145e-08,
+      "delta_F_trunc_Eh": 3.0035142570827844e-06,
+      "target_Eh": 3.003514257082785e-08,
+      "ground_population": 0.9000000000002061,
+      "omitted_gibbs_probability": 1.3323704500134426e-05,
+      "nonstationarity_frobenius": 0.00018552770698649384,
+      "mean_dipole": -7.5083651138953e-16,
+      "gram_error": 1.0724754417891612e-13,
+      "checks": {
+        "dipole_parity_anticommutator": 0.0,
+        "dipole_spin_commutator": 8.02585501887694e-17
+      },
+      "equal_time_full_gibbs": 1.262967424855391,
+      "equal_time_rank": 1.2629758690020427,
+      "equal_time_tepid": 1.2629748582885918,
+      "metrics": {
+        "optimization": {
+          "max_raw": 1.8945511380240776e-06,
+          "rms_raw": 1.1136536094035034e-06,
+          "max_normalized": 1.5000791791926085e-06,
+          "rms_normalized": 8.817754025057424e-07
+        },
+        "truncation": {
+          "max_raw": 2.0043228125924104e-05,
+          "rms_raw": 1.2611120405049143e-05,
+          "max_normalized": 1.5869948607913652e-05,
+          "rms_normalized": 9.98530932537164e-06
+        },
+        "total": {
+          "max_raw": 2.106514027791718e-05,
+          "rms_raw": 1.2415304330772423e-05,
+          "max_normalized": 1.6679084403407417e-05,
+          "rms_normalized": 9.830264887626826e-06
+        }
+      },
+      "trace_norm_raw_bounds": {
+        "optimization": 0.00013277465043170735,
+        "truncation": 9.229970559712725e-05,
+        "total": 0.0001880647539270848
+      },
+      "relative_to_D32_full_equal_time": {
+        "tepid": 2.4862808255751327e-13,
+        "rank_exact": 3.003362194308108e-13,
+        "full_exact": 3.0025205665341633e-13
+      }
+    }
+  },
+  "arrays_sha256": "6b4413aeaa59dc7e25eb2049a099109b3a6daaa3d2dd4ce322e1b206dab97cae",
+  "reconstructed_states_sha256": "c00ce869f252fcf0a57e3e7846940c60e82992b60f28ea4ecd3a66b424c302fc"
+}
