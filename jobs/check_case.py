@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a paper profile against the saved exact spectrum and beta grid."""
+"""Check a final model against the saved exact spectrum and temperature grid."""
 import argparse
 import importlib
 import json
@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from run import ROOT, cases, environment, load_json, materialize
+from run import ROOT, cases, environment, load_json, code_fingerprint
 
 
 def main():
@@ -16,12 +16,11 @@ def main():
     parser.add_argument('--work-dir', type=Path, default=ROOT/'runs')
     args = parser.parse_args()
     spec = cases()[args.case]
-    runtime, source = materialize(spec['profile'], args.work_dir)
     os.environ.update(environment(spec, args.work_dir))
-    sys.path[:0] = [str(runtime/'scripts'), str(runtime/'experiments')]
+    sys.path[:0] = [str(ROOT/'code/core'), str(ROOT/'code/models')]
     import numpy as np
     if spec['model'] == 'bh':
-        driver = importlib.import_module('bh_benchmark_5pct90_beta_grid')
+        driver = importlib.import_module('bose_hubbard')
         driver.configure()
         tournament = driver.tournament
         h, _ = driver.build_sector(tournament.optimizer_namespace({'seed':93000}, 5), driver.LAMBDA_BH)
@@ -29,15 +28,15 @@ def main():
         betas, ranks, cap = driver.BETAS, driver.RANKS, tournament.MAX_ADAPT_GATES
         assert cap is None
     elif spec['model'] == 'bkc_kerr':
-        driver = importlib.import_module('bkc_kerr_full12_m3_m5_m7_adaptive_tournament')
+        driver = importlib.import_module('bkc_kerr')
         driver.configure()
-        tournament = driver.base.tournament
+        tournament = driver.tournament
         tournament.configure_runtime_temperature_grid()
         levels, _, _ = tournament.exact_spectrum()
         betas, ranks, cap = tournament.BETAS, tournament.RANKS, tournament.MAX_ADAPT_GATES
-        assert cap == 250
+        assert cap is None
     else:
-        driver = importlib.import_module('jch_adaptive_tournament' if spec['model'] == 'jch' else 'pf_adaptive_tournament')
+        driver = importlib.import_module('jaynes_cummings_hubbard' if spec['model'] == 'jch' else 'pauli_fierz')
         options = spec.get('arguments', [])
         if spec['model'] == 'jch':
             study = driver.Study(case=int(options[options.index('--case')+1]), max_gates=None)
@@ -49,14 +48,12 @@ def main():
         betas, ranks, cap = study.betas(), study.ranks, study.max_gates
         if spec['model'] == 'pf_rank_scan':
             ranks = spec['ranks']
-            ext, _ = materialize('rank_extension', args.work_dir)
-            sys.path.insert(0, str(ext/'scripts'))
             importlib.import_module('pf_reference_adaptive')
-            importlib.import_module('pf_checkpoint_recovery')
+            importlib.import_module('pf_reference_workflow')
         assert cap is None
         if spec['model'] != 'jch':
             from tepid_pauli_fierz import PF_GATE_COSTS, PF_RESCUE_NAMES, symmetry_operators
-            expected_costs = (16,22,43) if spec['profile'] == 'pf_manuscript' else (8,14,27)
+            expected_costs = (8,14,27)
             assert (PF_GATE_COSTS['PFBQ'],PF_GATE_COSTS['PFAQ'],
                     sum(PF_GATE_COSTS[name] for name in PF_RESCUE_NAMES)) == expected_costs
             for op in symmetry_operators(study.photon_cutoff).values():
@@ -70,7 +67,7 @@ def main():
     populations = [1/np.exp(-float(b)*shifted).sum() for b in (betas[0], betas[-1])]
     np.testing.assert_allclose(populations, [.05,.90], atol=2e-10)
     print(json.dumps(dict(case=args.case, dimension=len(levels), spectrum_max_residual=float(np.max(np.abs(levels-expected))),
-        beta_grid='matched', ground_populations=populations, gate_cap=cap, source=source['upstream_revision'])))
+        beta_grid='matched', ground_populations=populations, gate_cap=cap, source=code_fingerprint())))
 
 
 if __name__ == '__main__':

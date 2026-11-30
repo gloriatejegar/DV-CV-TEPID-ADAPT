@@ -1,16 +1,21 @@
 # DV-CV-TEPID-ADAPT
 
 Code and data for *Adaptive thermal-state preparation with qubits and qumodes*.
-The calculations cover the Bose-Hubbard model, bosonic Kitaev chain with Kerr
-interactions, Jaynes-Cummings-Hubbard model, and H2 coupled to a cavity mode.
+The calculations cover Bose-Hubbard, the bosonic Kitaev chain with Kerr
+interactions, Jaynes-Cummings-Hubbard, and H2 coupled to a cavity mode.
 
 ## Files
 
-- `paper_data_and_plots/`: the supplied TEPID RESULTS collection and the molecular rank scan.
-- `jobs/`: commands for the paper grids, saved-data checks, and plotting.
-- `src/`: the solver modules imported by those jobs, extracted from CV_TEPID_ADAPT.
-- `provenance/`: source revisions and SHA-256 inventories.
-- `docs/reproduction.md`: figure mapping, protocols, and run details.
+- `code/models/`: one final entry point for each of the four models.
+- `code/core/`: gates, Hamiltonians, optimization, and calculation helpers.
+- `jobs/`: parameter grids, run commands, plotting/replay commands, and a Slurm template.
+- `paper_data_and_plots/`: the supplied TEPID RESULTS collection and paper datasets.
+- `tests/`: checks of the models, grids, and saved results.
+- `docs/reproduction.md`: figure mapping and numerical settings.
+
+All model jobs use the same current implementation. There is no historical
+source selection, source assembly step, or separate provenance directory.
+The code is based on CV_TEPID_ADAPT revision `477ec2a`.
 
 ## Install
 
@@ -24,29 +29,9 @@ python -m pip install -r requirements.txt
 
 On Windows, activate with `.venv\Scripts\Activate.ps1`.
 Saved-data checks and plots need only `requirements-plot.txt`.
-The article plots also use LaTeX, amsmath, amssymb, dvipng, and Computer Modern.
+Article plots also use LaTeX, amsmath, amssymb, dvipng, and Computer Modern.
 
-## Reproduce saved results
-
-```bash
-python jobs/reproduce.py verify
-python jobs/reproduce.py plots
-```
-
-Outputs go to `runs/reproduction/`. The committed data and PDFs remain the
-reference copies. Use `plots --no-tex` for previews without LaTeX.
-
-To recalculate the correlation and cutoff checks:
-
-```bash
-python jobs/reproduce.py correlations
-python jobs/reproduce.py cutoffs
-```
-
-The PF correlation check re-propagates the supplied frozen states at D=32,
-48, and 64. It checks all complex curves against the saved results.
-
-## Run the state-preparation jobs
+## Run calculations
 
 ```bash
 python jobs/run.py list
@@ -55,10 +40,23 @@ python jobs/run.py run bh_m3 --dry-run
 python jobs/run.py run bh_m3
 ```
 
-Each case runs its temperature and rank grid, including fresh starts and the
-available continuation candidates. Results and worker logs go under `runs/`.
-Repeat a command with the same work directory to reuse completed records.
-An interrupted optimizer phase can require repeated work.
+The four model entry points are:
+
+```text
+code/models/bose_hubbard.py
+code/models/bkc_kerr.py
+code/models/jaynes_cummings_hubbard.py
+code/models/pauli_fierz.py
+```
+
+Use `jobs/run.py` to run a full temperature/rank grid with fresh starts and
+continuations. Results and worker logs go under `runs/final/`. Repeat a command
+with the same work directory to reuse completed records. The run identity
+records the code fingerprint, settings, and library versions.
+
+`pf_rank_scan` uses the PF entry point with reference updates enabled. It
+shares the same PF Hamiltonian, gates, and optimizer as the smaller-rank scan.
+Its full grid requires a NERSC compute node.
 
 The batch template takes one case name:
 
@@ -67,34 +65,33 @@ sbatch --account=ACCOUNT --partition=PARTITION jobs/paper_cpu.slurm bh_m3
 ```
 
 Set `TEPID_PYTHON` to the environment's Python and `TEPID_WORK_DIR` to the
-output directory when needed. The template requests one CPU node, eight CPU
-cores, node memory, and 48 hours. Adjust scheduler options for the cluster.
-Submit from a saved checkout and keep that checkout unchanged during a run.
-The full `pf_rank_scan` driver requires a NERSC compute node.
+output directory when needed. Adjust scheduler options for the cluster.
+Submit from a saved checkout and keep the code unchanged during a run.
 
-## Recorded results
+## Reproduce saved figures and checks
 
-| Study | Cases | Ranks | Selected cells meeting target |
-| --- | --- | --- | --- |
-| Bose-Hubbard | Lambda = -3, -1, +1, +3 | 3, 5, 7, 9 | 95/96 |
-| BKC+Kerr | U/J = -0.5, -1 | 3, 5, 7 | 36/36 |
-| JCH | J/g = 0.5, 1.5; delta/g = 0, 2 | 3, 5, 7, 9 | 96/96 |
-| Molecule-cavity | D = 16, 32 | 3, 5, 7, 9 | 48/48 |
+```bash
+python jobs/reproduce.py verify
+python jobs/reproduce.py plots
+python jobs/reproduce.py correlations
+python jobs/reproduce.py cutoffs
+```
 
-The coldest Lambda = +3, m = 9 Bose-Hubbard point is a nonconverged
-654-gate checkpoint. Its target miss and stopping metadata are retained.
+These commands use the saved data and write under `runs/reproduction/`.
+Use `plots --no-tex` for previews without LaTeX.
 
-The molecular rank scan adds 78 selected cells through m = 100. It uses
-reference updates and the target `max(0.1 * Delta F_rank, 1e-4 Eh)`.
-Those settings differ from the four main scans.
+The saved paper and desktop PF datasets differ, so both remain in the data
+folder. The plot commands reproduce each dataset. Fresh optimizations use
+the final code and may produce different circuits and gate counts from the
+historical runs. The older executable versions are no longer included.
 
-The PF results printed in the paper predate the desktop PF update.
-`PF/manuscript_scan/` and `PF/manuscript_correlations/` preserve the paper's
-data. Use `pf_paper_d16` and `pf_paper_d32` for those jobs, or `pf_d16` and
-`pf_d32` for the desktop version. Their maximum gate counts are 753/1031
-and 892/1003, respectively. Each version retains its source and gate costs.
+## Tests
 
-Source files are shared where their bytes match. `jobs/run.py` assembles the
-chosen protocol under `runs/_source/` and verifies its hashes before use.
-The [reproduction notes](docs/reproduction.md) identify the historical JCH
-tournament rule and the source information available for each dataset.
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The checks cover exact spectra, temperature grids, symmetry, gate costs,
+small ADAPT calculations, and the saved correlation and rank-scan results.
+The [reproduction notes](docs/reproduction.md) map the data to the paper figures.

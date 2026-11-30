@@ -1,67 +1,44 @@
 #!/usr/bin/env python3
-"""Run the paper's versioned thermal-state preparation grids."""
+"""Run thermal-state preparation grids with the final model implementations."""
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
 import shlex
 import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 STRATEGIES = ('fresh_start', 'adaptive_temperature_continuation', 'adaptive_rank_continuation')
+MODEL_FILES = dict(bh='bose_hubbard.py', bkc_kerr='bkc_kerr.py',
+                   jch='jaynes_cummings_hubbard.py', pf='pauli_fierz.py',
+                   pf_rank_scan='pauli_fierz.py')
 
 
 def load_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def cases():
     return load_json(ROOT/'jobs/cases.json')['cases']
 
 
-def materialize(profile, work_root):
-    """Assemble only the original files belonging to one scientific revision."""
-    catalog = load_json(ROOT/'provenance/source_files.json')
-    spec = catalog['rank_extension'] if profile == 'rank_extension' else catalog['profiles'][profile]
-    destination = work_root/'_source'/profile
-    for relative, item in spec['files'].items():
-        source = ROOT/item['storage']
-        if sha(source) != item['sha256']:
-            raise ValueError(f'Source hash mismatch: {source}')
-        target = destination/relative
-        if target.exists():
-            if sha(target) != item['sha256']:
-                raise ValueError(f'Runtime source changed: {target}. Use a new work directory.')
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            # Different case jobs can prepare the same profile concurrently.
-            # Publish a whole file so another process never hashes a partial copy.
-            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
-                temporary = Path(stream.name)
-                stream.write(source.read_bytes())
-            try:
-                if target.exists() and sha(target) != item['sha256']:
-                    raise ValueError(f'Runtime source changed: {target}')
-                try:
-                    os.replace(temporary, target)
-                except PermissionError:
-                    # Windows may deny replacing a file another preparer has
-                    # just published and opened. Its verified whole copy suffices.
-                    if not target.exists() or sha(target) != item['sha256']:
-                        raise
-            finally:
-                temporary.unlink(missing_ok=True)
-    return destination, spec
+def code_fingerprint():
+    """Identify the code actually being executed, without a source catalog."""
+    digest = hashlib.sha256()
+    for path in sorted([*(ROOT/'code').rglob('*.py'),Path(__file__).resolve()]):
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def runtime_versions():
+    return {name:importlib.metadata.version(name) for name in ('jax','jaxlib','numpy','scipy')}
 
 
 def environment(spec, work_root):
@@ -80,18 +57,19 @@ def environment(spec, work_root):
     return env
 
 
-def command(spec, action, runtime, source, output, cell=None, strategy=None, extension=None):
+def command(spec, action, output, cell=None, strategy=None):
+    entry = ROOT/'code/models'/MODEL_FILES[spec['model']]
     if spec['model'] == 'pf_rank_scan':
-        cmd = [sys.executable, '-u', str(extension/'experiments/pf_reference_tournament.py'), action,
-               '--source', str(runtime), '--output', str(output), '--cutoff', '32',
+        cmd = [sys.executable, '-u', str(entry), '--reference-updates', action,
+               '--output', str(output), '--cutoff', '32',
                '--eta-rank', '0.1', '--absolute-floor', '0.0001',
                '--ranks', *map(str, spec['ranks'])]
     else:
-        cmd = [sys.executable, '-u', str(runtime/source['entry']), action,
+        cmd = [sys.executable, '-u', str(entry), action,
                '--output-dir', str(output)]
         cmd += spec.get('arguments', [])
         if spec['model'] in ('jch', 'pf') or action in ('run-candidate', 'finalize-cell'):
-            cmd += ['--source-revision', source['upstream_revision']]
+            cmd += ['--source-revision', code_fingerprint()]
         if action == 'aggregate' and spec['model'] in ('jch', 'pf'):
             cmd += ['--allow-partial']
     if cell is not None:
@@ -113,7 +91,7 @@ def checked_output(work_root):
     work_root = work_root.resolve()
     if work_root == ROOT or work_root in ROOT.parents:
         raise ValueError('Choose a work directory below the repository or a separate scratch directory.')
-    for protected in (ROOT/'paper_data_and_plots', ROOT/'src', ROOT/'provenance', ROOT/'jobs'):
+    for protected in (ROOT/'paper_data_and_plots', ROOT/'code', ROOT/'jobs', ROOT/'tests', ROOT/'docs'):
         if work_root == protected or protected in work_root.parents:
             raise ValueError('Choose a work directory outside the committed source and paper results.')
     return work_root
@@ -146,9 +124,9 @@ def execute(cmd, env, log=None, *, dry_run=False, slurm_steps=False, cpus=8, mem
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('list', 'prepare', 'status', 'run', 'aggregate'))
+    parser.add_argument('action', choices=('list', 'status', 'run', 'aggregate'))
     parser.add_argument('case', nargs='?', choices=tuple(cases()))
-    parser.add_argument('--work-dir', type=Path, default=ROOT/'runs')
+    parser.add_argument('--work-dir', type=Path, default=ROOT/'runs/final')
     parser.add_argument('--workers', type=int, default=1, help='Concurrent candidate processes, each with four local starts.')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--slurm-steps', action='store_true')
@@ -165,17 +143,12 @@ def main():
         parser.error('Choose a case.')
     spec = cases()[args.case]
     work = checked_output(args.work_dir)
-    runtime, source = materialize(spec['profile'], work)
-    extension = materialize('rank_extension', work)[0] if spec['model'] == 'pf_rank_scan' else None
     env = environment(spec, work)
     output = work/args.case
-    if args.action == 'prepare':
-        print(runtime)
-        return
     common = dict(env=env, dry_run=args.dry_run, slurm_steps=args.slurm_steps,
                   cpus=args.cpus_per_worker, memory=args.memory_per_worker)
     def call(action, cell=None, strategy=None):
-        cmd = command(spec, action, runtime, source, output, cell, strategy, extension)
+        cmd = command(spec, action, output, cell, strategy)
         label = action
         if cell is not None:
             label += f'_b{cell[0]:02d}_m{spec["ranks"][cell[1]]}'
@@ -183,13 +156,13 @@ def main():
             label += '_'+strategy
         execute(cmd, log=output/'logs'/(label+'.log'), **common)
     if args.action in ('status', 'aggregate'):
-        cmd = command(spec, args.action, runtime, source, output, extension=extension)
+        cmd = command(spec, args.action, output)
         execute(cmd, **common)
         return
     output.mkdir(parents=True, exist_ok=True)
-    identity = dict(case=args.case, profile=spec['profile'], upstream_revision=source['upstream_revision'],
-                    extracted_sources_sha256=sha(ROOT/'provenance/source_files.json'),
-                    case_settings=spec, note='New run from the extracted source. Published files are separate.')
+    identity = dict(schema=2, case=args.case, code_fingerprint=code_fingerprint(),
+                    runtime=runtime_versions(), case_settings=spec,
+                    note='Final model implementation. Historical saved results are separate.')
     identity_path = output/'reproduction_identity.json'
     if identity_path.exists() and load_json(identity_path) != identity:
         raise ValueError('Run settings changed. Choose a new work directory.')

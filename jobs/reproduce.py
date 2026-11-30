@@ -3,30 +3,15 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 
-from run import ROOT, cases, checked_output, environment, load_json, sha
+from run import ROOT, cases, checked_output, environment, load_json
 
 
-def verify_imports():
-    for manifest_name in ('desktop_results.json', 'rank_scan.json', 'manuscript_pf.json'):
-        manifest = load_json(ROOT/'provenance'/manifest_name)
-        base = ROOT/'paper_data_and_plots'
-        if manifest_name == 'rank_scan.json':
-            base = base/'PF/rank_scan'
-        for relative, info in manifest['files'].items():
-            if sha(base/relative) != info['sha256']:
-                raise ValueError(f'Imported file changed: {base/relative}')
-    source = load_json(ROOT/'provenance/source_files.json')
-    records = [*source['profiles'].values(), source['rank_extension']]
-    for profile in records:
-        for info in profile['files'].values():
-            if sha(ROOT/info['storage']) != info['sha256']:
-                raise ValueError(f'Source changed: {info["storage"]}')
+def verify_saved_results():
     total = passed = 0
     for name, spec in cases().items():
         if spec['model'] == 'pf_rank_scan' or spec.get('dataset') == 'manuscript':
@@ -41,7 +26,7 @@ def verify_imports():
         data = load_json(ROOT/f'paper_data_and_plots/PF/manuscript_scan/data/pf_d{cutoff}.json')
         assert len(data['selected_cells']) == 24 and all(row['met_target'] for row in data['selected_cells'])
         assert max(row['num_native_gates'] for row in data['selected_cells']) == {16:753,32:1031}[cutoff]
-    print('Imported file hashes matched. Main scans: 275/276 targets met.', flush=True)
+    print('Saved result grids checked. Main scans: 275/276 targets met.', flush=True)
 
 
 def stage_manuscript_scripts(destination):
@@ -61,7 +46,7 @@ def main():
     p.add_argument('--work-dir', type=Path, default=ROOT/'runs/reproduction')
     p.add_argument('--no-tex', action='store_true', help='Use Matplotlib fonts for preview plots.')
     args = p.parse_args()
-    verify_imports()
+    verify_saved_results()
     work = checked_output(args.work_dir)
     destination = work/'paper_data_and_plots'
     shutil.copytree(ROOT/'paper_data_and_plots', destination, dirs_exist_ok=True)

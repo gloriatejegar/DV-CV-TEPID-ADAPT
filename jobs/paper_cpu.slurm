@@ -13,7 +13,7 @@ set -euo pipefail
 CASE="${1:?Pass a case from python jobs/run.py list}"
 REPO="${SLURM_SUBMIT_DIR:?Submit from the repository root}"
 PYTHON="${TEPID_PYTHON:-python}"
-WORK="${TEPID_WORK_DIR:-${REPO}/runs}"
+WORK="${TEPID_WORK_DIR:-${REPO}/runs/final}"
 export JAX_ENABLE_X64=true
 export JAX_PLATFORMS=cpu
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

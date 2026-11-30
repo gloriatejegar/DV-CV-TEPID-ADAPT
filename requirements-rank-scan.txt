@@ -1,5 +1,0 @@
-# Versions recorded by the completed molecular rank scan.
-jax[cpu]==0.11.0
-numpy==2.2.6
-scipy==1.16.3
-matplotlib>=3.8

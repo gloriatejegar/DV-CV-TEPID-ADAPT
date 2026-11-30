@@ -1,19 +1,17 @@
 # Repository instructions
 
-- This repository reproduces the paper and the supplied TEPID RESULTS bundle.
-  Keep exploratory studies and cluster maintenance code in CV_TEPID_ADAPT.
-- Read `docs/reproduction.md` and the relevant entry in `jobs/cases.json`.
-- Preserve files listed in `provenance/desktop_results.json`,
-  `provenance/rank_scan.json`, and `provenance/manuscript_pf.json` byte for byte.
-  Generate outputs under `runs/`.
-- Preserve the exact source modules listed in `provenance/source_files.json`.
-  Changes to scientific behavior require a new profile and separate outputs.
-- Keep the historical source, stopping rules, gate costs, and JCH shared
-  first-success policy attached to their original data.
-- Keep the BH +3, m=9 target miss explicit. Do not relabel it as converged.
+- Keep one current implementation per model in `code/models/` and shared
+  numerical/workflow helpers in `code/core/`. Do not add historical code
+  snapshots, profile-specific source trees, or a source assembly layer.
+- Use `jobs/cases.json` for the paper parameter grids. New runs use the final
+  implementation. Preserve the distinction between new runs and saved data.
+- Preserve supplied numerical data, circuits, and reference PDFs in
+  `paper_data_and_plots/`. Generate outputs under `runs/`.
+- Keep the saved BH +3, m=9 target miss explicit. Do not relabel old results
+  with current optimization settings or native costs.
 - Run `python -m pytest -q` and `python jobs/reproduce.py verify` after changes.
   Check rendered figures after changing plot entry points.
-- Do not submit or cancel cluster jobs as part of repository maintenance.
+- Do not submit or cancel cluster jobs during repository maintenance.
 - Inspect Git status and the remote tip before pushing. Preserve other work
   and never force-push.
-- Use ordinary hyphens in prose. Keep documentation factual and concise.
+- Use ordinary hyphens and concise factual documentation.
