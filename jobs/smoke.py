@@ -14,6 +14,7 @@ from run import ROOT, cases, checked_output, code_fingerprint, environment, load
 
 TEST_CASES = dict(bh='bh_m1', bkc_kerr='bkc_um05', jch='jch_j05_d0', pf='pf_d16')
 GATE_LIMITS = dict(bh=12, bkc_kerr=12, jch=12, pf=14)
+TEST_BETAS = dict(bh=0, bkc_kerr=0, jch=0, pf=5)
 
 
 def write_json(path, value):
@@ -36,7 +37,8 @@ def main():
     env.update(TEPID_LOOKAHEAD_WORKERS='1', TEPID_CANDIDATE_RESTART_WORKERS='4')
     os.environ.clear()
     os.environ.update(env)
-    identity = dict(kind='bounded_smoke_test', case=case, beta_index=0, rank_index=0,
+    beta_index = TEST_BETAS[args.model]
+    identity = dict(kind='bounded_smoke_test', case=case, beta_index=beta_index, rank_index=0,
                     gate_limit=GATE_LIMITS[args.model], source_revision=args.source_revision,
                     code_fingerprint=code_fingerprint(), runtime=runtime_versions(),
                     runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
@@ -91,10 +93,10 @@ def main():
         import jaynes_cummings_hubbard as workflow
         if args.model == 'pf':
             from pauli_fierz import Study
-            study = Study(photon_cutoff=16, max_gates=limit)
+            study = Study(photon_cutoff=16, max_gates=limit, strategy_profile='fresh_only')
         else:
             study = workflow.Study(case=0, max_gates=limit)
-        item = workflow.task(study, 0, 0)
+        item = workflow.task(study, beta_index, 0)
         winner_path = workflow.cell_path(output, item)/'winner.json'
         if not args.verify_only:
             workflow.run_candidate(study, output, item, 'fresh_start', revision)

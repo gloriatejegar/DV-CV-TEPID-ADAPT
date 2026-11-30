@@ -77,8 +77,10 @@ python jobs/smoke.py jch --source-revision "$(git rev-parse HEAD)"
 python jobs/smoke.py pf --source-revision "$(git rev-parse HEAD)"
 ```
 
-These tests use the first paper temperature, fresh starts, top-five screening,
-four starts, and the standard BFGS settings. They allow at most 12 gates (14 native
+These tests use fresh starts, top-five screening, four starts, and the standard
+BFGS settings. BH, BKC+Kerr, and JCH use the first paper temperature. PF uses
+the last temperature with continuation disabled, since its initial state already
+meets the rank target at the first temperature. They allow at most 12 gates (14 native
 gates for PF). Each test checks the spectrum and grid, finalizes a cell, and
 replays its saved circuit to check thermodynamics, probabilities, gate counts,
 and branch orthogonality. Reports go under `runs/smoke/`. Add `--verify-only`
