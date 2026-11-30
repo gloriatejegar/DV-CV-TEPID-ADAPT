@@ -11,7 +11,12 @@
   with current optimization settings or native costs.
 - Run `python -m pytest -q` and `python jobs/reproduce.py verify` after changes.
   Check rendered figures after changing plot entry points.
-- Do not submit or cancel cluster jobs during repository maintenance.
+- Submit cluster jobs only when requested. For SeaWulf tests use the bounded
+  cases in `jobs/smoke.py` and `jobs/seawulf_smoke.slurm`. Stage a committed
+  snapshot in a revision-stamped directory, verify every tracked file with a
+  SHA-256 manifest, and use separate outputs. Preserve other jobs and results.
+- Keep diagnostic gate limits out of production grids. A smoke-test pass
+  checks execution and circuit replay, not convergence of a paper grid.
 - Inspect Git status and the remote tip before pushing. Preserve other work
   and never force-push.
 - Use ordinary hyphens and concise factual documentation.

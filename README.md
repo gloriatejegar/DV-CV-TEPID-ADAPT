@@ -68,6 +68,27 @@ Set `TEPID_PYTHON` to the environment's Python and `TEPID_WORK_DIR` to the
 output directory when needed. Adjust scheduler options for the cluster.
 Submit from a saved checkout and keep the code unchanged during a run.
 
+To test one rank-3 cell per model at the paper system sizes:
+
+```bash
+python jobs/smoke.py bh --source-revision "$(git rev-parse HEAD)"
+python jobs/smoke.py bkc_kerr --source-revision "$(git rev-parse HEAD)"
+python jobs/smoke.py jch --source-revision "$(git rev-parse HEAD)"
+python jobs/smoke.py pf --source-revision "$(git rev-parse HEAD)"
+```
+
+These tests use the first paper temperature, fresh starts, top-five screening,
+four starts, and the standard BFGS settings. They allow at most 12 gates (14 native
+gates for PF). Each test checks the spectrum and grid, finalizes a cell, and
+replays its saved circuit to check thermodynamics, probabilities, gate counts,
+and branch orthogonality. Reports go under `runs/smoke/`. Add `--verify-only`
+to replay an existing test. A pass does not require the paper accuracy target.
+
+`jobs/seawulf_smoke.slurm` runs one of these tests with 4 CPUs, 32 GB, and a
+one-hour limit. It requires `TEPID_REPO`, `TEPID_REVISION`, `TEPID_RUNTIME`, and
+`TEPID_WORK_DIR`. The source snapshot must contain `SOURCE_REVISION` and a
+`SOURCE_SHA256SUMS` manifest of its tracked files.
+
 ## Reproduce saved figures and checks
 
 ```bash
