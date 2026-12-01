@@ -32,7 +32,7 @@ from tepid_continuation import (
     procedure_b_extension_required, select_continuation_checkpoint,
 )
 from tepid_ho_ansatz import apply_circuit_to_state_ensemble, weight_parameters_from_mu
-from tepid_jaynes_cummings import jaynes_cummings_hubbard_hamiltonian
+from tepid_jaynes_cummings import jaynes_cummings_hubbard_hamiltonian, jch_gate_pool
 from tepid_rescue_protocol import (
     DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS, initial_three_strategy_round_stalled,
     is_algorithmic_stall,
@@ -43,12 +43,12 @@ from tepid_tournament_coordination import (
     select_tournament_winner, shared_gate_target_path,
 )
 
-SCHEMA = "cv-tepid.jch-fixed-q-tournament.v6-independent"
+SCHEMA = "cv-tepid.jch-fixed-q-tournament.v7-kerr-cross-kerr"
 CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
-UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v2-independent"
+UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)
@@ -143,6 +143,11 @@ class Study:
             optimization_protocol = optimization_protocol.replace(
                 "procedure_b", "no_continuation_seed_extension") + "_fresh_only"
         data.update(schema=schema,
+                    gate_pool_version="fixed_q_kerr_cross_kerr_v1",
+                    gate_pool=[gate[0] for gate in jch_gate_pool(
+                        self.num_sites, self.total_excitation, self.boson_cutoff)],
+                    gate_native_costs={gate[0]: 1 for gate in jch_gate_pool(
+                        self.num_sites, self.total_excitation, self.boson_cutoff)},
                     protocol=optimization_protocol, source_revision=source_revision,
                     progress_rescue_min_fraction=0.01,
                     optimization_count_unit="pool_operations",

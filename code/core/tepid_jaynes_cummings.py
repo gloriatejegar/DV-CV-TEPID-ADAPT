@@ -327,7 +327,7 @@ def jch_bonds(num_sites: int, periodic: bool = True) -> tuple[tuple[int, int], .
 def jch_pool_generators(
     num_sites: int = 3, total_excitation: int = 4, boson_cutoff: int = 5,
 ) -> dict[str, np.ndarray]:
-    """Hermitian, exactly Q-preserving local/beam-splitter generators.
+    """Hermitian, exactly Q-preserving local, hopping and Kerr generators.
 
     X and Y are the two fixed optical-phase quadratures. Each exponential is
     one physical red-sideband or beam-splitter gate, not a multi-gate macro.
@@ -340,6 +340,7 @@ def jch_pool_generators(
         number = np.asarray([state[site] for state in basis], dtype=float)
         excitation = np.asarray([state[num_sites + site] for state in basis], dtype=float)
         operators[f"JCHN_{site}"] = np.diag(number).astype(complex)
+        operators[f"JCHK_{site}"] = np.diag(number**2).astype(complex)
         operators[f"JCHZ_{site}"] = np.diag(excitation - 0.5).astype(complex)
         transfer = np.zeros((dimension, dimension), dtype=complex)
         for column, state in enumerate(basis):
@@ -361,6 +362,8 @@ def jch_pool_generators(
                     (state[first] + 1) * state[second])
         operators[f"JCHBSX_{first}_{second}"] = transfer + transfer.conj().T
         operators[f"JCHBSY_{first}_{second}"] = -1j * (transfer - transfer.conj().T)
+        occupations = np.asarray([state[first] * state[second] for state in basis])
+        operators[f"JCHCK_{first}_{second}"] = np.diag(occupations).astype(complex)
     for operator in operators.values():
         operator.flags.writeable = False
     return operators
@@ -432,8 +435,8 @@ def jch_rescue_block(
 ) -> list[tuple[str, list[int], int]]:
     """Hamiltonian-aligned layer: BSX bonds -> RX -> Z -> N (12 gates at L=3).
 
-    JC exchange is itself a non-Gaussian interaction. A BKC squeezing/Kerr
-    layer would not be the model-aligned rescue for this fixed-Q study.
+    Kerr and cross-Kerr are individual ADAPT candidates; this Hamiltonian-
+    aligned rescue layer is unchanged. Squeezing is excluded by fixed Q.
     """
     pool = {entry[0]: entry for entry in jch_gate_pool(
         num_sites, total_excitation, boson_cutoff)}

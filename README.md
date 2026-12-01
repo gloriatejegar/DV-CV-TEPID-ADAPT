@@ -134,6 +134,11 @@ probability-preparation costs are recorded separately in the resource data.
   Cases `jch_j05_d0`, `jch_j15_d0`, `jch_j05_d2`, and `jch_j15_d2`
   combine $J/g=0.5,1.5$ with $\delta/g=0,2$. Ranks are 3, 5, 7, and 9;
   $g=1$. The Hamiltonian subtracts the constant $\omega_c Q$.
+  New runs use a 24-operator pool: local number/qubit phases, red-sideband
+  X/Y, all-pair beam-splitter X/Y, local Kerr, and all-pair cross-Kerr.
+  Kerr and cross-Kerr each count once and preserve total excitation; the
+  Hamiltonian and 12-operation rescue remain unchanged. Supplied JCH data
+  retain their historical 18-operator pool and original protocol.
 - **Pauli-Fierz:** [pauli_fierz.py](code/models/pauli_fierz.py) configures
   H2 in STO-3G at bond length 0.74 Angstrom, coupling $\lambda=0.25$,
   and cavity frequency $\omega=1$ Hartree. Cases `pf_d16` and `pf_d32`
