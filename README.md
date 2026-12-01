@@ -1,22 +1,178 @@
 # DV-CV-TEPID-ADAPT
 
 Code and data for *Adaptive thermal-state preparation with qubits and qumodes*.
-The calculations cover Bose-Hubbard, the bosonic Kitaev chain with Kerr
-interactions, Jaynes-Cummings-Hubbard, and H2 coupled to a cavity mode.
+The calculations prepare thermal ensembles for Bose-Hubbard, the bosonic
+Kitaev chain with Kerr interactions, Jaynes-Cummings-Hubbard, and H2 coupled
+to a cavity mode through the Pauli-Fierz Hamiltonian.
 
-## Files
+## State representation and objective
 
-- `code/models/`: one final entry point for each of the four models.
-- `code/core/`: gates, Hamiltonians, optimization, and calculation helpers.
-- `jobs/`: parameter grids, run commands, plotting/replay commands, and a Slurm template.
-- `paper_data_and_plots/`: paper datasets.
-- `tests/`: checks of the models, grids, and saved results.
-- `docs/reproduction.md`: figure mapping and numerical settings.
+For a chosen rank $m$, the code selects $m$ orthogonal reference states
+$|c_k\rangle$ and applies the same circuit $U(\theta)$ to every state:
 
-All model jobs use the same current implementation.
-## Install
+$$
+\rho_m = \sum_{k=0}^{m-1} \mu_k |\psi_k\rangle\langle\psi_k|,
+\qquad |\psi_k\rangle = U(\theta)|c_k\rangle.
+$$
 
-Use Python 3.12 with a virtual environment:
+The probabilities satisfy $\mu_k \geq 0$ and $\sum_k \mu_k = 1$.
+The optimizer minimizes the Helmholtz free energy at inverse temperature $\beta$:
+
+$$
+F(\mu,\theta) = \sum_k \mu_k\langle\psi_k|H|\psi_k\rangle
+  + \frac{1}{\beta}\sum_k \mu_k\log\mu_k.
+$$
+
+Unitary evolution preserves branch orthogonality, so the entropy is
+$S=-\sum_k\mu_k\log\mu_k$. The simulator evolves the $m$ state vectors and
+evaluates their energies. Circuit angles and probability parameters are
+optimized together. Spherical coordinates enforce the probability constraints.
+JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
+
+## How a calculation runs
+
+1. [jobs/run.py](jobs/run.py) reads a case from
+   [jobs/cases.json](jobs/cases.json). The case supplies the model, driver
+   arguments, environment settings, ranks, and expected temperatures.
+2. The model driver constructs the Hamiltonian in its retained symmetry
+   sector and defines the allowed gate pool. Exact diagonalization supplies
+   reference thermodynamics and a six-point geometric temperature grid.
+   The grid endpoints have exact ground-state populations of 5% and 90%.
+3. A fresh candidate starts with an empty circuit. Reference configurations
+   come from the model basis, and their diagonal Hamiltonian energies set
+   the initial Boltzmann probabilities.
+4. ADAPT evaluates the free-energy gradient for appending each eligible pool
+   operation at identity. It screens the five highest-ranked operations.
+   Each gets four local BFGS starts: identity and three random starts.
+   These trials optimize the new operation's parameters with the existing
+   circuit and probabilities held fixed. The trial with the lowest free
+   energy supplies the next operation.
+5. After an addition, BFGS jointly optimizes the probabilities and the last
+   ten pool operations. A full circuit optimization follows ten new pool
+   operations, near the accuracy target, and before rescue and reporting.
+   Each BFGS invocation allows 500 iterations and uses gradient tolerance
+   $10^{-10}$.
+6. When progress is weak over two consecutive windows of five ordinary pool
+   operations, the optimizer rewinds to the start of those windows. It compares
+   a model-specific structured block against ordinary ADAPT growth at equal
+   final pool-operation count. Both branches receive full optimization.
+   An improving branch replaces the incumbent; rescue history determines
+   subsequent comparisons and the confirmed plateau stop.
+7. The workflow saves each candidate, selects a winner for the temperature
+   and rank, and exports the case's thermodynamic tables and figures.
+
+## Temperature and rank continuation
+
+A cell is one pair of inverse temperature and rank. Each cell compares its
+available starting strategies:
+
+- `fresh_start`: build a circuit from the model's reference configurations.
+- `adaptive_temperature_continuation`: inherit a circuit from the preceding
+  temperature at the same rank and reoptimize at the new temperature.
+- `adaptive_rank_continuation`: inherit a circuit from the preceding rank at
+  the same temperature, add reference branches, and initialize their weights.
+
+The runner processes cells in dependency waves so both parent cells are
+finished before their children start. The first cell has a fresh candidate;
+interior cells have all three strategies. Candidates grow independently.
+
+Continuation uses the parent's checkpoint at ADAPT iteration 10, or its last
+available earlier checkpoint. If a parent meets the target before iteration
+10, a separate extension prepares the continuation checkpoint. Its reported
+result remains the state that met the target. A stalled three-strategy round
+can request deeper parent checkpoints through the continuation workflow.
+
+Among candidates that meet the accuracy target, the winner has the fewest
+counted gates, with free energy breaking ties. If none meet the target, the
+winner has the lowest free energy.
+
+## Accuracy and gate counts
+
+Exact diagonalization gives the full Gibbs free energy $F_\mathrm{exact}$
+and the minimum free energy attainable with rank $m$, $F_m^\star$.
+The output separates two errors:
+
+$$
+\Delta F_\mathrm{opt}=F-F_m^\star,
+\qquad
+\Delta F_\mathrm{rank}=F_m^\star-F_\mathrm{exact}.
+$$
+
+The main scans meet their preparation target when
+
+$$
+\Delta F_\mathrm{opt}
+\leq \max(0.01\,\Delta F_\mathrm{rank},10^{-10}).
+$$
+
+The floor uses the model's energy unit. Paper grids have no fixed gate or
+ADAPT-addition cap. The saved `stopping_reason` distinguishes reaching the
+target from stopping on a plateau or an explicit diagnostic limit.
+
+Optimization windows and rescue comparisons count whole pool operations.
+The reported `num_adapt_gates` uses the model's gate-cost map. For PF,
+`PFBQ` costs 8 native gates, `PFAQ` costs 14, and `PFNU` costs 2.
+The six-operation PF rescue block costs 27 native gates. Loading and
+probability-preparation costs are recorded separately in the resource data.
+
+## Models
+
+- **Bose-Hubbard:** [bose_hubbard.py](code/models/bose_hubbard.py) configures
+  three periodic sites and nine bosons in the complete 55-state sector.
+  Cases `bh_m3`, `bh_m1`, `bh_p1`, and `bh_p3` use
+  $\Lambda=-3,-1,+1,+3$. Each runs ranks 3, 5, 7, and 9. Energies use $J=1$.
+- **BKC+Kerr:** [bkc_kerr.py](code/models/bkc_kerr.py) configures three
+  periodic sites with local dimension $D=6$ in the 108-state even-parity
+  sector. Pairing is $\Delta/J=0.5$ and chemical potential is $\mu/J=-3.5$.
+  Cases `bkc_um05` and `bkc_um10` use $U/J=-0.5,-1$ and ranks 3, 5, and 7.
+  The pool includes beam splitters, squeezing, phase rotations, Kerr, and
+  cross-Kerr gates. Energies use $J=1$.
+- **Jaynes-Cummings-Hubbard:**
+  [jaynes_cummings_hubbard.py](code/models/jaynes_cummings_hubbard.py)
+  configures three sites with total excitation $Q=3$ and local boson
+  dimension $D=4$, giving a complete 38-state sector.
+  Cases `jch_j05_d0`, `jch_j15_d0`, `jch_j05_d2`, and `jch_j15_d2`
+  combine $J/g=0.5,1.5$ with $\delta/g=0,2$. Ranks are 3, 5, 7, and 9;
+  $g=1$. The Hamiltonian subtracts the constant $\omega_c Q$.
+- **Pauli-Fierz:** [pauli_fierz.py](code/models/pauli_fierz.py) configures
+  H2 in STO-3G at bond length 0.74 Angstrom, coupling $\lambda=0.25$,
+  and cavity frequency $\omega=1$ Hartree. Cases `pf_d16` and `pf_d32`
+  retain 16 and 32 photon levels, giving dimensions 64 and 128 in the
+  full $N_e=2$, $S_z=0$ electronic sector. Ranks are 3, 5, 7, and 9.
+
+## Code layout
+
+- [code/models/](code/models/) contains the four model entry points and their
+  calculation settings.
+- [code/core/tepid_ho_optimization.py](code/core/tepid_ho_optimization.py)
+  implements `TEPIDGenericAdaptOptimizer`, the shared ADAPT, BFGS, and rescue loop.
+- [code/core/tepid_ho_ansatz.py](code/core/tepid_ho_ansatz.py) applies gates to
+  the reference ensemble and maps probability parameters to weights.
+  [gates_opt.py](code/core/gates_opt.py) and
+  [gate_pools.py](code/core/gate_pools.py) define gate implementations and pools.
+- [code/core/tepid_sector.py](code/core/tepid_sector.py),
+  [tepid_jaynes_cummings.py](code/core/tepid_jaynes_cummings.py), and
+  [tepid_pauli_fierz.py](code/core/tepid_pauli_fierz.py) provide sector and
+  model operators. The BH and BKC calculation helpers build their Hamiltonians
+  and run their candidate workflows.
+- [code/core/tepid_continuation.py](code/core/tepid_continuation.py),
+  [tepid_tournament_coordination.py](code/core/tepid_tournament_coordination.py),
+  and [tepid_checkpoint.py](code/core/tepid_checkpoint.py) handle inherited
+  states, winner selection, and optimizer restart records. PF reuses the
+  candidate workflow defined in the JCH entry point.
+- [jobs/](jobs/) contains the case runner, model checks, saved-data replay,
+  small calculation tests, and Slurm launchers.
+- [paper_data_and_plots/](paper_data_and_plots/) contains numerical exports,
+  saved circuits, correlation data, plotting scripts, and PDFs.
+- [tests/](tests/) checks model spectra, grids, numerical invariants, and
+  saved results. [docs/reproduction.md](docs/reproduction.md) maps datasets
+  to paper figures and tables.
+- `runs/` holds generated calculations, logs, and reproduced plots.
+
+## Install and run
+
+Use Python 3.12. From the repository root, create an environment and install
+the numerical dependencies:
 
 ```bash
 python -m venv .venv
@@ -25,66 +181,75 @@ python -m pip install -r requirements.txt
 ```
 
 On Windows, activate with `.venv\Scripts\Activate.ps1`.
-Saved-data checks and plots need only `requirements-plot.txt`.
-Article plots also use LaTeX, amsmath, amssymb, dvipng, and Computer Modern.
 
-## Run calculations
+List cases, check a model against its saved spectrum and temperature grid,
+then run a full case:
 
 ```bash
 python jobs/run.py list
 python jobs/check_case.py bh_m3
-python jobs/run.py run bh_m3 --dry-run
 python jobs/run.py run bh_m3
 ```
 
-The four model entry points are:
-
-```text
-code/models/bose_hubbard.py
-code/models/bkc_kerr.py
-code/models/jaynes_cummings_hubbard.py
-code/models/pauli_fierz.py
-```
-
-Use `jobs/run.py` to run a full temperature/rank grid with fresh starts and
-continuations. Results and worker logs go under `runs/final/`. Repeat a command
-with the same work directory to reuse completed records. The run identity
-records the code fingerprint, settings, and library versions.
-
-The batch template takes one case name:
+The BH example runs 24 cells: six temperatures crossed with four ranks.
+Inspect completed cells or rebuild their aggregate outputs with:
 
 ```bash
-sbatch --account=ACCOUNT --partition=PARTITION jobs/paper_cpu.slurm bh_m3
+python jobs/run.py status bh_m3
+python jobs/run.py aggregate bh_m3
 ```
 
-Set `TEPID_PYTHON` to the environment's Python and `TEPID_WORK_DIR` to the
-output directory when needed. Adjust scheduler options for the cluster.
-Submit from a saved checkout and keep the code unchanged during a run.
-
-To test one rank-3 cell per model at the paper system sizes:
+The runner enables 64-bit JAX calculations and runs one candidate process at
+a time by default. Its command help lists controls for concurrent workers,
+Slurm steps, output directories, and printing the planned commands:
 
 ```bash
-python jobs/smoke.py bh --source-revision "$(git rev-parse HEAD)"
-python jobs/smoke.py bkc_kerr --source-revision "$(git rev-parse HEAD)"
-python jobs/smoke.py jch --source-revision "$(git rev-parse HEAD)"
-python jobs/smoke.py pf --source-revision "$(git rev-parse HEAD)"
+python jobs/run.py -h
 ```
 
-These tests use fresh starts, top-five screening, four starts, and the standard
-BFGS settings. BH, BKC+Kerr, and JCH use the first paper temperature. PF uses
-the last temperature with continuation disabled, since its initial state already
-meets the rank target at the first temperature. They allow at most 12 gates (14 native
-gates for PF). Each test checks the spectrum and grid, finalizes a cell, and
-replays its saved circuit to check thermodynamics, probabilities, gate counts,
-and branch orthogonality. Reports go under `runs/smoke/`. Add `--verify-only`
-to replay an existing test. A pass does not require the paper accuracy target.
+### Output files
 
-`jobs/seawulf_smoke.slurm` runs one of these tests with 4 CPUs, 32 GB, and a
-one-hour limit. It requires `TEPID_REPO`, `TEPID_REVISION`, `TEPID_RUNTIME`, and
-`TEPID_WORK_DIR`. The source snapshot must contain `SOURCE_REVISION` and a
-`SOURCE_SHA256SUMS` manifest of its tracked files.
+New calculations go under `runs/final/CASE/`:
 
-## Reproduce saved figures and checks
+- `reproduction_identity.json` records the case settings, code fingerprint,
+  and numerical library versions.
+- `logs/` contains a log for each candidate, cell finalization, and aggregation.
+- `cells/` contains strategy JSON files and a selected `winner.json` per cell.
+  Cell folder names encode the rank and either the temperature index or beta.
+- Aggregate CSV, JSON, and figure files collect the selected cell results.
+
+Candidate and winner records include `selected_gates`, `theta_params`,
+`weight_params`, `mu`, `energy`, `entropy`, `free_energy`, and
+`num_adapt_gates`. The fields `circuit_optimization_gap`, `rank_truncation_gap`,
+and `rank_error_stop_threshold` describe the accuracy test.
+`reported_state` freezes the reported circuit; `continuation_checkpoint`
+stores the state prepared for child calculations.
+
+Repeating the run command reuses completed records. Code, case settings,
+and library versions must match the saved run identity. Choose a new output
+directory when changing them.
+
+### Cluster jobs
+
+Activate the numerical environment, set the cluster account and partition,
+and submit a case from the repository root:
+
+```bash
+export SBATCH_ACCOUNT=ACCOUNT
+export SBATCH_PARTITION=PARTITION
+export TEPID_PYTHON=/path/to/environment/bin/python
+export TEPID_WORK_DIR=/path/to/results
+sbatch jobs/paper_cpu.slurm bh_m3
+```
+
+The template requests one node, 8 CPUs, all node memory, and 48 hours.
+Set its resource directives for the cluster allocation. Run from a committed
+snapshot and keep that source fixed for the duration of the job.
+
+## Saved data and figures
+
+Install `requirements-plot.txt` to check and plot the saved datasets.
+Article plots use LaTeX, amsmath, amssymb, dvipng, and Computer Modern.
 
 ```bash
 python jobs/reproduce.py verify
@@ -93,21 +258,43 @@ python jobs/reproduce.py correlations
 python jobs/reproduce.py cutoffs
 ```
 
-These commands use the saved data and write under `runs/reproduction/`.
-Use `plots --no-tex` for previews without LaTeX.
+The replay command copies the data into `runs/reproduction/` before writing
+outputs. `plots` rebuilds figures from saved exports. `correlations` replays
+the saved BH circuits and verifies the PF correlation curves. `cutoffs`
+assembles the cutoff and resource comparisons from their bundled records.
 
-The saved paper and desktop PF datasets differ, so both remain in the data
-folder. The plot commands reproduce each dataset. Fresh optimizations use
-the final code and may produce different circuits and gate counts from the
-historical runs. The older executable versions are no longer included.
+PF paper datasets are in `PF/manuscript_scan/` and
+`PF/manuscript_correlations/` under `paper_data_and_plots/`.
+The additional PF datasets are in `PF/Section V/` and
+`PF/Electronic dipole autocorrelation/`. Their numerical values and gate-count
+conventions remain attached to each dataset. The saved BH coldest
+$\Lambda=+3$, $m=9$ result misses its preparation target.
 
 ## Tests
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python jobs/reproduce.py verify
 ```
 
-The checks cover exact spectra, temperature grids, symmetry, gate costs,
-small ADAPT calculations, and the saved correlation and rank-scan results.
-The [reproduction notes](docs/reproduction.md) map the data to the paper figures.
+[jobs/smoke.py](jobs/smoke.py) runs one rank-3 cell for `bh`, `bkc_kerr`,
+`jch`, or `pf` at the paper system sizes. BH, BKC+Kerr, and JCH use the
+first temperature; PF uses the last temperature with continuation disabled.
+The tests allow 12 gates for BH, BKC+Kerr, and JCH, and 14 native gates for PF.
+They check the model spectrum and grid, optimize and finalize a cell, then
+replay its saved circuit to verify probabilities, thermodynamics, gate counts,
+and branch orthogonality. Reports are written under `runs/smoke/`.
+The pass criterion checks execution and circuit replay; the gate limits can
+stop a test before it reaches the paper accuracy target.
+
+```bash
+python jobs/smoke.py -h
+```
+
+[jobs/seawulf_smoke.slurm](jobs/seawulf_smoke.slurm) runs the same test on
+SeaWulf with 4 CPUs, 32 GB, and a one-hour limit. It takes the model name and
+reads `TEPID_REPO`, `TEPID_REVISION`, `TEPID_RUNTIME`, and `TEPID_WORK_DIR`
+from the submission environment. The source snapshot contains a
+`SOURCE_REVISION` marker and a `SOURCE_SHA256SUMS` manifest, which the batch
+script verifies before starting Python.
