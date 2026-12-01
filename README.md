@@ -51,10 +51,6 @@ continuations. Results and worker logs go under `runs/final/`. Repeat a command
 with the same work directory to reuse completed records. The run identity
 records the code fingerprint, settings, and library versions.
 
-`pf_rank_scan` uses the PF entry point with reference updates enabled. It
-shares the same PF Hamiltonian, gates, and optimizer as the smaller-rank scan.
-Its full grid requires a NERSC compute node.
-
 The batch template takes one case name:
 
 ```bash
