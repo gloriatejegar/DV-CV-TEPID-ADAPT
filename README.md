@@ -13,10 +13,7 @@ interactions, Jaynes-Cummings-Hubbard, and H2 coupled to a cavity mode.
 - `tests/`: checks of the models, grids, and saved results.
 - `docs/reproduction.md`: figure mapping and numerical settings.
 
-All model jobs use the same current implementation. There is no historical
-source selection, source assembly step, or separate provenance directory.
-The code is based on CV_TEPID_ADAPT revision `477ec2a`.
-
+All model jobs use the same current implementation.
 ## Install
 
 Use Python 3.12 with a virtual environment:
