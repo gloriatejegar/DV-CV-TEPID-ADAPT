@@ -9,7 +9,7 @@ interactions, Jaynes-Cummings-Hubbard, and H2 coupled to a cavity mode.
 - `code/models/`: one final entry point for each of the four models.
 - `code/core/`: gates, Hamiltonians, optimization, and calculation helpers.
 - `jobs/`: parameter grids, run commands, plotting/replay commands, and a Slurm template.
-- `paper_data_and_plots/`: the supplied paper datasets.
+- `paper_data_and_plots/`: paper datasets.
 - `tests/`: checks of the models, grids, and saved results.
 - `docs/reproduction.md`: figure mapping and numerical settings.
 
