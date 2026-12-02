@@ -85,6 +85,8 @@ available earlier checkpoint. If a parent meets the target before iteration
 10, a separate extension prepares the continuation checkpoint. Its reported
 result remains the state that met the target. A stalled three-strategy round
 can request deeper parent checkpoints through the continuation workflow.
+Confirmed parent plateaus are respected; unavailable deeper checkpoints are
+recorded and skipped rather than forcing further growth.
 
 Among candidates that meet the accuracy target, the winner has the fewest
 counted gates, with free energy breaking ties. If none meet the target, the
@@ -320,3 +322,7 @@ sbatch jobs/nersc_smoke.slurm bh
 
 Submit separately for `bkc_kerr`, `jch`, and `pf`. See
 [docs/reproduction.md](docs/reproduction.md) for source staging and data provenance.
+
+The [2 December 2026 validation record](docs/validation_20261202.json) contains
+the tested revision, all four successful NERSC job IDs and numerical replay
+reports, runtime versions, and local test/figure-reproduction results.

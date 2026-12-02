@@ -148,3 +148,32 @@ All retain paper system sizes and BFGS settings. Diagnostic gate bounds
 limit cost; passing verifies real optimization and saved-circuit replay,
 not convergence of an uncapped manuscript grid. Existing jobs, source
 snapshots and results are not modified.
+
+## Completed checks - 2 December 2026
+
+The numerical code at GitHub commit
+`7f01905db24b20634da4f20fb4b19c836adb85c2` passed all four Perlmutter checks.
+Each used rank 3, CPU JAX with 64-bit arithmetic, and the standard paper
+Hamiltonian, sector, screening and BFGS settings. Every tracked source file
+was checked against its SHA-256 before execution. Outputs are separate from
+the immutable source and manuscript datasets.
+
+| Model and parameters | Job | Compute time | Final gates | Outcome |
+| --- | --- | --- | --- | --- |
+| BH, Lambda=-1, beta*J=0.0598000699 | 62453400 | 1 min 12 s | 2 | Passed; rank target met |
+| BKC+Kerr, U/J=-0.5, beta*J=0.0687763496 | 62453401 | 2 min 1 s | 12 | Passed; diagnostic gate bound |
+| JCH, J/g=0.5, delta/g=0, beta*g=0.1482667844 | 62453405 | 38 s | 12 | Passed; diagnostic gate bound |
+| PF, D=16, beta*Eh=4.4360679261 | 62453407 | 29 s | 14 native | Passed; diagnostic gate bound |
+
+All four jobs completed with exit code 0. Saved-circuit replay reproduced
+free energies exactly; maximum branch-orthogonality residual was 4.45e-16.
+Local validation passed 113 tests, all saved-data verifiers, complete LaTeX
+plot generation, BH/PF correlation replay, and BKC/PF cutoff reconstruction.
+The 71 resulting PDFs were rendered and visually inspected, including the
+nine refreshed JCH PDFs. The known saved BH +3, m=9 target miss is preserved.
+
+[validation_20261202.json](validation_20261202.json) records full precision,
+source hashes, runtime versions, model/spectrum checks, gate bounds and
+scheduler receipts. These short checks establish execution and replay at
+the chosen points. They do not replace uncapped manuscript-grid convergence
+tests or relabel historical results with current optimization settings.
