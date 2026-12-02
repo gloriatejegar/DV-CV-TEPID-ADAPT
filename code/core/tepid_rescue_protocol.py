@@ -6,6 +6,34 @@ from collections.abc import Iterable, Mapping
 
 
 DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS = (20, 40, 80, 150)
+PARENT_CHECKPOINT_POLICY = "parent_plateau_guard_v1"
+
+
+class ContinuationCheckpointUnavailable(RuntimeError):
+    """A deeper seed cannot be constructed without passing a scientific stop."""
+
+
+def require_parent_checkpoint(checkpoint: Mapping, requested: int, *, reason=None) -> dict:
+    """Never label a shorter, stopped extension as the requested deeper seed."""
+    actual = int(checkpoint["adapt_iteration"])
+    if actual < int(requested):
+        raise ContinuationCheckpointUnavailable(
+            f"Parent stopped at iteration {actual}; checkpoint {requested} "
+            f"is unavailable (reason={reason or 'requested_depth_not_reached'})."
+        )
+    return dict(checkpoint)
+
+
+def reject_parent_plateau(parent: Mapping, requested: int) -> None:
+    """Do not restart a completed parent's confirmed plateau to pad its depth."""
+    reason = str(parent.get("stopping_reason"))
+    actual = parent.get("adapt_steps_completed")
+    if (reason in {"persistent_progress_plateau", "persistent_progress_rate_plateau"}
+            and actual is not None and int(actual) < int(requested)):
+        raise ContinuationCheckpointUnavailable(
+            f"Parent has a confirmed plateau at iteration {actual}; "
+            f"checkpoint {requested} is unavailable."
+        )
 
 ALGORITHMIC_STALL_REASONS = frozenset(
     {

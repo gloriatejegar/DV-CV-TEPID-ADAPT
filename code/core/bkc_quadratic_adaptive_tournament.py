@@ -68,6 +68,7 @@ from tepid_ho_optimization import (
     canonical_initial_weight_strategy,
 )
 from tepid_rescue_protocol import (
+    ContinuationCheckpointUnavailable, reject_parent_plateau, require_parent_checkpoint,
     DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS,
     checkpoint_predecessor,
     initial_three_strategy_round_stalled,
@@ -159,7 +160,7 @@ PROTOCOL = (
     "raw_fock_initialization_equal_gate_rescue_"
     f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_unbounded_independent_strategies_v1_ranks_2_5_8_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
-    "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4"
+    "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4_parent_plateau_guard_v1"
 )
 RANK_ERROR_STOP_RATIO = 0.01
 _CONFIGURED_RANK_ERROR_STOP_RATIO = object()
@@ -548,10 +549,6 @@ def continuation_initial_result(
     }
 
 
-class ContinuationCheckpointUnavailable(RuntimeError):
-    """Raised when a parent cannot produce a deeper rescue checkpoint."""
-
-
 def ensure_parent_checkpoint(
     output_dir: Path,
     parent_item: dict,
@@ -565,6 +562,7 @@ def ensure_parent_checkpoint(
         return dict(parent["continuation_checkpoint"])
     if requested not in SECOND_LEVEL_CHECKPOINT_ITERATIONS:
         raise ValueError(f"Unsupported checkpoint iteration {requested}.")
+    reject_parent_plateau(parent, requested)
 
     stored = parent.get("continuation_checkpoints", {}).get(str(requested))
     if stored is not None and int(stored["adapt_iteration"]) == requested:
@@ -607,7 +605,10 @@ def ensure_parent_checkpoint(
         and json.dumps(cached_payload.get("starting_state"), sort_keys=True)
         == json.dumps(starting_state, sort_keys=True)
     ):
-        cached = dict(cached_payload["checkpoint"])
+        cached = require_parent_checkpoint(
+            cached_payload["checkpoint"], requested,
+            reason=cached_payload.get("extension_stopping_reason"),
+        )
         if int(cached["adapt_iteration"]) <= int(
             cached_payload.get("starting_adapt_iteration", -1)
         ):
@@ -659,7 +660,8 @@ def ensure_parent_checkpoint(
         seed,
         progress_callback=save_extension_progress,
         adapt_iters=requested - completed,
-        rank_error_stop_ratio=None,
+        rank_error_stop_ratio=RANK_ERROR_STOP_RATIO,
+        rank_error_stop_min_iterations=requested,
     )
     result = optimizer.run(
         initial_selected_gates=latest["selected_gates"],
@@ -698,6 +700,7 @@ def ensure_parent_checkpoint(
         "extension_stopping_reason": result.stopping_reason,
     }
     atomic_json(destination, payload)
+    require_parent_checkpoint(checkpoint, requested, reason=result.stopping_reason)
     if actual <= previous_actual:
         raise ContinuationCheckpointUnavailable(
             "The parent continuation-only extension made no progress beyond "
@@ -715,6 +718,7 @@ def build_optimizer(
     *,
     adapt_iters: int | None = MAX_ADDITIONAL_ITERATIONS,
     rank_error_stop_ratio: float | None | object = _CONFIGURED_RANK_ERROR_STOP_RATIO,
+    rank_error_stop_min_iterations: int = 0,
     kerr_interaction: float | None = None,
     c_states_override: list[tuple[int, ...]] | None = None,
 ) -> TEPIDGenericAdaptOptimizer:
@@ -795,7 +799,7 @@ def build_optimizer(
         operator_evolution="materialized",
         rank_error_stop_ratio=rank_error_stop_ratio,
         rank_error_stop_floor=RANK_ERROR_STOP_FLOOR,
-        rank_error_stop_min_iterations=0,
+        rank_error_stop_min_iterations=rank_error_stop_min_iterations,
         progress_callback=progress_callback,
         shared_gate_cap_provider=shared_gate_cap_provider,
         shared_gate_cap_publisher=shared_gate_cap_publisher,
@@ -1543,10 +1547,8 @@ def finalize_cell(
                 rescue_round.append(
                     json.loads(path.read_text(encoding="utf-8"))
                 )
-            if len(rescue_round) != 2:
-                break
             candidates.extend(rescue_round)
-            if not all(is_algorithmic_stall(row) for row in rescue_round):
+            if len(rescue_round) != 2 or not all(is_algorithmic_stall(row) for row in rescue_round):
                 break
     selected = select_tournament_winner(candidates, STRATEGIES)
     winner = dict(selected)

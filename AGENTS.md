@@ -1,5 +1,19 @@
 # Repository instructions
 
+## Parent checkpoints respect confirmed plateaus - 2 December 2026
+
+- BH, BKC/BKC+Kerr and the shared JCH/PF workflow retain v4 plateau detection
+  and the rank reference when constructing deeper parent checkpoints. Defer
+  only accuracy stopping to the requested seed milestone; main budgets remain null.
+- Do not extend completed parents beyond a confirmed plateau. Persist shorter
+  terminal extensions with their true depth/reason as unavailable deeper seeds.
+  Cache that outcome across resumes, skip missing deeper restarts and retain
+  other valid candidates for selection. Keep basic iteration-ten Procedure B
+  and the frozen reported result unchanged.
+- New identities include parent_plateau_guard_v1. Keep the two implementations
+  matched, preserve historical data and do not reuse forced-extension outputs.
+  This code-only fix does not authorize cluster changes or resubmission.
+
 ## Progress-rate plateau policy v4 - 2 December 2026
 
 - Use best_equal_pool_operation_rate_v4 in all new model runs. A plateau

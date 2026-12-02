@@ -34,6 +34,7 @@ from tepid_continuation import (
 from tepid_ho_ansatz import apply_circuit_to_state_ensemble, weight_parameters_from_mu
 from tepid_jaynes_cummings import jaynes_cummings_hubbard_hamiltonian, jch_gate_pool
 from tepid_rescue_protocol import (
+    ContinuationCheckpointUnavailable, reject_parent_plateau, require_parent_checkpoint,
     DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS, initial_three_strategy_round_stalled,
     is_algorithmic_stall,
 )
@@ -48,7 +49,7 @@ CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
 UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4_kerr_cross_kerr_pool_v1"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4_parent_plateau_guard_v1_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)
@@ -471,15 +472,17 @@ def ensure_parent_checkpoint(study, output, parent, requested, source_revision):
     started = time.perf_counter()
     existing = parent["continuation_checkpoints"].get(str(requested))
     if existing is not None:
-        return existing
+        return require_parent_checkpoint(existing, requested)
     if requested not in DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS:
         raise ValueError("Unsupported deeper continuation checkpoint.")
+    reject_parent_plateau(parent, requested)
     path = cell_path(output, parent["task"])/f"auxiliary_iter{requested}.json"
     identity = study.identity(source_revision)
     if path.exists():
         data = checked_load(path, identity)
         if data.get("complete"):
-            return data["checkpoint"]
+            return require_parent_checkpoint(data["checkpoint"], requested,
+                reason=data.get("result", {}).get("stopping_reason"))
         initial = data["checkpoint"]
         elapsed_before = data.get("elapsed_seconds", 0.0)
     else:
@@ -492,7 +495,8 @@ def ensure_parent_checkpoint(study, output, parent, requested, source_revision):
             if auxiliary.exists():
                 saved = checked_load(auxiliary, identity)
                 if saved.get("complete"):
-                    earlier.append(saved["checkpoint"])
+                    earlier.append(require_parent_checkpoint(saved["checkpoint"], iteration,
+                        reason=saved.get("result", {}).get("stopping_reason")))
         initial = max(earlier, key=lambda state: state["adapt_iteration"])
         elapsed_before = 0.0
     def save(snapshot):
@@ -501,7 +505,8 @@ def ensure_parent_checkpoint(study, output, parent, requested, source_revision):
                                checkpoint=json_adapt_snapshot(snapshot)))
     optimizer, _ = make_optimizer(study, parent["task"],
         adapt_iters=max(0, requested-initial["adapt_iteration"]),
-        rank_error_stop_ratio=None, progress_rescue=False, progress_callback=save)
+        rank_error_stop_ratio=study.eta_rank, rank_error_stop_min_iterations=requested,
+        progress_rescue=True, progress_callback=save)
     result = run_state(optimizer, initial)
     checkpoint = reported_state_from_result(result)
     checkpoint.update(mu=result["mu"], optimizer_restart_state=optimizer.optimizer_restart_state(),
@@ -510,7 +515,7 @@ def ensure_parent_checkpoint(study, output, parent, requested, source_revision):
     atomic_json(path, dict(identity=identity, complete=True, checkpoint=checkpoint,
                            elapsed_seconds=elapsed_before+time.perf_counter()-started,
                            continuation_only=True, result=result))
-    return checkpoint
+    return require_parent_checkpoint(checkpoint, requested, reason=result["stopping_reason"])
 
 
 def finalize_cell(study, output, item, source_revision):
@@ -527,10 +532,15 @@ def finalize_cell(study, output, item, source_revision):
             for strategy in strategies(item, study):
                 if strategy == STRATEGIES[0]:
                     continue
-                candidate = run_candidate(study, output, item, strategy, source_revision, iteration)
+                try:
+                    candidate = run_candidate(study, output, item, strategy, source_revision, iteration)
+                except ContinuationCheckpointUnavailable as error:
+                    print(f"second-level {strategy} iteration-{iteration} unavailable: {error}",
+                          flush=True)
+                    continue
                 added.append(checked_load(candidate, identity))
             candidates.extend(added)
-            if any(not is_algorithmic_stall(row) for row in added):
+            if len(added) != 2 or any(not is_algorithmic_stall(row) for row in added):
                 break
     winner = dict(select_tournament_winner(candidates, STRATEGIES))
     winner["winning_strategy"] = winner["strategy"]
