@@ -10,21 +10,19 @@ to a cavity mode through the Pauli-Fierz Hamiltonian.
 For a chosen rank $m$, the code selects $m$ orthogonal reference states
 $|c_k\rangle$ and applies the same circuit $U(\theta)$ to every state:
 
-$$
-\rho_m = \sum_{k=0}^{m-1} \mu_k |\psi_k\rangle\langle\psi_k|,
-\qquad |\psi_k\rangle = U(\theta)|c_k\rangle.
-$$
+```math
+\rho_m = \sum_{k=0}^{m-1} \mu_k |\psi_k\rangle\langle\psi_k|, \qquad |\psi_k\rangle = U(\theta)|c_k\rangle.
+```
 
 The probabilities satisfy $\mu_k \geq 0$ and $\sum_k \mu_k = 1$.
 The optimizer minimizes the Helmholtz free energy at inverse temperature $\beta$:
 
-$$
-F(\mu,\theta) = \sum_k \mu_k\langle\psi_k|H|\psi_k\rangle
-  + \frac{1}{\beta}\sum_k \mu_k\log\mu_k.
-$$
+```math
+F(\mu,\theta) = \sum_{k=0}^{m-1} \mu_k\langle\psi_k|H|\psi_k\rangle + \frac{1}{\beta}\sum_{k=0}^{m-1} \mu_k\ln\mu_k.
+```
 
 Unitary evolution preserves branch orthogonality, so the entropy is
-$S=-\sum_k\mu_k\log\mu_k$. The simulator evolves the $m$ state vectors and
+$S=-\sum_k\mu_k\ln\mu_k$. The simulator evolves the $m$ state vectors and
 evaluates their energies. Circuit angles and probability parameters are
 optimized together. Spherical coordinates enforce the probability constraints.
 JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
@@ -56,12 +54,10 @@ JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
    operations, the optimizer rewinds to the start of those windows. It compares
    a model-specific structured block against ordinary ADAPT growth at equal
    final pool-operation count. Both branches receive full optimization.
-   An improving branch replaces the incumbent; rescue history determines
-   subsequent comparisons and the confirmed plateau stop. The v5 policy
-   requires slow progress without acceleration and valid full optimizations
-   of both comparison branches, each with a finite gradient infinity norm
-   at or below 1e-10 and `gradient_tolerance_met=true`. Incomplete gradient
-   quality is inconclusive; the best physical-free-energy state is retained.
+   Each comparison retains the state with the lowest free energy. A plateau
+   stop requires slow progress without acceleration and full optimizations
+   of both comparison branches. Both branches must report gradient convergence
+   with finite gradient infinity norms at or below $10^{-10}$.
 7. The workflow saves each candidate, selects a winner for the temperature
    and rank, and exports the case's thermodynamic tables and figures.
 
@@ -85,8 +81,8 @@ available earlier checkpoint. If a parent meets the target before iteration
 10, a separate extension prepares the continuation checkpoint. Its reported
 result remains the state that met the target. A stalled three-strategy round
 can request deeper parent checkpoints through the continuation workflow.
-Confirmed parent plateaus are respected; unavailable deeper checkpoints are
-recorded and skipped rather than forcing further growth.
+Parent extensions stop at confirmed plateaus. The workflow records and skips
+unavailable deeper checkpoints.
 
 Among candidates that meet the accuracy target, the winner has the fewest
 counted gates, with free energy breaking ties. If none meet the target, the
@@ -98,22 +94,19 @@ Exact diagonalization gives the full Gibbs free energy $F_\mathrm{exact}$
 and the minimum free energy attainable with rank $m$, $F_m^\star$.
 The output separates two errors:
 
-$$
-\Delta F_\mathrm{opt}=F-F_m^\star,
-\qquad
-\Delta F_\mathrm{rank}=F_m^\star-F_\mathrm{exact}.
-$$
+```math
+\Delta F_\mathrm{opt}=F-F_m^\star, \qquad \Delta F_\mathrm{rank}=F_m^\star-F_\mathrm{exact}.
+```
 
 The main scans meet their preparation target when
 
-$$
-\Delta F_\mathrm{opt}
-\leq \max(0.01\,\Delta F_\mathrm{rank},10^{-10}).
-$$
+```math
+\Delta F_\mathrm{opt} \leq \max(0.01\,\Delta F_\mathrm{rank},10^{-10}).
+```
 
-The floor uses the model's energy unit. Paper grids have no fixed gate or
-ADAPT-addition cap. The saved `stopping_reason` distinguishes reaching the
-target from stopping on a plateau or an explicit diagnostic limit.
+The floor uses the model's energy unit. Gate and ADAPT-addition budgets are
+unbounded in the paper grids. The saved `stopping_reason` identifies target
+attainment, a plateau, or a diagnostic limit.
 
 Optimization windows and rescue comparisons count whole pool operations.
 The reported `num_adapt_gates` uses the model's gate-cost map. For PF,
@@ -140,12 +133,11 @@ probability-preparation costs are recorded separately in the resource data.
   Cases `jch_j05_d0`, `jch_j15_d0`, `jch_j05_d2`, and `jch_j15_d2`
   combine $J/g=0.5,1.5$ with $\delta/g=0,2$. Ranks are 3, 5, 7, and 9;
   $g=1$. The Hamiltonian subtracts the constant $\omega_c Q$.
-  New runs use a 24-operator pool: local number/qubit phases, red-sideband
+  The 24-operator pool contains local number/qubit phases, red-sideband
   X/Y, all-pair beam-splitter X/Y, local Kerr, and all-pair cross-Kerr.
-  Kerr and cross-Kerr each count once and preserve total excitation; the
-   Hamiltonian and 12-operation rescue remain unchanged. Supplied JCH data
-   are the completed December 2026 runs with this 24-operator pool and
-   independent strategy growth. Their saved stopping policy is preserved.
+  Kerr and cross-Kerr each count once and preserve total excitation.
+  The rescue block contains 12 operations. Candidates grow independently
+  under the three continuation strategies.
 - **Pauli-Fierz:** [pauli_fierz.py](code/models/pauli_fierz.py) configures
   H2 in STO-3G at bond length 0.74 Angstrom, coupling $\lambda=0.25$,
   and cavity frequency $\omega=1$ Hartree. Cases `pf_d16` and `pf_d32`
@@ -220,10 +212,10 @@ python jobs/run.py -h
 
 ### Output files
 
-New calculations go under `runs/final/CASE/`:
+Calculations go under `runs/final/CASE/`:
 
 - `reproduction_identity.json` records the case settings, code fingerprint,
-  and numerical library versions.
+  and numerical environment.
 - `logs/` contains a log for each candidate, cell finalization, and aggregation.
 - `cells/` contains strategy JSON files and a selected `winner.json` per cell.
   Cell folder names encode the rank and either the temperature index or beta.
@@ -237,8 +229,8 @@ and `rank_error_stop_threshold` describe the accuracy test.
 stores the state prepared for child calculations.
 
 Repeating the run command reuses completed records. Code, case settings,
-and library versions must match the saved run identity. Choose a new output
-directory when changing them.
+and the numerical environment must match the run identity. Use a separate
+output directory for each configuration.
 
 ### Cluster jobs
 
@@ -274,12 +266,14 @@ outputs. `plots` rebuilds figures from saved exports. `correlations` replays
 the saved BH circuits and verifies the PF correlation curves. `cutoffs`
 assembles the cutoff and resource comparisons from their bundled records.
 
-PF paper datasets are in `PF/manuscript_scan/` and
-`PF/manuscript_correlations/` under `paper_data_and_plots/`.
-The additional PF datasets are in `PF/Section V/` and
-`PF/Electronic dipole autocorrelation/`. Their numerical values and gate-count
-conventions remain attached to each dataset. The saved BH coldest
-$\Lambda=+3$, $m=9$ result misses its preparation target.
+Under `paper_data_and_plots/`, the PF thermodynamics datasets are in
+`PF/manuscript_scan/` and `PF/Section V/`. Dipole correlation datasets are in
+`PF/manuscript_correlations/` and `PF/Electronic dipole autocorrelation/`.
+The rank scan is in `PF/rank_scan/`. Dataset descriptions and the figure
+mapping are in [docs/reproduction.md](docs/reproduction.md).
+
+The saved BH result at the coldest temperature for $\Lambda=+3$, $m=9$
+misses its preparation target.
 
 ## Bounded model checks
 
@@ -290,8 +284,8 @@ The tests allow 12 gates for BH, BKC+Kerr, and JCH, and 14 native gates for PF.
 They check the model spectrum and grid, optimize and finalize a cell, then
 replay its saved circuit to verify probabilities, thermodynamics, gate counts,
 and branch orthogonality. Reports are written under `runs/smoke/`.
-The pass criterion checks execution and circuit replay; the gate limits can
-stop a test before it reaches the paper accuracy target.
+The checks validate execution and circuit replay. Each calculation stops at
+the accuracy target or its diagnostic gate bound.
 
 ```bash
 python jobs/smoke.py -h
@@ -304,7 +298,7 @@ It takes the model name and reads `TEPID_REPO`, `TEPID_REVISION`, and
 a `SOURCE_REVISION` marker and a `SOURCE_SHA256SUMS` manifest covering every
 tracked file; the batch script verifies them before starting Python. It uses
 the `pytorch/2.6.0-1` module's Python environment with CPU JAX and 64-bit arithmetic.
-Override the account or QoS at submission if your allocation differs:
+Set the account and QoS for your allocation before submission:
 
 ```bash
 export TEPID_REPO=/path/to/immutable/snapshot
@@ -316,6 +310,6 @@ sbatch jobs/nersc_smoke.slurm bh
 Submit separately for `bkc_kerr`, `jch`, and `pf`. See
 [docs/reproduction.md](docs/reproduction.md) for source staging and data provenance.
 
-The [2 December 2026 validation record](docs/validation_20261202.json) contains
-the tested revision, all four successful NERSC job IDs and numerical replay
-reports, runtime versions, and local test/figure-reproduction results.
+[Validation results](docs/validation_20261202.json) include the four successful
+NERSC model checks, numerical replay reports, environment details, and
+figure-reproduction checks.
