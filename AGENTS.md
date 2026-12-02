@@ -1,5 +1,9 @@
 # Repository instructions
 
+- Keep the repository limited to files needed for manuscript runs, plot
+  reproduction, and the explicitly requested bounded model checks. Do not
+  add a `tests/` folder or developer-only dependency files.
+
 ## Restore the strict BFGS plateau safeguard - 2 December 2026
 
 - New runs use best_equal_pool_operation_rate_v5_bfgs1em10. A slow,
@@ -68,7 +72,7 @@
   `paper_data_and_plots/`. Generate outputs under `runs/`.
 - Keep the saved BH +3, m=9 target miss explicit. Do not relabel old results
   with current optimization settings or native costs.
-- Run `python -m pytest -q` and `python jobs/reproduce.py verify` after changes.
+- Run `python jobs/reproduce.py verify` after changes.
   Check rendered figures after changing plot entry points.
 - Submit cluster jobs only when requested. For NERSC tests use the bounded
   cases in `jobs/smoke.py` and `jobs/nersc_smoke.slurm`. Stage a committed

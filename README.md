@@ -176,9 +176,8 @@ probability-preparation costs are recorded separately in the resource data.
   small calculation tests, and Slurm launchers.
 - [paper_data_and_plots/](paper_data_and_plots/) contains numerical exports,
   saved circuits, correlation data, plotting scripts, and PDFs.
-- [tests/](tests/) checks model spectra, grids, numerical invariants, and
-  saved results. [docs/reproduction.md](docs/reproduction.md) maps datasets
-  to paper figures and tables.
+- [docs/reproduction.md](docs/reproduction.md) maps datasets to paper figures
+  and tables.
 - `runs/` holds generated calculations, logs, and reproduced plots.
 
 ## Install and run
@@ -282,13 +281,7 @@ The additional PF datasets are in `PF/Section V/` and
 conventions remain attached to each dataset. The saved BH coldest
 $\Lambda=+3$, $m=9$ result misses its preparation target.
 
-## Tests
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
-python jobs/reproduce.py verify
-```
+## Bounded model checks
 
 [jobs/smoke.py](jobs/smoke.py) runs one rank-3 cell for `bh`, `bkc_kerr`,
 `jch`, or `pf` at the paper system sizes. BH, BKC+Kerr, and JCH use the

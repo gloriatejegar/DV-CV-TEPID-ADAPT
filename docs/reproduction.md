@@ -167,10 +167,14 @@ the immutable source and manuscript datasets.
 
 All four jobs completed with exit code 0. Saved-circuit replay reproduced
 free energies exactly; maximum branch-orthogonality residual was 4.45e-16.
-Local validation passed 113 tests, all saved-data verifiers, complete LaTeX
-plot generation, BH/PF correlation replay, and BKC/PF cutoff reconstruction.
+Validation of that earlier snapshot passed 113 tests, all saved-data verifiers,
+complete LaTeX plot generation, BH/PF correlation replay, and BKC/PF cutoff
+reconstruction.
 The 71 resulting PDFs were rendered and visually inspected, including the
 nine refreshed JCH PDFs. The known saved BH +3, m=9 target miss is preserved.
+The optional test suite and its developer dependencies were subsequently
+removed from the reproduction repository. The historical validation record
+continues to identify the snapshot on which those tests ran.
 
 [validation_20261202.json](validation_20261202.json) records full precision,
 source hashes, runtime versions, model/spectrum checks, gate bounds and
