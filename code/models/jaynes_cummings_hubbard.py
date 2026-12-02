@@ -48,7 +48,7 @@ CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
 UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3_kerr_cross_kerr_pool_v1"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)

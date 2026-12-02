@@ -57,7 +57,9 @@ JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
    a model-specific structured block against ordinary ADAPT growth at equal
    final pool-operation count. Both branches receive full optimization.
    An improving branch replaces the incumbent; rescue history determines
-   subsequent comparisons and the confirmed plateau stop.
+   subsequent comparisons and the confirmed plateau stop. The v4 policy
+   stops when the valid best branch remains slow without acceleration;
+   branch BFGS gradient convergence is recorded but does not veto this stop.
 7. The workflow saves each candidate, selects a winner for the temperature
    and rank, and exports the case's thermodynamic tables and figures.
 

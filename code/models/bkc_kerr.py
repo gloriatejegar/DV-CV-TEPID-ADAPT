@@ -246,7 +246,7 @@ def _configure_model() -> None:
         + (f"_betas_{beta_count}" if beta_count != 12 else "")
         + "_two_five_pool_operation_windows_one_percent_rescue"
         + "_top5_only_rewound_block"
-        + "_best_equal_pool_operation_rate_v3_full_cadence_restart"
+        + "_best_equal_pool_operation_rate_v4_full_cadence_restart"
         + "_unbounded_independent_strategies_v1"
     )
 

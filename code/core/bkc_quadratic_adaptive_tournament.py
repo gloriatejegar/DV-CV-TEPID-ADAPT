@@ -159,7 +159,7 @@ PROTOCOL = (
     "raw_fock_initialization_equal_gate_rescue_"
     f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_unbounded_independent_strategies_v1_ranks_2_5_8_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
-    "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3"
+    "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4"
 )
 RANK_ERROR_STOP_RATIO = 0.01
 _CONFIGURED_RANK_ERROR_STOP_RATIO = object()

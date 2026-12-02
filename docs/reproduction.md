@@ -35,6 +35,15 @@ main-addition budgets, pool-operation optimization windows and rescue
 comparisons, and the current PF native costs PFBQ=8, PFAQ=14, PFNU=2,
 and rescue=27. Loading and probability preparation are additional costs.
 
+New runs use best_equal_pool_operation_rate_v4. Full optimization of the
+ordinary and structured comparison branches is attempted, but meeting the
+BFGS gradient tolerance is not an additional condition for a progress-rate
+plateau. Keep finite valid branches, target priority, best-incumbent retention,
+the two-window 1% trigger and the rate/no-acceleration numerical checks.
+Gradient-quality diagnostics remain available; the quality-driven retry path
+is removed. BFGS settings are unchanged. V3 optimizer restart state is
+incompatible with v4, and the supplied paper data retain their saved policies.
+
 The rank-100 PF scan enables reference updates with target
 `max(0.1 * Delta F_rank, 1e-4 Eh)`. This is a calculation option on the
 same PF backend, not a separate implementation.

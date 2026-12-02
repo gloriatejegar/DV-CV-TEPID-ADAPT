@@ -70,7 +70,7 @@ LATTICE_SCAN_WEIGHT_MODE = "joint_spherical"
 LATTICE_SCAN_RANK_ERROR_RATIO = 0.01
 LATTICE_SCAN_RANK_ERROR_FLOOR = 1e-10
 OPTIMIZATION_COUNT_UNIT = "pool_operations"
-PROGRESS_RESCUE_STOPPING_POLICY = "best_equal_pool_operation_rate_v3"
+PROGRESS_RESCUE_STOPPING_POLICY = "best_equal_pool_operation_rate_v4"
 UNIVERSAL_BFGS_MAXITER = 500
 UNIVERSAL_BFGS_GTOL = 1e-10
 
@@ -2920,8 +2920,9 @@ class TEPIDGenericAdaptOptimizer:
         """Compare the best branch's rate with the two triggering windows.
 
         Both rates start at the saved pre-window checkpoint and are normalized
-        to the same pool-operation span. An unavailable/underoptimized branch
-        is not evidence that both escape paths are ineffective. The allowance
+        to the same pool-operation span. Both branches need valid finite
+        objectives; BFGS gradient convergence is diagnostic, not a stop veto.
+        The allowance
         is a propagated float64 subtraction-resolution estimate, not another
         arbitrary progress percentage or a conversion of BFGS gradient gtol.
         """
@@ -3038,53 +3039,11 @@ class TEPIDGenericAdaptOptimizer:
         if best_rate > prior_rate + allowance or best_rate >= self.progress_rescue_min_fraction:
             report.update(decision="continue", reason="best_branch_accelerated_or_not_slow")
             return report
-        if any(
-            not row["optimization_quality"]
-            or not row["optimization_quality"].get("gradient_tolerance_met", False)
-            for row in report["branches"].values()
-        ):
-            report["reason"] = "branch_optimization_incomplete"
-            return report
         if best_rate + best_resolution >= self.progress_rescue_min_fraction:
             report["reason"] = "rate_threshold_within_numerical_resolution"
             return report
         report.update(decision="rate_plateau", reason="best_branch_still_slow_without_acceleration")
         return report
-
-    def _polish_incomplete_rescue_branches(self, comparison: dict) -> dict:
-        """One bounded extra full pass, only before a possible plateau stop."""
-        saved_gates = self.selected_gates
-        saved_quality = self._last_optimization_quality
-        try:
-            for kind in ("ordinary", "rescue"):
-                branch = comparison.get(kind, {})
-                quality = branch.get("optimization_quality") or {}
-                if not branch.get("valid") or quality.get("gradient_tolerance_met", False):
-                    continue
-                self.selected_gates = list(branch["gates"])
-                self._last_optimization_quality = None
-                weights, theta, _, norm, nit = self._optimize_all_params(
-                    np.asarray(branch["weight_params"], dtype=float),
-                    np.asarray(branch["theta_params"], dtype=float),
-                    use_adapt_objective=False, frozen_theta_prefix=0,
-                )
-                value = float(self.free_energy(jnp.asarray(weights), jnp.asarray(theta)))
-                self.optimization_counters["progress_rescue_branch_quality_retries"] += 1
-                if np.isfinite(value) and value <= branch["physical_free_energy"]:
-                    branch.update(
-                        weight_params=np.asarray(weights), theta_params=np.asarray(theta),
-                        physical_free_energy=value,
-                        optimization_quality=self._full_pass_quality(norm, nit),
-                    )
-            comparison["winner"] = min(
-                (comparison[kind] for kind in ("ordinary", "rescue")
-                 if comparison.get(kind, {}).get("valid")),
-                key=lambda row: row["physical_free_energy"],
-            )
-            return comparison
-        finally:
-            self.selected_gates = saved_gates
-            self._last_optimization_quality = saved_quality
 
     def _finish_equal_gate_rescue_comparison(
         self, adapt_step: int, winner_kind: str | None
@@ -3649,16 +3608,6 @@ class TEPIDGenericAdaptOptimizer:
                     incumbent_free_energy=current_free_energy,
                     incumbent_pool_operation_count=self.pool_operation_count(), exact=exact,
                 )
-                if (
-                    rate_diagnostics["rate_stalled"]
-                    and rate_diagnostics["reason"] == "branch_optimization_incomplete"
-                ):
-                    comparison = self._polish_incomplete_rescue_branches(comparison)
-                    rate_diagnostics = self._equal_gate_progress_diagnostics(
-                        ancestor, comparison,
-                        incumbent_free_energy=current_free_energy,
-                        incumbent_pool_operation_count=self.pool_operation_count(), exact=exact,
-                    )
                 accepted = False
                 winner_kind = None
                 if comparison.get("valid"):

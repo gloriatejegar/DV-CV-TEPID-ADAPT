@@ -1,5 +1,18 @@
 # Repository instructions
 
+## Progress-rate plateau policy v4 - 2 December 2026
+
+- Use best_equal_pool_operation_rate_v4 in all new model runs. A plateau
+  requires valid finite equal-operation branches, rank-target checking first
+  and a slow best rate without acceleration beyond numerical resolution.
+- Branch BFGS gradient convergence is diagnostic only, never a plateau veto.
+  Remove the associated extra polishing path; preserve standard full-pass
+  attempts and BFGS-500/gtol1e-10. Keep the best incumbent and its rate history.
+- Reject v3 optimizer restart state under v4. Preserve historical supplied
+  results and protocols. This code request does not authorize cluster changes.
+- Keep the shared optimizer identical to the current CV_TEPID_ADAPT core and
+  test the historical flat-objective case with a false gradient-quality flag.
+
 ## JCH Kerr and cross-Kerr pool - 1 December 2026
 
 - New fixed-Q JCH runs include JCHK_i (n_i^2) and JCHCK_ij (n_i n_j)

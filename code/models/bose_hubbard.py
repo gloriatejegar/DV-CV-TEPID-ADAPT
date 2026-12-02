@@ -109,7 +109,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
             f"lambda_{token}_parallel_screening_equal_gate_bh_rescue"
             f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
             "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
-            "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3",
+            "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4",
         )
     rank_token = "_".join(f"m{rank}" for rank in RANKS)
     return (
@@ -119,7 +119,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
         f"lambda_{token}_{rank_token}_parallel_screening_equal_gate_bh_rescue"
         f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
         "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
-        "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3",
+        "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4",
     )
 
 
