@@ -111,7 +111,7 @@ class Study:
         data = asdict(self)
         data['ranks'] = list(self.ranks)
         optimization_protocol = (
-            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_pool_operations_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v4_parent_plateau_guard_v1'
+            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_pool_operations_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1'
             f'_window_{self.routine_gate_window}'
             f'_full_every_{self.full_reopt_gate_interval}'
             f'_near_{self.near_rank_target_factor:g}'

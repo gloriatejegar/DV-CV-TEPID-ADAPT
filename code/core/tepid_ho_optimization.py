@@ -70,7 +70,8 @@ LATTICE_SCAN_WEIGHT_MODE = "joint_spherical"
 LATTICE_SCAN_RANK_ERROR_RATIO = 0.01
 LATTICE_SCAN_RANK_ERROR_FLOOR = 1e-10
 OPTIMIZATION_COUNT_UNIT = "pool_operations"
-PROGRESS_RESCUE_STOPPING_POLICY = "best_equal_pool_operation_rate_v4"
+PROGRESS_RESCUE_STOPPING_POLICY = "best_equal_pool_operation_rate_v5_bfgs1em10"
+PLATEAU_BFGS_GRADIENT_TOLERANCE = 1e-10
 UNIVERSAL_BFGS_MAXITER = 500
 UNIVERSAL_BFGS_GTOL = 1e-10
 
@@ -2921,7 +2922,8 @@ class TEPIDGenericAdaptOptimizer:
 
         Both rates start at the saved pre-window checkpoint and are normalized
         to the same pool-operation span. Both branches need valid finite
-        objectives; BFGS gradient convergence is diagnostic, not a stop veto.
+        objectives. A plateau additionally requires both branches' full-pass
+        BFGS gradient infinity norms to meet the fixed 1e-10 safeguard.
         The allowance
         is a propagated float64 subtraction-resolution estimate, not another
         arbitrary progress percentage or a conversion of BFGS gradient gtol.
@@ -2932,6 +2934,7 @@ class TEPIDGenericAdaptOptimizer:
             "reason": comparison.get("reason", "comparison_unavailable"),
             "rate_stalled": False,
             "branches": {},
+            "plateau_bfgs_gradient_tolerance": PLATEAU_BFGS_GRADIENT_TOLERANCE,
         }
         if ancestor is None or not comparison.get("valid"):
             return report
@@ -3039,6 +3042,19 @@ class TEPIDGenericAdaptOptimizer:
         if best_rate > prior_rate + allowance or best_rate >= self.progress_rescue_min_fraction:
             report.update(decision="continue", reason="best_branch_accelerated_or_not_slow")
             return report
+        for row in report["branches"].values():
+            quality = row["optimization_quality"] or {}
+            try:
+                gradient = float(quality.get("gradient_inf_norm", np.inf))
+            except (TypeError, ValueError):
+                gradient = np.inf
+            if (
+                not quality.get("gradient_tolerance_met", False)
+                or not np.isfinite(gradient)
+                or gradient > PLATEAU_BFGS_GRADIENT_TOLERANCE
+            ):
+                report["reason"] = "branch_optimization_incomplete"
+                return report
         if best_rate + best_resolution >= self.progress_rescue_min_fraction:
             report["reason"] = "rate_threshold_within_numerical_resolution"
             return report

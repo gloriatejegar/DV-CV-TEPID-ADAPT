@@ -159,7 +159,7 @@ def test_unavailable_branch_is_not_plateau_evidence(invalid):
     "gradient_tolerance": 1e-10, "gradient_tolerance_met": False, "iterations": 500,
 }])
 @pytest.mark.parametrize("kind", ["ordinary", "rescue", "both"])
-def test_branch_gradient_convergence_does_not_veto_rate_plateau(quality, kind):
+def test_both_branches_must_meet_gradient_tolerance_before_rate_plateau(quality, kind):
     _, comparison = assess(0.005)
     for name in ("ordinary", "rescue"):
         if kind in (name, "both"):
@@ -169,12 +169,12 @@ def test_branch_gradient_convergence_does_not_veto_rate_plateau(quality, kind):
         incumbent_free_energy=0.01 + (1.0 - 0.005) ** 2,
         incumbent_pool_operation_count=10, exact=None,
     )
-    assert result["decision"] == "rate_plateau"
-    assert result["reason"] == "best_branch_still_slow_without_acceleration"
+    assert result["decision"] == "inconclusive"
+    assert result["reason"] == "branch_optimization_incomplete"
     assert result["rate_stalled"]
 
 
-def test_flat_temperature_candidate_stops_despite_four_times_gradient_tolerance():
+def test_flat_temperature_candidate_continues_with_four_times_gradient_tolerance():
     opt = optimizer()
     flat_f = -28.87039861907067
     exact_rank = -29.239821662132318
@@ -194,10 +194,50 @@ def test_flat_temperature_candidate_stops_despite_four_times_gradient_tolerance(
         comparison, incumbent_free_energy=flat_f,
         incumbent_pool_operation_count=20, exact=None,
     )
-    assert result["decision"] == "rate_plateau"
+    assert result["decision"] == "inconclusive"
+    assert result["reason"] == "branch_optimization_incomplete"
     assert result["best_normalized_rate"] == pytest.approx(0.0)
     assert result["rank_error_stop_threshold"] == pytest.approx(0.1070779053749727)
     assert not result["branches"]["ordinary"]["optimization_quality"]["gradient_tolerance_met"]
+
+
+@pytest.mark.parametrize("gradient,expected", [
+    (0.0, "rate_plateau"),
+    (1e-10, "rate_plateau"),
+    (np.nextafter(1e-10, np.inf), "inconclusive"),
+    (4e-10, "inconclusive"),
+    (np.nan, "inconclusive"),
+    (np.inf, "inconclusive"),
+    (None, "inconclusive"),
+])
+def test_plateau_requires_fixed_finite_one_em10_gradient_even_with_a_looser_solver_flag(
+    gradient, expected,
+):
+    _, comparison = assess(0.005)
+    comparison["rescue"]["optimization_quality"].update(
+        gradient_inf_norm=gradient, gradient_tolerance=1e-6,
+        gradient_tolerance_met=True,
+    )
+    result = optimizer()._equal_gate_progress_diagnostics(
+        {"free_energy": 1.01, "num_gates": 0}, comparison,
+        incumbent_free_energy=0.01 + (1.0 - 0.005) ** 2,
+        incumbent_pool_operation_count=10, exact=None,
+    )
+    assert result["decision"] == expected
+    assert result["plateau_bfgs_gradient_tolerance"] == 1e-10
+
+
+@pytest.mark.parametrize("rate,expected", [(1.0, "target_reached"), (.008, "continue")])
+def test_target_or_acceleration_takes_priority_over_incomplete_branch_quality(rate, expected):
+    _, comparison = assess(rate)
+    for kind in ("ordinary", "rescue"):
+        comparison[kind]["optimization_quality"] = None
+    result = optimizer()._equal_gate_progress_diagnostics(
+        {"free_energy": 1.01, "num_gates": 0}, comparison,
+        incumbent_free_energy=0.01 + (1.0 - 0.005) ** 2,
+        incumbent_pool_operation_count=10, exact=None,
+    )
+    assert result["decision"] == expected
 
 
 def test_roundoff_sized_rate_change_does_not_fake_acceleration():
@@ -257,20 +297,14 @@ def test_rate_history_is_json_safe_and_restored_at_restart():
     assert state["progress_rescue_stopping_policy"] == PROGRESS_RESCUE_STOPPING_POLICY
 
 
-def test_incompatible_declared_policy_is_rejected():
+@pytest.mark.parametrize("old_policy", [
+    "old_failed_counter", "best_equal_gate_rate_v1",
+    "best_equal_pool_operation_rate_v3", "best_equal_pool_operation_rate_v4",
+])
+def test_incompatible_declared_policy_is_rejected(old_policy):
     with pytest.raises(ValueError, match="incompatible progress-rescue"):
         optimizer().run(initial_optimizer_restart_state={
-            "progress_rescue_stopping_policy": "old_failed_counter",
-        })
-
-    with pytest.raises(ValueError, match="incompatible progress-rescue"):
-        optimizer().run(initial_optimizer_restart_state={
-            "progress_rescue_stopping_policy": "best_equal_gate_rate_v1",
-        })
-
-    with pytest.raises(ValueError, match="incompatible progress-rescue"):
-        optimizer().run(initial_optimizer_restart_state={
-            "progress_rescue_stopping_policy": "best_equal_pool_operation_rate_v3",
+            "progress_rescue_stopping_policy": old_policy,
         })
 
 
@@ -278,7 +312,7 @@ def test_new_reason_remains_an_algorithmic_stall_for_tournament_recovery():
     assert is_algorithmic_stall({"stopping_reason": "persistent_progress_rate_plateau"})
 
 
-@pytest.mark.parametrize("decision", ["rate_plateau", "continue"])
+@pytest.mark.parametrize("decision", ["rate_plateau", "continue", "inconclusive"])
 @pytest.mark.parametrize("legacy_patience", [1, 99])
 def test_run_keeps_winner_before_rate_decision_without_using_patience(
     monkeypatch, decision, legacy_patience,

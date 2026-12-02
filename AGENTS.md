@@ -1,8 +1,22 @@
 # Repository instructions
 
+## Restore the strict BFGS plateau safeguard - 2 December 2026
+
+- New runs use best_equal_pool_operation_rate_v5_bfgs1em10. A slow,
+  nonaccelerating plateau needs BOTH valid ordinary/structured branches with
+  full-pass gradient_tolerance_met=true and finite gradient infinity norms
+  <=1e-10. Missing or incomplete quality remains inconclusive; keep the best
+  physical-F state and continue. Target attainment/acceleration take priority.
+- Keep standard full passes, BFGS-500/gtol1e-10, 1% rate windows and null main
+  budgets. Restore only the stopping requirement, without an extra polishing
+  loop. Preserve parent_plateau_guard_v1 and skip unavailable deeper seeds.
+- Advance new identities, reject v4 restart state and preserve saved results,
+  immutable cluster sources and unrelated work. This code change does not
+  authorize cluster cancellation or relaunch. Keep both implementations matched.
+
 ## Parent checkpoints respect confirmed plateaus - 2 December 2026
 
-- BH, BKC/BKC+Kerr and the shared JCH/PF workflow retain v4 plateau detection
+- BH, BKC/BKC+Kerr and the shared JCH/PF workflow retain v5 plateau detection
   and the rank reference when constructing deeper parent checkpoints. Defer
   only accuracy stopping to the requested seed milestone; main budgets remain null.
 - Do not extend completed parents beyond a confirmed plateau. Persist shorter
@@ -14,9 +28,9 @@
   matched, preserve historical data and do not reuse forced-extension outputs.
   This code-only fix does not authorize cluster changes or resubmission.
 
-## Progress-rate plateau policy v4 - 2 December 2026
+## Historical v4 policy - superseded by the v5 safeguard above
 
-- Use best_equal_pool_operation_rate_v4 in all new model runs. A plateau
+- The earlier best_equal_pool_operation_rate_v4 policy required a plateau
   requires valid finite equal-operation branches, rank-target checking first
   and a slow best rate without acceleration beyond numerical resolution.
 - Branch BFGS gradient convergence is diagnostic only, never a plateau veto.
