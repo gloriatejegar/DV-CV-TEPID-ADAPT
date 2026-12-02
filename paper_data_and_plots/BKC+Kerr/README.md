@@ -19,7 +19,7 @@ python plot_four_panels.py
 python plot_state_accuracy.py
 ```
 
-`assemble_data.py` can rebuild the JSON exports from the saved source package in the surrounding CV-TEPID-ADAPT workspace. Neither plotting script runs an optimization or accesses SeaWulf. The exact full-sector curves refer to the even-parity, finite-`D=6` computational sector; they do not by themselves establish cutoff convergence.
+The validated JSON exports are bundled inputs with their original source hashes. Neither plotting script needs external source files, runs an optimization or accesses SeaWulf. The exact full-sector curves refer to the even-parity, finite-`D=6` computational sector; they do not by themselves establish cutoff convergence.
 
 <!-- BEGIN BKC+KERR GATE POOL PERCENTAGES -->
 ## Final-circuit gate percentages

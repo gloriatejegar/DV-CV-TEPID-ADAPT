@@ -70,8 +70,8 @@
   with current optimization settings or native costs.
 - Run `python -m pytest -q` and `python jobs/reproduce.py verify` after changes.
   Check rendered figures after changing plot entry points.
-- Submit cluster jobs only when requested. For SeaWulf tests use the bounded
-  cases in `jobs/smoke.py` and `jobs/seawulf_smoke.slurm`. Stage a committed
+- Submit cluster jobs only when requested. For NERSC tests use the bounded
+  cases in `jobs/smoke.py` and `jobs/nersc_smoke.slurm`. Stage a committed
   snapshot in a revision-stamped directory, verify every tracked file with a
   SHA-256 manifest, and use separate outputs. Preserve other jobs and results.
 - Keep diagnostic gate limits out of production grids. A smoke-test pass

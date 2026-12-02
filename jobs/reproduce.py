@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,6 +41,17 @@ def stage_manuscript_scripts(destination):
             shutil.copyfile(destination/provider/name,destination/folder/name)
 
 
+def verify_jch_bundle(destination):
+    folder = destination/'JCH'
+    inventory = load_json(folder/'file_manifest.json')
+    for name, entry in inventory['files'].items():
+        path = folder/name
+        assert path.is_file() and path.stat().st_size == entry['bytes'], name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == entry['sha256'], name
+    assert inventory['source_revision'] == '66af6ffa4f52939cbbc335bd6148faa8e264b02f'
+    print(f"JCH: {len(inventory['files'])} bundled file hashes verified.", flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('action', choices=('verify', 'plots', 'correlations', 'cutoffs'))
@@ -58,6 +70,12 @@ def main():
         print(f'{folder.relative_to(work)}/{script}', flush=True)
         subprocess.run([sys.executable, str(folder/script), *map(str,arguments)], cwd=folder, env=env, check=True)
     if args.action == 'verify':
+        verify_jch_bundle(destination)
+        saved_jch = {p.name:load_json(p) for p in (destination/'JCH/data').glob('*.json')}
+        call('JCH','assemble_data.py')
+        for name, original in saved_jch.items():
+            assert load_json(destination/'JCH/data'/name) == original, name
+        call('JCH','validate_results.py')
         for folder, script in (
             ('PF/Section V','verify_bundle.py'),
             ('BH/Density and current autocorrelations','verify_exports.py'),
@@ -68,7 +86,8 @@ def main():
             call(folder,script)
         call('PF/rank_scan','verify_results.py', destination/'PF/rank_scan/data/plotted_results.json',
              work/'rank_scan_audit.json')
-        call('JCH/gate_composition','analyze_gate_composition.py')
+        call('JCH/gate_composition','analyze_gate_composition.py',
+             '--source-root', destination/'JCH/source_results')
     elif args.action == 'plots':
         flags = ['--no-tex'] if args.no_tex else []
         for folder in ('BH','BKC+Kerr','JCH','PF/Section V','PF/manuscript_scan'):

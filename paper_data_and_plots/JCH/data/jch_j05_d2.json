@@ -1,5 +1,5 @@
 {
-  "schema_version": "cv-tepid-jch-plot-data-v1",
+  "schema_version": "cv-tepid-jch-plot-data-v2-kerr-cross-kerr",
   "data_kind": "validated derived plotting export (not solver checkpoint)",
   "model": "jch",
   "case": {
@@ -13,8 +13,8 @@
     "complete_sector": true,
     "periodic": true
   },
-  "job_id": 59708453,
-  "source_revision": "24727ee0fa59c7c07df9633c1f8ec5398223996f",
+  "job_id": 62370707,
+  "source_revision": "66af6ffa4f52939cbbc335bd6148faa8e264b02f",
   "ranks": [
     3,
     5,
@@ -442,14 +442,14 @@
       "beta_g": 2.1680346325447317,
       "rank": 9,
       "strategy": "adaptive_temperature_continuation",
-      "free_energy_g": -3.9145379913897145,
-      "energy_g": -3.7180338019098627,
-      "entropy_S_over_kB": 0.4260278882324504,
-      "full_gibbs_fidelity": 0.9993927848407763,
-      "rank_gibbs_fidelity": 0.9999148482848397,
+      "free_energy_g": -3.9145378325034397,
+      "energy_g": -3.718035098964812,
+      "entropy_S_over_kB": 0.4260247317014542,
+      "full_gibbs_fidelity": 0.9993922247489982,
+      "rank_gibbs_fidelity": 0.9998963932030945,
       "met_target": true,
-      "num_physical_gates": 1026,
-      "delta_F_opt_g": 2.107508662696489e-06,
+      "num_physical_gates": 1040,
+      "delta_F_opt_g": 2.266394937500138e-06,
       "delta_F_trunc_g": 0.000278510595414172,
       "rank_target_g": 2.78510595414172e-06,
       "stopping_reason": "rank_error_below_truncation_budget"
@@ -670,8 +670,8 @@
       "rank": 9,
       "point": "state_0",
       "state_index": 0,
-      "infidelity": 1.7166379429056633e-10,
-      "relative_energy_error": 2.0399711293249682e-10,
+      "infidelity": 3.7100766903108706e-10,
+      "relative_energy_error": 7.07136886096019e-10,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -680,8 +680,8 @@
       "rank": 9,
       "point": "state_1",
       "state_index": 1,
-      "infidelity": 4.810466691651527e-09,
-      "relative_energy_error": 5.25603769574244e-09,
+      "infidelity": 3.2515370174124314e-08,
+      "relative_energy_error": 6.788235974199451e-08,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -690,8 +690,8 @@
       "rank": 9,
       "point": "state_2",
       "state_index": 2,
-      "infidelity": 3.2305063069060225e-09,
-      "relative_energy_error": 5.509746281760197e-09,
+      "infidelity": 4.1753167367986066e-08,
+      "relative_energy_error": 9.101658542798338e-08,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -700,8 +700,8 @@
       "rank": 9,
       "point": "state_3",
       "state_index": 3,
-      "infidelity": 0.09027421203481145,
-      "relative_energy_error": 0.0013518642263481212,
+      "infidelity": 0.06084310058801934,
+      "relative_energy_error": 0.0009116690573257306,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -710,8 +710,8 @@
       "rank": 9,
       "point": "state_4",
       "state_index": 4,
-      "infidelity": 0.23103988316677293,
-      "relative_energy_error": 0.00345073656601732,
+      "infidelity": 0.22168558679836148,
+      "relative_energy_error": 0.0033148530018810942,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -720,8 +720,8 @@
       "rank": 9,
       "point": "state_5",
       "state_index": 5,
-      "infidelity": 0.3213091897295046,
-      "relative_energy_error": 0.004862498867401804,
+      "infidelity": 0.2825263847207433,
+      "relative_energy_error": 0.004267661828975318,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -730,8 +730,8 @@
       "rank": 9,
       "point": "state_6",
       "state_index": 6,
-      "infidelity": 0.0298947600822409,
-      "relative_energy_error": 0.3248862408571989,
+      "infidelity": 0.00045795780588975266,
+      "relative_energy_error": 0.020517238388198123,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -740,8 +740,8 @@
       "rank": 9,
       "point": "state_7",
       "state_index": 7,
-      "infidelity": 0.32803150915122226,
-      "relative_energy_error": 0.020588620316994686,
+      "infidelity": 0.23497948818272107,
+      "relative_energy_error": 0.03111795978878559,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -750,8 +750,8 @@
       "rank": 9,
       "point": "state_8",
       "state_index": 8,
-      "infidelity": 0.18692623511109652,
-      "relative_energy_error": 0.02849220472974824,
+      "infidelity": 0.3603814783936946,
+      "relative_energy_error": 0.061971744182928695,
       "relative_error_kind": "relative_mean_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -760,8 +760,8 @@
       "rank": 9,
       "point": "rho_G_m",
       "state_index": null,
-      "infidelity": 8.515171516032538e-05,
-      "relative_energy_error": 5.383796332267947e-07,
+      "infidelity": 0.00010360679690546437,
+      "relative_energy_error": 5.789683794880381e-07,
       "relative_error_kind": "relative_free_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
@@ -770,46 +770,100 @@
       "rank": 9,
       "point": "rho_G",
       "state_index": null,
-      "infidelity": 0.0006072151592236841,
-      "relative_energy_error": 7.168099778527262e-05,
+      "infidelity": 0.000607775251001752,
+      "relative_energy_error": 7.172158364394264e-05,
       "relative_error_kind": "relative_free_energy_error",
       "beta_g": 2.1680346325447317,
       "met_target": true
     }
   ],
-  "protocol": "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_gate_windows_one_percent_best_equal_gate_rate_v2_window_10_full_every_10_near_2_cached_prefix_1_no_fixed_gate_or_addition_cap",
+  "protocol": "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v3_kerr_cross_kerr_pool_v1_window_10_full_every_10_near_2_cached_prefix_1_unbounded_independent_strategies_v1_no_fixed_gate_or_addition_cap",
   "initialization": "raw",
   "initial_weight_strategy": "diagonal_boltzmann",
   "weight_mode": "joint_spherical",
   "eta_rank": 0.01,
   "max_physical_gates": null,
   "main_additional_iteration_limit": null,
-  "historical_shared_first_success_ceiling": true,
+  "historical_shared_first_success_ceiling": false,
+  "independent_strategy_growth": true,
+  "gate_pool_version": "fixed_q_kerr_cross_kerr_v1",
+  "gate_pool": [
+    "JCHN_0",
+    "JCHK_0",
+    "JCHZ_0",
+    "JCHRX_0",
+    "JCHRY_0",
+    "JCHN_1",
+    "JCHK_1",
+    "JCHZ_1",
+    "JCHRX_1",
+    "JCHRY_1",
+    "JCHN_2",
+    "JCHK_2",
+    "JCHZ_2",
+    "JCHRX_2",
+    "JCHRY_2",
+    "JCHBSX_0_1",
+    "JCHBSY_0_1",
+    "JCHCK_0_1",
+    "JCHBSX_0_2",
+    "JCHBSY_0_2",
+    "JCHCK_0_2",
+    "JCHBSX_1_2",
+    "JCHBSY_1_2",
+    "JCHCK_1_2"
+  ],
+  "gate_native_costs": {
+    "JCHN_0": 1,
+    "JCHK_0": 1,
+    "JCHZ_0": 1,
+    "JCHRX_0": 1,
+    "JCHRY_0": 1,
+    "JCHN_1": 1,
+    "JCHK_1": 1,
+    "JCHZ_1": 1,
+    "JCHRX_1": 1,
+    "JCHRY_1": 1,
+    "JCHN_2": 1,
+    "JCHK_2": 1,
+    "JCHZ_2": 1,
+    "JCHRX_2": 1,
+    "JCHRY_2": 1,
+    "JCHBSX_0_1": 1,
+    "JCHBSY_0_1": 1,
+    "JCHCK_0_1": 1,
+    "JCHBSX_0_2": 1,
+    "JCHBSY_0_2": 1,
+    "JCHCK_0_2": 1,
+    "JCHBSX_1_2": 1,
+    "JCHBSY_1_2": 1,
+    "JCHCK_1_2": 1
+  },
   "energy_convention": "Hprime = H_JCH - omega_c*Q; energies and free energies in units of g",
   "fidelity_convention": "squared Uhlmann; branches use exact degenerate energy eigenspaces",
   "observable_precision": "full precision from archived selected-result and accuracy CSV/JSON files",
   "exact_spectrum_provenance": "Saved 38-level spectrum independently reconstructed with NumPy",
-  "runtime": "11:09:47",
+  "runtime": "13:41:31",
   "source_files": [
     {
       "path_from_source": "results/jch_case2/selected_records.json",
-      "sha256": "e179f7022d98b429617cb01e2ae66dadba66c33b0e0e344929e10050b8444afd"
+      "sha256": "9e8222acdf63d8338105385641a402d5b8a2aed4fb30de8f7ef3a584eb57d0e2"
     },
     {
       "path_from_source": "results/jch_case2/selected_results.csv",
-      "sha256": "7e854121309f09ca1670edc39e7ec669fe10d772ea00c8b1b4a9fe10fd0f9f8e"
+      "sha256": "9f7aa2b57c512aae72ae56c0afe75905cc18fdfad30759a264fb0c0bfa5880ab"
     },
     {
       "path_from_source": "results/jch_case2/state_accuracy.csv",
-      "sha256": "9db16a2f26d78ea1fe21952f5092d8510f9c68217a897d5e1f266930586eeaa2"
+      "sha256": "77f44f19e8f7f0d1fff45b3d971f436749af5a6efb345215e5cbf00a3571f158"
     },
     {
       "path_from_source": "results/jch_case2/run_manifest.json",
-      "sha256": "c32b9385c2dbe4eb70ffff3e2e244ebdd4e64be5c6632ce9eeb4fac8f1c23072"
+      "sha256": "4a25944db75c2d7963e773bfc2e7da424a98ea1acba463fd90675de5d50d3d60"
     },
     {
       "path_from_source": "provenance/jch/input_manifest.json",
-      "sha256": "af1642a6d327cdc249468b5c3c632026e4fca74265d0b8270db14d492cd56c27"
+      "sha256": "7072a8a0024092c4aae6255cc56f541b9d5a3c637e4ea9a6244637695fb74a8b"
     }
   ]
 }

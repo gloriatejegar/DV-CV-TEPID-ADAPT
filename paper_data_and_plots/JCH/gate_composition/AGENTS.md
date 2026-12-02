@@ -1,9 +1,19 @@
-# JCH final-circuit gate composition, 17 November 2026
+# JCH final-circuit gate composition
 
-- Analyze the existing four raw JCH result cases in Desktop/TEPID RESULTS/JCH, using the selected final circuits from the archived October 12 source 24727ee0fa59c7c07df9633c1f8ec5398223996f. Do not access clusters, run optimizations, or change scientific repositories.
-- Identify cases explicitly by J/g=0.5 or 1.5 and delta/g=0 or 2. Smaller J/g means stronger local g relative to hopping; do not conflate stronger hopping with stronger light-matter coupling.
-- Count only the selected physical gates in each final winner. Include inherited and accepted rescue gates. Exclude reference loading, weights, discarded trials and continuation-only auxiliary states. Retain zero-angle occurrences in the reported physical gate counts.
-- Primary percentages are 100 times pooled gate occurrences divided by the sum of final Ng over the selected circuits. Report both all six temperatures and the coldest endpoint, and keep detunings separate. Also supply a pooled-by-hopping summary and individual pool-member counts.
-- Check original hashes, case identities, 24 unique cells per case, saved Ng, pool membership, gate-parameter names, target flags and agreement with the existing portable plotting exports. Keep all six gate families and all 18 exact pool entries, including zeros.
-- Preserve all existing Desktop datasets, plotting scripts, PDFs and archives. Add only a gate_composition folder and an index note in its parent's documentation if needed. Copy into Desktop only through an approved filesystem write.
-- Use a standard-library-only reproducible analysis script, a frozen named-gate input with source hashes, a full-precision JSON result and a human-readable text report. The flattened optimizer register [0] is not the physical site; physical indices are encoded in each saved gate name.
+- Use only the current December results at revision
+  66af6ffa4f52939cbbc335bd6148faa8e264b02f and jobs 62378237, 62370702,
+  62370707 and 62370709. No older selected circuits belong in this folder.
+- Count all physical gates in the 96 selected final winners, including inherited,
+  rescue and zero-angle gates. Exclude weights, reference loading, discarded
+  trials and continuation-only extensions.
+- Keep all eight families and all 24 pool entries, including Kerr, cross-Kerr
+  and unused entries. Each gate has one parameter and unit physical cost.
+- Primary percentages are 100 * pooled occurrences / summed final Ng. Check
+  integer counts against the plotted selected cells and verify percentages
+  sum to 100 before display rounding. Keep detunings explicit; additionally
+  supply pooled hopping, endpoint, per-rank and per-circuit summaries.
+- The flattened [0] register is not physical site zero; physical sites are in
+  the saved gate names. All generators preserve total excitation Q.
+- Keep a standard-library-only regeneration script, frozen ordered gate names,
+  exact source hashes, full-precision JSON and readable text. Use only local
+  collected source_results for rebuilding; never optimize or access a cluster.

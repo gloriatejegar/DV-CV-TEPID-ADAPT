@@ -57,9 +57,11 @@ JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
    a model-specific structured block against ordinary ADAPT growth at equal
    final pool-operation count. Both branches receive full optimization.
    An improving branch replaces the incumbent; rescue history determines
-   subsequent comparisons and the confirmed plateau stop. The v4 policy
-   stops when the valid best branch remains slow without acceleration;
-   branch BFGS gradient convergence is recorded but does not veto this stop.
+   subsequent comparisons and the confirmed plateau stop. The v5 policy
+   requires slow progress without acceleration and valid full optimizations
+   of both comparison branches, each with a finite gradient infinity norm
+   at or below 1e-10 and `gradient_tolerance_met=true`. Incomplete gradient
+   quality is inconclusive; the best physical-free-energy state is retained.
 7. The workflow saves each candidate, selects a winner for the temperature
    and rank, and exports the case's thermodynamic tables and figures.
 
@@ -139,8 +141,9 @@ probability-preparation costs are recorded separately in the resource data.
   New runs use a 24-operator pool: local number/qubit phases, red-sideband
   X/Y, all-pair beam-splitter X/Y, local Kerr, and all-pair cross-Kerr.
   Kerr and cross-Kerr each count once and preserve total excitation; the
-  Hamiltonian and 12-operation rescue remain unchanged. Supplied JCH data
-  retain their historical 18-operator pool and original protocol.
+   Hamiltonian and 12-operation rescue remain unchanged. Supplied JCH data
+   are the completed December 2026 runs with this 24-operator pool and
+   independent strategy growth. Their saved stopping policy is preserved.
 - **Pauli-Fierz:** [pauli_fierz.py](code/models/pauli_fierz.py) configures
   H2 in STO-3G at bond length 0.74 Angstrom, coupling $\lambda=0.25$,
   and cavity frequency $\omega=1$ Hartree. Cases `pf_d16` and `pf_d32`
@@ -299,9 +302,21 @@ stop a test before it reaches the paper accuracy target.
 python jobs/smoke.py -h
 ```
 
-[jobs/seawulf_smoke.slurm](jobs/seawulf_smoke.slurm) runs the same test on
-SeaWulf with 4 CPUs, 32 GB, and a one-hour limit. It takes the model name and
-reads `TEPID_REPO`, `TEPID_REVISION`, `TEPID_RUNTIME`, and `TEPID_WORK_DIR`
-from the submission environment. The source snapshot contains a
-`SOURCE_REVISION` marker and a `SOURCE_SHA256SUMS` manifest, which the batch
-script verifies before starting Python.
+[jobs/nersc_smoke.slurm](jobs/nersc_smoke.slurm) runs the same bounded test on
+a NERSC Perlmutter CPU node with 16 CPUs and a 30-minute debug allocation.
+It takes the model name and reads `TEPID_REPO`, `TEPID_REVISION`, and
+`TEPID_WORK_DIR` from the submission environment. The source snapshot contains
+a `SOURCE_REVISION` marker and a `SOURCE_SHA256SUMS` manifest covering every
+tracked file; the batch script verifies them before starting Python. It uses
+the `pytorch/2.6.0-1` module's Python environment with CPU JAX and 64-bit arithmetic.
+Override the account or QoS at submission if your allocation differs:
+
+```bash
+export TEPID_REPO=/path/to/immutable/snapshot
+export TEPID_REVISION=FULL_GIT_REVISION
+export TEPID_WORK_DIR=/path/to/fresh/checks
+sbatch jobs/nersc_smoke.slurm bh
+```
+
+Submit separately for `bkc_kerr`, `jch`, and `pf`. See
+[docs/reproduction.md](docs/reproduction.md) for source staging and data provenance.

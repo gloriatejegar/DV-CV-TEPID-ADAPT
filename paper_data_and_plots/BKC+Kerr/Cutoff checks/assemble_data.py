@@ -2,8 +2,7 @@
 
 Run python assemble_data.py, python plot_results.py, then python verify_bundle.py.
 Requires NumPy. This does not optimize/lift a prepared circuit or claim the
-largest cutoff is the infinite-dimensional answer. --export-inputs imports
-the two current Desktop plotting exports once; default reproduction is local.
+largest cutoff is the infinite-dimensional answer. All inputs are bundled locally.
 """
 from __future__ import annotations
 import argparse
@@ -45,19 +44,6 @@ def free(levels,beta,rank=None):
     retained=levels if rank is None else levels[:rank]
     return float(levels[0]-np.log(np.exp(-beta*(retained-levels[0])).sum())/beta)
 
-def export_inputs():
-    inputs={}
-    for slug in ('um05','um10'):
-        path=Path(f'C:/Users/TESTER/Desktop/TEPID RESULTS/BKC+Kerr/data/bkc_kerr_{slug}.json')
-        raw=json.loads(path.read_text())
-        c=raw['case']
-        assert c['num_sites']==3 and c['periodic'] and c['local_cutoff_D']==6
-        assert c['parity_sector']=='even' and c['pairing_Delta_over_J']==.5
-        assert c['chemical_potential_mu_over_J']==-3.5 and c['interaction_U_over_J'] in (-.5,-1.)
-        inputs[slug]=dict(case=c,betas=raw['beta_grid_J'],spectrum_D6=raw['exact_eigenvalues_J'],
-            job_id=raw['job_id'],ranks=raw['ranks'],source_sha256=sha(path))
-    save(BASE/'data/inputs.json',inputs)
-
 def derive():
     inputs=json.loads((BASE/'data/inputs.json').read_text()); arrays={}; results={}
     for slug,case in inputs.items():
@@ -90,9 +76,8 @@ def derive():
     print(json.dumps(results,indent=2),flush=True)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--export-inputs',action='store_true')
-    args=p.parse_args(); (BASE/'data').mkdir(exist_ok=True)
-    if args.export_inputs: export_inputs()
+    p=argparse.ArgumentParser(description=__doc__)
+    p.parse_args(); (BASE/'data').mkdir(exist_ok=True)
     derive()
 
 if __name__=='__main__':main()

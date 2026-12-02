@@ -2,13 +2,12 @@
 
 Ordinary reproduction: python assemble_data.py; python plot_results.py.
 Needs NumPy/SciPy; no JAX, repository or cluster is needed once data/inputs.json
-is present. Advanced --export-inputs reads the immutable original run archive.
+is present. Frozen model matrices and selected circuits are bundled in that file.
 All differences compare matched Hamiltonians/temperatures or explicitly frozen
 circuits; cutoff comparisons never compare independently optimized states.
 """
 from __future__ import annotations
 import argparse
-import ast
 import csv
 import hashlib
 import json
@@ -25,11 +24,7 @@ import numpy as np
 from scipy.linalg import expm
 
 BASE=Path(__file__).resolve().parent
-ROOT=Path('C:/Users/TESTER/Documents/CV_TEPID_ADAPT')
-DEFAULT_SOURCE=ROOT/'output/pdf/pf_results_refresh_20261112/source'
 REV='c8835ed123d15da8f672cf04845dcb782984ca06'
-EXPECTED={16:'cfedf2430b71446c54a57276e55629c481777815e938eb3e362207c7f5dc9716',
-          32:'b148ce46cb11a638e25027b79a5a5d15e91ce6faa80e192c3808686b5396bffc'}
 JOBS={16:61060195,32:61060196}
 ELECTRONIC=('fermionic_double_excitation','fermionic_Givens','qubit_Z')
 
@@ -41,59 +36,6 @@ def near(a,b,tol=2e-10):
     residual=float(np.max(np.abs(np.asarray(a)-np.asarray(b))))
     require(residual<=tol,f'Numerical mismatch {residual:g} > {tol:g}')
     return residual
-
-def export_inputs(source):
-    file=source/'verified_source/scripts/tepid_pauli_fierz.py'
-    manifest=json.loads((source/'source_manifest.json').read_text())
-    require(manifest['revision']==REV and manifest['files']['scripts/tepid_pauli_fierz.py']==sha(file),
-            'Frozen PF source hash mismatch')
-    # Execute ONLY archived finite-matrix definitions, not JAX/optimizer imports.
-    names={'H1','ENUC','DIPOLE','PF_GATE_COSTS','PF_NATIVE_BREAKDOWN',
-           'PF_RESCUE_NAMES','PF_NATIVE_COST_CONVENTION'}
-    functions={'fermion_annihilators','electronic_operators','pauli_fierz_model',
-               'pf_generators','symmetry_operators','native_compilation'}
-    tree=ast.parse(file.read_text())
-    nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in functions
-           or isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in names for t in n.targets)]
-    namespace=dict(np=np,product=product,lru_cache=lru_cache)
-    exec(compile(ast.Module(body=nodes,type_ignores=[]),str(file),'exec'),namespace)
-    op=namespace['electronic_operators']()
-    model={name:op[name].tolist() for name in ('electronic','dipole','dipole_square','T','P','Nu','s2','inversion')}
-    model.update(coupling=.25,omega=1.,source_revision=REV,source_sha256=sha(file),
-        costs=namespace['PF_GATE_COSTS'],native_breakdown=namespace['PF_NATIVE_BREAKDOWN'],
-        rescue=list(namespace['PF_RESCUE_NAMES']),
-        native_cost_convention=namespace['PF_NATIVE_COST_CONVENTION'])
-    compilation_residual=0.
-    for name,cost in model['costs'].items():
-        g=namespace['pf_generators'](6)[name]
-        near(g+g.conj().T,0.,1e-12)
-        for sym in namespace['symmetry_operators'](6).values(): near(g@sym-sym@g,0.,1e-12)
-        sequence=namespace['native_compilation'](name,.173,6)
-        require(len(sequence)==cost,'Native cost/decomposition mismatch')
-        u=np.eye(24,dtype=complex)
-        for primitive in sequence: u=primitive@u
-        compilation_residual=max(compilation_residual,near(u,expm(.173*g),2e-12))
-    scans={}
-    for d in (16,32):
-        path=source/f'results/pf_d{d}/selected_records.json'
-        require(sha(path)==EXPECTED[d],'Original selected-record hash mismatch')
-        raw=json.loads(path.read_text())
-        require(raw['complete'] and raw['identity']['source_revision']==REV,'Wrong scan identity')
-        require(raw['identity']['gate_native_costs']==model['costs']
-                and raw['identity']['native_resource_breakdown']==model['native_breakdown'],
-                'Saved and committed resource conventions differ')
-        compact=[]
-        for w in raw['winners']:
-            compact.append({k:w[k] for k in ('beta','m','c_indices','selected_gates','theta_params','mu',
-                'energy','entropy','free_energy','exact_rank_m_free_energy','exact_free_energy','num_adapt_gates')}
-                |dict(rank_fidelity=w['diagnostics']['rank_gibbs_fidelity'],
-                      native_resources=w['diagnostics']['native_resource_counts']))
-        scans[str(d)]=dict(D=d,job_id=JOBS[d],
-            betas=raw['identity']['betas'],spectrum=raw['eigenvalues'],winners=compact,
-            source_sha256=EXPECTED[d])
-    save(BASE/'data/inputs.json',dict(model=model,scans=scans,
-         native_compilation_max_residual=compilation_residual))
-    print('Exported compact frozen inputs; native decompositions/symmetries verified.',flush=True)
 
 def matrices(model,d):
     a=np.diag(np.sqrt(np.arange(1,d)),1)
@@ -211,10 +153,7 @@ def derive():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--export-inputs',action='store_true',help='One-time import from immutable original records.')
-    parser.add_argument('--source-root',type=Path,default=DEFAULT_SOURCE)
-    args=parser.parse_args(); (BASE/'data').mkdir(exist_ok=True)
-    if args.export_inputs: export_inputs(args.source_root)
+    parser.parse_args(); (BASE/'data').mkdir(exist_ok=True)
     derive()
 
 if __name__=='__main__': main()

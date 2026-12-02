@@ -1,111 +1,103 @@
-# JCH result figures
+# JCH results with Kerr and cross-Kerr gates
 
-This folder mirrors the BKC+Kerr figure bundle. It contains the four completed
-uncapped raw-initialization JCH cases, with one article-sized thermodynamics
-PDF per case and a two-panel state-accuracy PDF for contrasting regimes.
+Updated 2 December 2026 from the four completed NERSC runs at source revision
+`66af6ffa4f52939cbbc335bd6148faa8e264b02f`. This folder contains only these new
+results. All 96 selected final circuits met their rank stopping targets.
 
-| PDF | J/g | delta/g | NERSC job | Met target |
-| --- | --- | --- | --- | --- |
-| `pdf/jch_j05_d0_four_panel.pdf` | 0.5 | 0 | 59708451 | 24/24 |
-| `pdf/jch_j15_d0_four_panel.pdf` | 1.5 | 0 | 59708452 | 24/24 |
-| `pdf/jch_j05_d2_four_panel.pdf` | 0.5 | 2 | 59708453 | 24/24 |
-| `pdf/jch_j15_d2_four_panel.pdf` | 1.5 | 2 | 59708455 | 24/24 |
-| `pdf/jch_state_accuracy_two_cases.pdf` | 0.5 and 1.5 | 0 and 2 | 59708451 and 59708455 | 8/8 final-temperature cells |
+| Case | J/g | delta/g | Job | Runtime | Targets met |
+| --- | --- | --- | --- | --- | --- |
+| jch_j05_d0 | 0.5 | 0 | 62378237 | 08:23:23 | 24/24 |
+| jch_j15_d0 | 1.5 | 0 | 62370702 | 07:52:59 | 24/24 |
+| jch_j05_d2 | 0.5 | 2 | 62370707 | 13:41:31 | 24/24 |
+| jch_j15_d2 | 1.5 | 2 | 62370709 | 04:19:25 | 24/24 |
 
-The plots use the same article typography, colors, marker sizes, and inset rank
-legend as the BKC+Kerr folder. All panel letters remain outside and above
-the upper-left corner; the state-accuracy case parameters sit inside each
-panel's upper-left corner, matching the requested BKC+Kerr parameter placement.
-Thermodynamics panels show free energy, mean energy, entropy, and squared
-Uhlmann fidelity with the exact full Gibbs state. Solid black curves are exact
-full-sector results; colored dashed curves are exact rank-m results. Stars,
-circles, and triangles are selected fresh-start, temperature-continuation,
-and rank-continuation TEPID results, respectively. Points are not interpolated.
-All selected cells met the rank target, so no target-miss dagger is needed.
+## Scientific conventions
 
-## Data and conventions
+The model has three periodic sites, Q=3, D=4, g=1, a complete 38-state fixed-Q
+sector, ranks 3/5/7/9, and eta_rank=0.01. Each case has six geometrically spaced
+inverse temperatures, with exact full-Gibbs ground-state populations of 5% and
+90% at the endpoints. D=Q+1 contains the full sector, so there is no further
+local photon-cutoff error within that sector.
 
-`data/jch_j05_d0.json`, `data/jch_j15_d0.json`, `data/jch_j05_d2.json`, and
-`data/jch_j15_d2.json` are full-precision, validated derived plotting exports,
-not original solver checkpoints. Each contains the exact 38-level spectrum,
-all 24 selected cells (observables, gate counts, strategy and target flags),
-32 final-temperature accuracy points, run configuration and source hashes.
-Unlike the BKC observable exports, these JCH observables were not rounded to
-nine decimals. The reported-source revision is
-`24727ee0fa59c7c07df9633c1f8ec5398223996f` (12 October 2026).
+The 24-member symmetry-preserving pool includes three local Kerr gates
+`JCHK_i`, with generator n_i^2, and three cross-Kerr gates `JCHCK_i_j`, with
+generator n_i n_j. It also includes the two red-sideband quadratures, two
+beam-splitter quadratures, bosonic number rotations and qubit Z rotations.
+Each pool operation has unit physical gate cost. Inclusion in the pool does
+not require the optimizer to select a gate. In particular, the selected
+J/g=1.5, delta/g=2 circuits use only JCHBSY and JCHRY.
 
-All cases use three periodic sites, Q=3, D=4, g=1, ranks 3/5/7/9, and
-eta_rank=0.01. D=Q+1 includes the complete fixed-Q sector: there is no further
-local photon-cutoff truncation within it. Each six-point geometric beta*g grid
-has exact ground-state-population endpoints 5% and 90%, computed separately
-for each Hamiltonian. Raw means no initial physical gate block; probabilities
-start from diagonal Boltzmann energies (uniform at resonance) and remain
-joint optimization variables. Both fixed physical-gate and main ADAPT-addition
-limits were disabled. This historical run snapshot retained a shared
-first-success tournament ceiling; it is not the later independent-strategy
-protocol. Gate counts are the selected reported circuit, not discarded trials.
+These runs use raw initialization, joint spherical thermal weights, top-five
+finite-angle screening with four starts, and independent three-strategy
+tournaments. Both fixed physical-gate and ADAPT-addition caps are null. There
+is no shared first-success growth ceiling. Routine optimization uses a
+ten-gate window, with full reoptimization every ten gates and near the target;
+BFGS allows 500 iterations with fixed gtol=1e-10. Selected final circuits
+include inherited and accepted rescue gates; continuation-only extensions
+and discarded candidates are not reported as selected circuits.
 
-Energies and free energies use H'=H_JCH-omega_c*Q, in units of g. This constant
-sector shift leaves Gibbs probabilities and free-energy gaps unchanged, but
-relative energy/free-energy errors depend on the energy origin. The error
-denominator is max(abs(exact reference),1e-12).
+Energies and free energies use H'=H_JCH-omega_c*Q, in units of g. Keep rank
+truncation error separate from circuit optimization error. Fidelity uses the
+squared Uhlmann convention; state branches are compared with exact degenerate
+energy eigenspaces. State-point relative errors concern mean energy; the
+rho_m and rho_G endpoints concern free energy. Relative error denominators
+are max(abs(exact reference),1e-12). Exact rank-m/full-Gibbs fidelity is
+Z_m/Z_full, not its square.
 
-The state-accuracy figure selects two representative, contrasting regimes:
-`(a)` (J/g,delta/g)=(0.5,0), lower hopping at resonance, and `(b)` (1.5,2),
-higher hopping at positive detuning. This illustrates different regimes, not
-a controlled change of only one parameter. Each uses its own final beta*g,
-respectively 2.61696980 and 0.80663357, at the same exact full-sector ground
-population of 90%. The four thermodynamics PDFs and all four datasets remain
-unchanged. The previous four-case accuracy figure and its script are retained
-in `archive/state_accuracy_four_cases/`.
-Filled squares show infidelity on the left axis; open circles show relative
-error on the right. Both axes and both panels use identical log limits and
-ticks. State columns 0 through m-1 compare energy-sorted prepared branches
-with the exact degenerate energy eigenspaces, with relative mean-energy errors.
-The rho_m and rho_G columns compare the prepared density matrix with exact
-rank-m and full Gibbs states; their relative errors concern free energy.
-The exact rank-m full-Gibbs fidelity curve is Z_m/Z_full, not its square.
+## Contents
 
-## Regenerate figures
+- `data/`: four full-precision portable plotting JSON exports, each with 24
+  selected cells, the complete spectrum and 32 final-temperature accuracy
+  points, plus source hashes and protocol metadata.
+- `source_results/`: collected selected records, including the final ordered
+  gates, angles, references, probabilities and diagnostics, with the original
+  selected-results, state-accuracy and exact-curve CSV files, run manifests and
+  LaTeX tables. Its provenance manifest includes scheduler accounting and
+  SHA-256 hashes of the collected files and original NERSC winner/analysis
+  records. Bulky continuation-only checkpoints and rescue histories are omitted.
+- `gate_composition/`: reproducible gate counts and full-precision percentages
+  for all cases, ranks, temperatures, endpoints and hopping groups. All eight
+  families and all 24 pool entries are retained, including zeros. Percentages
+  weight each occurrence by the pooled final gate count and sum to 100% before
+  display rounding.
+- `pdf/`: nine regenerated PDFs and matching PNG previews: four thermodynamics
+  figures, two standalone free-energy panels, a two-case state-accuracy figure
+  and two standalone accuracy panels.
+- `validation.json`: numerical, provenance and PDF verification results.
 
-With Python, NumPy, Matplotlib and LaTeX (including `amssymb` and `dvipng`):
+The thermodynamics figures show free energy, mean energy, entropy and squared
+full-Gibbs fidelity. Solid black curves are exact full-sector results; colored
+dashed curves are exact rank-m results. Stars, circles and triangles denote
+fresh starts, temperature continuation and rank continuation. Points are not
+interpolated. The selected state-accuracy cases are (J/g,delta/g)=(0.5,0) and
+(1.5,2), at beta*g=2.61696980 and 0.80663357. These illustrate contrasting
+regimes, rather than a controlled change in one parameter. Filled squares
+show infidelity, open circles show relative error, and a dashed separator
+groups the two Gibbs-state endpoints. Both accuracy axes share log limits.
 
-```text
-python plot_four_panels.py
-python plot_state_accuracy.py
-```
+## Reproduce locally
 
-Both scripts work from only the adjacent JSON data, without NERSC, JAX or
-original checkpoints. Use `--no-tex` if LaTeX is unavailable, or `--png-preview`
-to also produce PNGs. Use `python plot_four_panels.py --case jch_j05_d0` to
-regenerate just one case. Font-cache files stay in `.mplconfig/`.
-The four thermodynamics PDFs use separate local renderer processes to avoid
-cross-figure TeX font-subsetting artifacts; these are plotting processes only.
-
-`assemble_data.py` optionally rebuilds the JSON exports from the archived
-Overleaf source package in the CV-TEPID-ADAPT workspace. It checks original
-source hashes, independently reconstructs the exact Hamiltonian spectrum, and
-compares reported cell/accuracy values with the saved selected records. It
-never optimizes. To use a moved source package:
+Plotting requires Python, NumPy, Matplotlib and LaTeX with amssymb and dvipng.
+Use `--no-tex` for Matplotlib mathtext. No optimizer or cluster is used.
 
 ```text
-python assemble_data.py --source-root "path/to/archived/overleaf"
+python assemble_data.py
+python gate_composition/analyze_gate_composition.py --source-root source_results
+python plot_four_panels.py --png-preview
+python plot_four_panels.py --free-energy-only --case jch_j05_d0 --png-preview
+python plot_four_panels.py --free-energy-only --case jch_j15_d2 --png-preview
+python plot_state_accuracy.py --png-preview
+python plot_state_accuracy.py --single-panels --png-preview
+python validate_results.py
 ```
 
-The default source is the existing
-`output/pdf/results_with_jch_20261014/overleaf` package in Gloria's original
-CV-TEPID-ADAPT workspace. Rebuilding data requires that source; plotting does not.
-
-## Standalone accuracy panels
-
-Run `python plot_state_accuracy.py --single-panels` to regenerate the two
-additional case-specific PDFs in `pdf/`. Each has its own paired square-circle
-legend, both accuracy axes and the shared Gibbs-state group separator,
-with a (b) label above the upper-left corner. The panels use a 3.55-inch single-column width.
-
-## Standalone free-energy panels
-
-Run `python plot_four_panels.py --free-energy-only --case CASE` to reproduce
-a standalone first panel labeled (a), with its own inset rank legend.
-The case names matching the standalone accuracy PDFs are `jch_j05_d0`, `jch_j15_d2`.
-The outputs are `pdf/CASE_free_energy.pdf`.
+To regenerate only the gate reports from the adjacent frozen named circuits,
+run `python gate_composition/analyze_gate_composition.py`. To rebuild plotting
+exports from a different copy of these collected sources, pass
+`assemble_data.py --source-root PATH`. The assembler verifies hashes and
+reconstructs the exact Hamiltonian spectrum independently with NumPy.
+The independent validator reconstructs all 96 saved circuits and checks their
+energies, entropies, free energies, orthogonality, branch projectors and Gibbs
+fidelities. At partially included degenerate rank boundaries it retains the
+saved solver convention and checks the reported rank fidelity against the
+original CSV, rather than choosing a new degenerate eigenbasis.

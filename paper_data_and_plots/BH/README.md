@@ -48,11 +48,9 @@ python plot_four_panels.py
 python plot_state_accuracy.py
 ```
 
-`--no-tex` is an optional font fallback. `assemble_data.py` refreshes the four JSON
-files from the preserved workspace report. Neither plotting script needs the
-repository, raw checkpoints or cluster access. The full archive, tables, source
-records and validation remain in
-`C:/Users/TESTER/Documents/CV_TEPID_ADAPT/output/pdf/bh_results_desktop_20261030`.
+`--no-tex` is an optional font fallback. The four validated JSON exports are
+bundled inputs. Neither plotting script needs external source files or cluster
+access. The original source hashes remain attached to each export.
 
 <!-- BEGIN BH GATE POOL PERCENTAGES -->
 ## Final-circuit gate percentages

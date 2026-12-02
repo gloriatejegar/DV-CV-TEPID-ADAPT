@@ -18,4 +18,6 @@ These are new-pool calculations, not evidence of improved convergence.
 
 The implemented generators are in code/core/tepid_jaynes_cummings.py.
 The tournament identity is in code/models/jaynes_cummings_hubbard.py.
-The supplied paper_data_and_plots/JCH bundle remains unchanged.
+The supplied paper_data_and_plots/JCH bundle now contains the completed
+December 2026 results with the 24-operation pool. Its saved metadata remain
+distinct from new runs under the current v5 stopping policy.

@@ -13,7 +13,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from plot_four_panels import load_and_validate, validate_payload
 from plot_state_accuracy import load_case
-from assemble_data import CASES, REVISION
+
+REVISION = 'c8835ed123d15da8f672cf04845dcb782984ca06'
+JOBS = {16: 61060195, 32: 61060196}
 
 BASE = Path(__file__).resolve().parent
 
@@ -32,7 +34,7 @@ def verify() -> None:
         payload = load_and_validate(slug)
         accuracy, _ = load_case(slug, cutoff)
         cells = payload['selected_cells']
-        if (payload['source_revision'] != REVISION or payload['job_id'] != CASES[cutoff][0]
+        if (payload['source_revision'] != REVISION or payload['job_id'] != JOBS[cutoff]
                 or len(cells) != 24 or not all(p['met_target'] for p in cells)
                 or max(p['num_native_gates'] for p in cells) != maximum):
             raise ValueError(f'{slug}: selected-cell summary mismatch')

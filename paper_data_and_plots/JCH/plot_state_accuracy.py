@@ -221,7 +221,7 @@ def plot(*, png_preview: bool, single_panel: int | None = None) -> Path:
         output = BASE/'pdf'/f"jch_state_accuracy_{slug.removeprefix('jch_')}.pdf"
     output.parent.mkdir(exist_ok=True)
     fig.savefig(output, metadata={'Title': 'JCH final-temperature state accuracy',
-        'Subject': 'Q=3 D=4; (J/g,delta/g)=(0.5,0) and (1.5,2); uncapped raw, 12 October 2026'})
+        'Subject': 'Q=3 D=4; (J/g,delta/g)=(0.5,0) and (1.5,2); independent uncapped raw, Kerr and cross-Kerr pool, 1 December 2026'})
     if png_preview:
         fig.savefig(output.with_suffix('.png'), dpi=400)
     plt.close(fig)

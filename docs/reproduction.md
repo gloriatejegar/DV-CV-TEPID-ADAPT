@@ -35,14 +35,16 @@ main-addition budgets, pool-operation optimization windows and rescue
 comparisons, and the current PF native costs PFBQ=8, PFAQ=14, PFNU=2,
 and rescue=27. Loading and probability preparation are additional costs.
 
-New runs use best_equal_pool_operation_rate_v4. Full optimization of the
-ordinary and structured comparison branches is attempted, but meeting the
-BFGS gradient tolerance is not an additional condition for a progress-rate
-plateau. Keep finite valid branches, target priority, best-incumbent retention,
-the two-window 1% trigger and the rate/no-acceleration numerical checks.
-Gradient-quality diagnostics remain available; the quality-driven retry path
-is removed. BFGS settings are unchanged. V3 optimizer restart state is
-incompatible with v4, and the supplied paper data retain their saved policies.
+New runs use `best_equal_pool_operation_rate_v5_bfgs1em10` with
+`parent_plateau_guard_v1`. A slow, nonaccelerating progress plateau requires
+valid ordinary and structured full-pass branches, both reporting
+`gradient_tolerance_met=true` and finite gradient infinity norms <=1e-10.
+Incomplete branch quality remains inconclusive. Target attainment and
+acceleration take priority; the best physical-free-energy state is retained.
+BFGS remains 500 iterations/gtol=1e-10, without an extra polishing loop.
+Confirmed parent plateaus are respected when constructing continuation
+checkpoints; unavailable deeper seeds are skipped. V4 optimizer restart state
+is incompatible with v5. Supplied datasets retain their saved policies.
 
 The rank-100 PF scan enables reference updates with target
 `max(0.1 * Delta F_rank, 1e-4 Eh)`. This is a calculation option on the
@@ -69,6 +71,12 @@ Paths below are relative to `paper_data_and_plots/`.
 Gate composition is in the BH/BKC data exports, `JCH/gate_composition/`,
 and the PF resource checks. Figure 14 and OTOCs are excluded at the author's
 request. Figures 1-3 are method/loading diagrams.
+
+The JCH bundle matches the 2 December Desktop collection: 96 selected
+circuits from jobs 62378237, 62370702, 62370707 and 62370709 at source
+`66af6ffa4f52939cbbc335bd6148faa8e264b02f`, including local Kerr and cross-Kerr.
+Its local `source_results/` and SHA-256 manifests support rebuilding the
+plotting exports and independently replaying every selected circuit.
 
 Saved data retain their original metadata and numerical values. The paper PF
 and later desktop PF results differ, so both are retained as datasets. The
@@ -106,11 +114,37 @@ python code/models/pauli_fierz.py --reference-updates status \
 
 `jobs/reproduce.py` verifies and plots the saved results in a working copy.
 It does not need the former provenance folder. Bundle manifests embedded in
-the saved datasets still support their own checks. Some original one-time
-import scripts retain workstation defaults; use the `jobs/` commands for
-the bundled data.
+the saved datasets still support their own checks. Workstation-only BH/BKC/PF
+import scripts have been removed;
+their portable full-precision plotting inputs are already bundled. No sibling
+checkout, Desktop folder or cluster access is needed for saved-data reproduction.
 
 The current implementation can rerun the physical calculations, but changed
 optimization policies can change the selected circuits and gate counts.
 Replotting the saved data reproduces the historical figures. Long production
 tournaments were not repeated during this repository cleanup.
+
+## NERSC bounded checks
+
+Use a committed snapshot of this repository. From a Git checkout on NERSC,
+archive the desired revision into a new directory and create these markers
+before submitting `jobs/nersc_smoke.slurm`:
+
+```bash
+revision=$(git rev-parse HEAD)
+snapshot=/pscratch/sd/g/$USER/dv-cv-tepid-$revision
+mkdir "$snapshot"
+git archive "$revision" | tar -x -C "$snapshot"
+printf '%s\n' "$revision" > "$snapshot/SOURCE_REVISION"
+git ls-tree -r --name-only "$revision" | while IFS= read -r path; do
+  (cd "$snapshot" && sha256sum "$path")
+done > "$snapshot/SOURCE_SHA256SUMS"
+```
+
+Set `TEPID_REPO` to that snapshot, `TEPID_REVISION` to the full revision, and
+`TEPID_WORK_DIR` to a new output directory. Check one rank-3 cell per model:
+BH Lambda=-1, BKC U/J=-0.5, JCH J/g=0.5 and delta/g=0, and PF D=16.
+All retain paper system sizes and BFGS settings. Diagnostic gate bounds
+limit cost; passing verifies real optimization and saved-circuit replay,
+not convergence of an uncapped manuscript grid. Existing jobs, source
+snapshots and results are not modified.

@@ -2,7 +2,7 @@
 """Count the physical pool gates in the 96 saved, selected final JCH circuits.
 
 Default: reproduce the reports from adjacent selected_final_circuits.json.
-To rebuild that frozen input, supply --source-root ARCHIVED_OVERLEAF and
+To rebuild that frozen input, supply --source-root COLLECTED_SOURCE_RESULTS and
 --portable-root JCH_FOLDER. No solver, cluster, or nonstandard library is used.
 """
 from __future__ import annotations
@@ -15,22 +15,23 @@ import math
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-REVISION = '24727ee0fa59c7c07df9633c1f8ec5398223996f'
+REVISION = '66af6ffa4f52939cbbc335bd6148faa8e264b02f'
 CASES = (
-    ('jch_j05_d0', 0.5, 0.0, 59708451),
-    ('jch_j15_d0', 1.5, 0.0, 59708452),
-    ('jch_j05_d2', 0.5, 2.0, 59708453),
-    ('jch_j15_d2', 1.5, 2.0, 59708455),
+    ('jch_j05_d0', 0.5, 0.0, 62378237),
+    ('jch_j15_d0', 1.5, 0.0, 62370702),
+    ('jch_j05_d2', 0.5, 2.0, 62370707),
+    ('jch_j15_d2', 1.5, 2.0, 62370709),
 )
-FAMILIES = ('JCHRX', 'JCHRY', 'JCHBSX', 'JCHBSY', 'JCHN', 'JCHZ')
+FAMILIES = ('JCHRX', 'JCHRY', 'JCHBSX', 'JCHBSY', 'JCHN', 'JCHZ', 'JCHK', 'JCHCK')
 LABELS = {
     'JCHRX': 'Red-sideband X', 'JCHRY': 'Red-sideband Y',
     'JCHBSX': 'Beam-splitter X', 'JCHBSY': 'Beam-splitter Y',
     'JCHN': 'Bosonic number-phase rotation', 'JCHZ': 'Qubit Z rotation',
+    'JCHK': 'Kerr', 'JCHCK': 'Cross-Kerr',
 }
-POOL = tuple(f'{family}_{site}' for family in ('JCHRX', 'JCHRY', 'JCHN', 'JCHZ')
+POOL = tuple(f'{family}_{site}' for family in ('JCHRX', 'JCHRY', 'JCHN', 'JCHZ', 'JCHK')
              for site in range(3)) + tuple(
-    f'{family}_{a}_{b}' for family in ('JCHBSX', 'JCHBSY')
+    f'{family}_{a}_{b}' for family in ('JCHBSX', 'JCHBSY', 'JCHCK')
     for a, b in ((0, 1), (0, 2), (1, 2)))
 RANKS = (3, 5, 7, 9)
 
@@ -98,7 +99,7 @@ def extract(source: Path, portable: Path) -> dict:
             check(len(gates) == winner['num_adapt_gates'] == p['num_physical_gates'],
                   f'Saved Ng mismatch: {slug}, beta={beta}, m={rank}')
             pool = winner['pool']
-            check(len(pool) == 18 and {g[0] for g in pool} == set(POOL),
+            check(len(pool) == 24 and {g[0] for g in pool} == set(POOL),
                   f'Unexpected gate pool: {slug}')
             check(all(g in pool and g[1:] == [[0], 1] for g in gates),
                   f'Unexpected gate encoding: {slug}')
@@ -198,7 +199,7 @@ def build_summary(frozen: dict, input_hash: str) -> dict:
     return dict(schema_version='jch-final-gate-composition-v1', source_revision=REVISION,
         counting_rule='100 * sum of gate occurrences / sum of final physical Ng; no angle pruning',
         input_file='selected_final_circuits.json', input_sha256=input_hash,
-        gate_family_definitions=LABELS, pool_size=18, cases=case_summaries,
+        gate_family_definitions=LABELS, pool_size=24, cases=case_summaries,
         pooled_by_hopping=by_hopping,
         all_cases=summarize([c for case in frozen['cases'] for c in case['circuits']]))
 
@@ -212,7 +213,7 @@ def table(headers: list[str], rows: list[list[str]]) -> str:
 
 def render_text(summary: dict) -> str:
     cases = summary['cases']
-    lines = ['JCH FINAL-CIRCUIT GATE COMPOSITION', 'Analysis date: 17 November 2026', '',
+    lines = ['JCH FINAL-CIRCUIT GATE COMPOSITION', 'Analysis date: 2 December 2026', '',
         'Saved raw JCH scans: N_S=3, Q=3, D=4, g=1, periodic boundaries,',
         'm={3,5,7,9}, six inverse temperatures per case, eta_rank=0.01.',
         f"Source revision: {REVISION}", '',
@@ -267,7 +268,8 @@ def render_text(summary: dict) -> str:
         'These are the two red-sideband phase quadratures, NOT bare qubit Rx/Ry.',
         'JCHBSX: G=B+B^dagger; JCHBSY: G=-i(B-B^dagger).',
         'JCHN: G=N_r. JCHZ: G=sigma_r^+ sigma_r^- - I/2.',
-        'Each family has three distinct site or site-pair pool entries (18 total).',
+        'JCHK: G=N_r^2. JCHCK: G=N_r N_s for each unordered site pair.',
+        'Each family has three distinct site or site-pair pool entries (24 total).',
         'Every generator preserves the combined excitation number Q.',
         'The saved register field [0] denotes the encoded sector register, not site 0.', '',
         'REPRODUCE', 'python analyze_gate_composition.py',

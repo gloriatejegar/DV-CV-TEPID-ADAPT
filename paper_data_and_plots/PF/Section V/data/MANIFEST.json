@@ -2,10 +2,6 @@
   "bundle": "PF portable result figures",
   "source_revision": "c8835ed123d15da8f672cf04845dcb782984ca06",
   "files": {
-    "assemble_data.py": {
-      "bytes": 11465,
-      "sha256": "71d14b81c366567968d11ffbc64cbf2b6ece216d28ef4a1efc8c1322c97fe3a7"
-    },
     "data/pf_d16.json": {
       "bytes": 38987,
       "sha256": "f923e6442bea3dbc7a0c0e0b0c4840c175d87f346c610db7df0e217bb05c3c5c"
@@ -71,8 +67,8 @@
       "sha256": "c7fc7cc1af9336268800b61fa7a9428f63c722c04ee08c1dc2b65bd06c0d8993"
     },
     "verify_bundle.py": {
-      "bytes": 4606,
-      "sha256": "4fd32d95af4c1c80c698491ea2d70be808aa4db0ef80f01ce2d8f3bb6b8b3f1a"
+      "bytes": 4651,
+      "sha256": "1af68ef6d52b96b01da857d082839fd71e580bce86680166aa813486e5f6e83a"
     }
   }
 }

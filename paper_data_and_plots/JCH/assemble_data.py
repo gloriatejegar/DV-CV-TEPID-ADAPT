@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Export four portable JCH plotting JSON files from archived reported results.
+"""Export four portable JCH plotting JSON files from the December reported results.
 
 This is a data-validation/export script, not an optimization. Supply the
-Overleaf source package with --source-root when it is not at the original
-workspace location. The plotting scripts need only the adjacent JSON files.
+collected source package with --source-root when it is not in source_results.
+The plotting scripts need only the adjacent JSON files.
 """
 from __future__ import annotations
 
@@ -18,13 +18,13 @@ from pathlib import Path
 import numpy as np
 
 BASE = Path(__file__).resolve().parent
-DEFAULT_SOURCE = Path('C:/Users/TESTER/Documents/CV_TEPID_ADAPT/output/pdf/results_with_jch_20261014/overleaf')
-SOURCE_REVISION = '24727ee0fa59c7c07df9633c1f8ec5398223996f'
+DEFAULT_SOURCE = BASE/'source_results'
+SOURCE_REVISION = '66af6ffa4f52939cbbc335bd6148faa8e264b02f'
 CASES = (
-    ('jch_j05_d0', .5, 0., 59708451),
-    ('jch_j15_d0', 1.5, 0., 59708452),
-    ('jch_j05_d2', .5, 2., 59708453),
-    ('jch_j15_d2', 1.5, 2., 59708455),
+    ('jch_j05_d0', .5, 0., 62378237),
+    ('jch_j15_d0', 1.5, 0., 62370702),
+    ('jch_j05_d2', .5, 2., 62370707),
+    ('jch_j15_d2', 1.5, 2., 62370709),
 )
 RANKS = (3, 5, 7, 9)
 
@@ -87,11 +87,18 @@ def export(source: Path, case_index: int, config: tuple) -> None:
                     boson_cutoff=4, sector_dimension=38, sector_complete=True,
                     ranks=list(RANKS), g=1., J_over_g=hopping, delta_over_g=detuning,
                     periodic=True, initialization='raw', eta_rank=.01,
-                    max_gates=None, adapt_iteration_limit=None)
+                    max_gates=None, adapt_iteration_limit=None,
+                    gate_pool_version='fixed_q_kerr_cross_kerr_v1',
+                    candidate_selection_policy='top_k_only')
     if any(identity.get(key) != value for key, value in expected.items()):
         raise ValueError(f'{slug}: unexpected archived run identity')
     if not saved['complete'] or manifest['source_revision'] != SOURCE_REVISION:
         raise ValueError(f'{slug}: incomplete or different-source results')
+    if (len(identity['gate_pool']) != 24
+            or set(identity['gate_native_costs']) != set(identity['gate_pool'])
+            or any(cost != 1 for cost in identity['gate_native_costs'].values())
+            or 'unbounded_independent_strategies_v1' not in identity['protocol']):
+        raise ValueError(f'{slug}: unexpected gate pool/costs or tournament protocol')
     job = manifest['cases'][case_index]
     if (int(job['job_id']) != job_id or job['accounting']['state'] != 'COMPLETED'
             or job['accounting']['exit_code'] != '0:0'):
@@ -104,6 +111,8 @@ def export(source: Path, case_index: int, config: tuple) -> None:
     for row in rows(sources[1]):
         beta, rank = float(row['beta_g']), int(row['m'])
         w = winners[(beta, rank)]
+        if w['gate_synchronized_tournament'] or w['shared_gate_target'] is not None:
+            raise ValueError(f'{slug}: expected independent strategy growth')
         gap, trunc = float(row['delta_F_opt']), float(row['delta_F_trunc'])
         target = max(.01*max(0., trunc), 1e-10)
         met = row['met_target'] == 'True'
@@ -159,7 +168,7 @@ def export(source: Path, case_index: int, config: tuple) -> None:
         accuracy.append(dict(rank=rank, point=point, state_index=index,
             infidelity=float(row['infidelity']), relative_energy_error=float(row['relative_error']),
             relative_error_kind=error_kind, beta_g=beta, met_target=True))
-    payload = dict(schema_version='cv-tepid-jch-plot-data-v1',
+    payload = dict(schema_version='cv-tepid-jch-plot-data-v2-kerr-cross-kerr',
         data_kind='validated derived plotting export (not solver checkpoint)',
         model='jch', case=dict(J_over_g=hopping, delta_over_g=detuning, g=1.,
             num_sites=3, total_excitation_Q=3, local_cutoff_D=4,
@@ -170,7 +179,9 @@ def export(source: Path, case_index: int, config: tuple) -> None:
         state_accuracy=accuracy, protocol=identity['protocol'], initialization='raw',
         initial_weight_strategy='diagonal_boltzmann', weight_mode='joint_spherical',
         eta_rank=.01, max_physical_gates=None, main_additional_iteration_limit=None,
-        historical_shared_first_success_ceiling=True,
+        historical_shared_first_success_ceiling=False,
+        independent_strategy_growth=True, gate_pool_version=identity['gate_pool_version'],
+        gate_pool=identity['gate_pool'], gate_native_costs=identity['gate_native_costs'],
         energy_convention='Hprime = H_JCH - omega_c*Q; energies and free energies in units of g',
         fidelity_convention='squared Uhlmann; branches use exact degenerate energy eigenspaces',
         observable_precision='full precision from archived selected-result and accuracy CSV/JSON files',
@@ -194,7 +205,7 @@ def export(source: Path, case_index: int, config: tuple) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-root', type=Path, default=DEFAULT_SOURCE,
-                        help='Archived Overleaf folder containing results/ and provenance/.')
+        help='Local selected-result source folder containing results/ and provenance/.')
     args = parser.parse_args()
     for case_index, config in enumerate(CASES):
         export(args.source_root, case_index, config)
