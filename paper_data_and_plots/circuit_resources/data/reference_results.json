@@ -1,0 +1,65 @@
+{
+  "schema": "intermediate-resource-reference-results.v1",
+  "circuits": [
+    {
+      "id": "BH",
+      "D": 10,
+      "rank": 9,
+      "beta": 0.27205644898023773,
+      "cv_hybrid_gates": 19,
+      "full_native_gates": 19,
+      "N_c": 240,
+      "N_nc": 202752,
+      "N_CNOT_1": 202992,
+      "cnot_per_included_gate": 10683.78947368421,
+      "exact_full_ground_population": 0.39486476160561074,
+      "exact_rank_ground_population": 0.4404408794078102,
+      "met_target": true
+    },
+    {
+      "id": "BKC+Kerr",
+      "D": 6,
+      "rank": 7,
+      "beta": 0.2840699012472818,
+      "cv_hybrid_gates": 98,
+      "full_native_gates": 98,
+      "N_c": 402,
+      "N_nc": 94924,
+      "N_CNOT_1": 95326,
+      "cnot_per_included_gate": 972.7142857142857,
+      "exact_full_ground_population": 0.4361845177957435,
+      "exact_rank_ground_population": 0.4960136647305874,
+      "met_target": true
+    },
+    {
+      "id": "JCH",
+      "D": 4,
+      "rank": 9,
+      "beta": 0.8300357040907619,
+      "cv_hybrid_gates": 243,
+      "full_native_gates": 243,
+      "N_c": 0,
+      "N_nc": 22908,
+      "N_CNOT_1": 22908,
+      "cnot_per_included_gate": 94.27160493827161,
+      "exact_full_ground_population": 0.31714275499801325,
+      "exact_rank_ground_population": 0.3905114452558813,
+      "met_target": true
+    },
+    {
+      "id": "PF",
+      "D": 32,
+      "rank": 9,
+      "beta": 1.2583468491842853,
+      "cv_hybrid_gates": 95,
+      "full_native_gates": 139,
+      "N_c": 560,
+      "N_nc": 15200,
+      "N_CNOT_1": 15760,
+      "cnot_per_included_gate": 165.89473684210526,
+      "exact_full_ground_population": 0.3705841458253831,
+      "exact_rank_ground_population": 0.3900823191534215,
+      "met_target": true
+    }
+  ]
+}

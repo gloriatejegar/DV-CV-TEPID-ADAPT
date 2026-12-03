@@ -9,3 +9,12 @@ Run `jobs/reproduce.py` from the repository root to verify or regenerate
 figures under `runs/reproduction/`. The figure mapping is in
 `docs/reproduction.md`. Saved historical datasets do not select an older
 code version. New calculations all use `code/models/`.
+
+`circuit_resources/` reproduces the intermediate-temperature CV/hybrid gate and
+CNOT comparison with standard Python, including portable selected inputs,
+Pauli-weight costs, source hashes and the reference table. From the repository
+root, run:
+
+```text
+python paper_data_and_plots/circuit_resources/reproduce_table.py --check-sources --output-dir runs/circuit_resources
+```

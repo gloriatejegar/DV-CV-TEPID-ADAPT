@@ -1,0 +1,14 @@
+{
+  "schema": "cv-hybrid-resource-bundle-hashes.v1",
+  "files": {
+    "AGENTS.md": "08502e1fff2c74540a197bcf5b2f78960796513ba389f4b88db9801155457dfe",
+    "data/gate_costs.json": "65e5c918e60caf6b42debbfbf47dade261e66c4fa70b9a2fbeee981a8c7923a9",
+    "data/reference_results.json": "3b22a7d751fd6d57694f700373e29532f197349e26de5406aa1246b864884874",
+    "data/selected_circuits.json": "2c594e011ebd52967dd779d9c78c14be278a2f584327ae80941d8b142e82fd99",
+    "data/source_manifest.json": "ac7f966544f12d1e95f4378dd50d4f999dbc5fd258fc2cfc2eddf7e65bbed900",
+    "README.md": "284007cee837a863ce902386f8fdfaaeb0d3e71002a909fcff426c57b88f183c",
+    "references.bib": "efa4239c7b9eede50f702a7b0fe9a2fff5e9a6cd8e616585d0061ba5c7a1e498",
+    "reproduce_table.py": "5c63169276fa43ceba9d321d60fb45af9f160608c85838e1e92ecdff17ccb4c1",
+    "table.tex": "d1ea537f0adc2b85ba1d8020dafd6248f95b41963705742f872abbb7d0731992"
+  }
+}

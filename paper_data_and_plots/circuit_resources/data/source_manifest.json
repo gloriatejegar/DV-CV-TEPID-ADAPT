@@ -1,0 +1,12 @@
+{
+  "schema": "original-resource-table-source-hashes.v1",
+  "files": {
+    "BH/data/bh_lambda_m3.json": "474e7c6872537c811362ca88a044c7063bd7a3b84bd0c95a036e45a8bc41b58a",
+    "BH/data/gate_pool_percentages.json": "1b248ce0065befa1263688316af211601fe5932376c285ad2d4683f99a18238f",
+    "BKC+Kerr/data/bkc_kerr_um10.json": "afa814162efd3fb96483f9e6cef2efd724f69b05b10dca97a17966d56b6efbca",
+    "BKC+Kerr/data/selected_final_circuits.json": "a6ee8eb1d24e2be8cd938c74c12d7fddb620861d4e702f079391c5d4bbcc7d4a",
+    "JCH/data/jch_j05_d0.json": "14568a437b80099b8683c76ed50b97d959a0dfa5aa5836d0b2bb8c3dc2a91c55",
+    "JCH/gate_composition/selected_final_circuits.json": "760d532aa3603ad66e5ec5497ec9b4c016fe5a6d7144e0a48a8ee61a76c3eee8",
+    "PF/manuscript_scan/data/pf_d32.json": "32e57c27f7aef2f4db5b418e1f5d5bb85142930301e89bec1d3aed4347430713"
+  }
+}
