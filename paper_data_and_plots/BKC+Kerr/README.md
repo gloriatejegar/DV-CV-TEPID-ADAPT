@@ -75,6 +75,18 @@ percentages, counting rules, SeaWulf job IDs, and raw-result provenance.
 The counts come from the `selected_gates` sequences in all 36 SeaWulf
 `winner.json` files for jobs 2264193 and 2264194; the gate totals match
 the summed `num_physical_gates` in the adjacent plotting exports.
+The `cells` array now also gives the exact family/operator counts for every
+selected circuit. `data/selected_final_circuits.json` preserves all 36 original
+ordered gate lists, full-precision angles, source revisions, protocols and
+winner-file SHA-256 hashes, recovered from the historical SeaWulf runs on
+3 December 2026. Run `python analyze_gate_composition.py` to rebuild the
+per-circuit counts and verify that they reproduce the existing pooled results.
+This is local postprocessing and does not run an optimization.
+
+For the main-text case U/J=-1, m=7, beta*J=0.8000441066760686, the selected
+227-gate circuit contains 32 BSU, 43 S2U, 47 SU, 20 R, 41 K and 44 CK gates.
+The corresponding U/J=-0.5 cold-endpoint m=7 circuit contains 214 gates:
+34 BSU, 48 S2U, 41 SU, 22 R, 34 K and 35 CK.
 <!-- END BKC+KERR GATE POOL PERCENTAGES -->
 
 ## Standalone accuracy panels

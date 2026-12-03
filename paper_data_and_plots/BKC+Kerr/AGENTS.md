@@ -1,5 +1,11 @@
 # Portable BKC+Kerr accuracy figure
 
+- Preserve the 36 original selected circuits in data/selected_final_circuits.json,
+  including ordered gates, angles, historical protocols and source hashes.
+  Rebuild per-circuit counts with analyze_gate_composition.py and verify the
+  existing pooled percentages. Never infer individual circuit counts from pooled
+  percentages or replace these historical winners with later runs.
+
 - Regenerate the accuracy PDF from the existing, full-precision case JSON files.
 - Each rank legend entry pairs a filled square followed immediately by an open
   circle, matching the data symbols and colors. Keep the legend inside its panel.

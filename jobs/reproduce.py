@@ -88,6 +88,7 @@ def main():
              work/'rank_scan_audit.json')
         call('JCH/gate_composition','analyze_gate_composition.py',
              '--source-root', destination/'JCH/source_results')
+        call('BKC+Kerr','analyze_gate_composition.py')
     elif args.action == 'plots':
         flags = ['--no-tex'] if args.no_tex else []
         for folder in ('BH','BKC+Kerr','JCH','PF/Section V','PF/manuscript_scan'):
