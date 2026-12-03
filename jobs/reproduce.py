@@ -90,7 +90,7 @@ def main():
              '--source-root', destination/'JCH/source_results')
         call('BKC+Kerr','analyze_gate_composition.py')
         call('circuit_resources','reproduce_table.py','--check-sources',
-             '--output-dir',work/'circuit_resources')
+             '--source-root',destination,'--output-dir',work/'circuit_resources')
     elif args.action == 'plots':
         flags = ['--no-tex'] if args.no_tex else []
         for folder in ('BH','BKC+Kerr','JCH','PF/Section V','PF/manuscript_scan'):

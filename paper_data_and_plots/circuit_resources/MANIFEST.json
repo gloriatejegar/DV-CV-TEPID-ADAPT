@@ -1,14 +1,22 @@
 {
   "schema": "cv-hybrid-resource-bundle-hashes.v1",
   "files": {
-    "AGENTS.md": "08502e1fff2c74540a197bcf5b2f78960796513ba389f4b88db9801155457dfe",
+    ".gitattributes": "6416ba92fb1b5c451f7942c215b7501c3e8e01edcede077be2338f47a07ca060",
+    "AGENTS.md": "d2574dac57639cc7e5368c65e1ac196aba741b2241c221e08015ffc0f7207f85",
     "data/gate_costs.json": "65e5c918e60caf6b42debbfbf47dade261e66c4fa70b9a2fbeee981a8c7923a9",
     "data/reference_results.json": "3b22a7d751fd6d57694f700373e29532f197349e26de5406aa1246b864884874",
     "data/selected_circuits.json": "2c594e011ebd52967dd779d9c78c14be278a2f584327ae80941d8b142e82fd99",
     "data/source_manifest.json": "ac7f966544f12d1e95f4378dd50d4f999dbc5fd258fc2cfc2eddf7e65bbed900",
-    "README.md": "284007cee837a863ce902386f8fdfaaeb0d3e71002a909fcff426c57b88f183c",
+    "README.md": "b8f71d71665c00b70a54db9e9a4b0a17055ab1d4db36da770ce4f8e47d4aa3a8",
     "references.bib": "efa4239c7b9eede50f702a7b0fe9a2fff5e9a6cd8e616585d0061ba5c7a1e498",
-    "reproduce_table.py": "5c63169276fa43ceba9d321d60fb45af9f160608c85838e1e92ecdff17ccb4c1",
+    "reproduce_table.py": "3e2288b6803acbee63f27fe1a18c7b51dd10db803c92dba14f865f827fe4cc29",
+    "source_data/BH/data/bh_lambda_m3.json": "474e7c6872537c811362ca88a044c7063bd7a3b84bd0c95a036e45a8bc41b58a",
+    "source_data/BH/data/gate_pool_percentages.json": "1b248ce0065befa1263688316af211601fe5932376c285ad2d4683f99a18238f",
+    "source_data/BKC+Kerr/data/bkc_kerr_um10.json": "afa814162efd3fb96483f9e6cef2efd724f69b05b10dca97a17966d56b6efbca",
+    "source_data/BKC+Kerr/data/selected_final_circuits.json": "a6ee8eb1d24e2be8cd938c74c12d7fddb620861d4e702f079391c5d4bbcc7d4a",
+    "source_data/JCH/data/jch_j05_d0.json": "14568a437b80099b8683c76ed50b97d959a0dfa5aa5836d0b2bb8c3dc2a91c55",
+    "source_data/JCH/gate_composition/selected_final_circuits.json": "760d532aa3603ad66e5ec5497ec9b4c016fe5a6d7144e0a48a8ee61a76c3eee8",
+    "source_data/PF/manuscript_scan/data/pf_d32.json": "32e57c27f7aef2f4db5b418e1f5d5bb85142930301e89bec1d3aed4347430713",
     "table.tex": "d1ea537f0adc2b85ba1d8020dafd6248f95b41963705742f872abbb7d0731992"
   }
 }

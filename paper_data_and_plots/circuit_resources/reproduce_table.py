@@ -162,7 +162,9 @@ def render_table(selected, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check-sources',action='store_true',help='Also check the sibling model datasets and their selected circuits.')
-    parser.add_argument('--source-root',type=Path,default=BASE.parent,help='Parent containing BH/, BKC+Kerr/, JCH/ and PF/.')
+    source_default = BASE/'source_data' if (BASE/'source_data').is_dir() else BASE.parent
+    parser.add_argument('--source-root',type=Path,default=source_default,
+                        help='Parent containing BH/, BKC+Kerr/, JCH/ and PF/; defaults to bundled source_data when available.')
     parser.add_argument('--output-dir',type=Path,help='Optionally write table.tex and results.json to this directory.')
     args = parser.parse_args()
     verify_bundle()
