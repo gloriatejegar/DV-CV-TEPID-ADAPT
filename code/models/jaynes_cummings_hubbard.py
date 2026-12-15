@@ -49,7 +49,7 @@ CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
 UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1_kerr_cross_kerr_pool_v1"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ class Study:
     full_reopt_gate_interval: int = 10
     adaptive_routine_gtol: bool = True
     cache_routine_prefix: bool = True
-    near_rank_target_factor: float = 2.0
+    near_rank_target_factor: float = 0.0
     candidate_selection_policy: str = "top_k_only"
     strategy_profile: str = "three_strategy"
 
@@ -92,8 +92,8 @@ class Study:
             raise ValueError("Invalid restart-worker count or rank ratio.")
         if self.routine_gate_window < 0 or self.full_reopt_gate_interval < 0:
             raise ValueError("Window/full-pass interval cannot be negative.")
-        if not np.isfinite(self.near_rank_target_factor) or self.near_rank_target_factor < 1:
-            raise ValueError("Near-target factor must be finite and at least one.")
+        if self.near_rank_target_factor != 0.0:
+            raise ValueError("near_rank_target_factor is retired; use 0 (disabled).")
         if max(self.ranks) > len(self.model()[1]):
             raise ValueError("Rank exceeds the retained sector dimension.")
 

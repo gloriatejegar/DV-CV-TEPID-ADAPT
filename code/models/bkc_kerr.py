@@ -161,14 +161,14 @@ def _configure_model() -> None:
     tournament.ADAPTIVE_ROUTINE_GTOL = True
     tournament.CACHE_ROUTINE_PREFIX = True
     tournament.NEAR_RANK_TARGET_FACTOR = float(
-        os.environ.get("TEPID_NEAR_RANK_TARGET_FACTOR", "2")
+        os.environ.get("TEPID_NEAR_RANK_TARGET_FACTOR", "0")
     )
     if tournament.ROUTINE_GATE_WINDOW < 0:
         raise ValueError("TEPID_ROUTINE_GATE_WINDOW must be nonnegative.")
     if tournament.FULL_REOPT_GATE_INTERVAL < 1:
         raise ValueError("TEPID_FULL_REOPT_GATE_INTERVAL must be positive.")
-    if not math.isfinite(tournament.NEAR_RANK_TARGET_FACTOR) or tournament.NEAR_RANK_TARGET_FACTOR < 1:
-        raise ValueError("TEPID_NEAR_RANK_TARGET_FACTOR must be finite and >= 1.")
+    if tournament.NEAR_RANK_TARGET_FACTOR != 0.0:
+        raise ValueError("TEPID_NEAR_RANK_TARGET_FACTOR is retired; use 0 (disabled).")
     tournament.BKC_SEED_UNFREEZE_INTERVAL = int(
         os.environ.get("BKC_SEED_UNFREEZE_INTERVAL", "0")
     )
@@ -238,9 +238,9 @@ def _configure_model() -> None:
         + f"_full_every_{tournament.FULL_REOPT_GATE_INTERVAL}"
         + f"_near_{tournament.NEAR_RANK_TARGET_FACTOR:g}"
         + (
-            "_universal_bfgs500_fixed1em10_gtol_no_fixed_gate_cap"
+            "_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_no_fixed_gate_cap"
             if max_adapt_gates is None
-            else "_universal_bfgs500_fixed1em10_gtol_explicit_diagnostic_gate_cap"
+            else "_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_explicit_diagnostic_gate_cap"
         )
         + cap_token.replace(".", "_")
         + (f"_betas_{beta_count}" if beta_count != 12 else "")

@@ -13,6 +13,18 @@ wrapper was folded into its model entry point. The PF rank extension is an
 option of the same PF entry point and uses the same backend. Historical
 implementations and the source-catalog assembly layer have been removed.
 
+## Target-proximity full passes removed - 15 December 2026
+
+Current code includes no_near_target_full_v1. Routine append optimization
+never schedules an extra full pass from proximity to the rank target (the
+former 2*tau rule). The recent-ten window, ten-pool-operation periodic full
+passes, explicit rescue/comparison/reporting full passes and BFGS settings
+remain. The retired near_rank_target_factor field accepts only 0 (disabled).
+Nonzero requests are rejected. Supplied results retain their original
+policies; new protocols differ and must not resume older-policy records.
+This change does not implement the separately discussed gradient-drop rescue
+or alter cluster deployments.
+
 ## Current calculation settings
 
 The main grids use six geometric temperatures spanning exact ground-state

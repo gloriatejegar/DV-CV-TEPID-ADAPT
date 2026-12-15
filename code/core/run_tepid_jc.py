@@ -37,7 +37,7 @@ jax.config.update("jax_enable_x64", True)
 
 DEFAULT_ROUTINE_GATE_WINDOW = 10
 DEFAULT_FULL_REOPT_GATE_INTERVAL = 10
-DEFAULT_NEAR_RANK_TARGET_FACTOR = 2.0
+DEFAULT_NEAR_RANK_TARGET_FACTOR = 0.0
 DEFAULT_HYBRID_MAX_ADAPT_GATES = None
 
 
@@ -78,7 +78,7 @@ def parse_args() -> argparse.Namespace:
                         help="Physical gates between full joint optimization passes.")
     parser.add_argument("--near_rank_target_factor", type=float,
                         default=DEFAULT_NEAR_RANK_TARGET_FACTOR,
-                        help="Full polish when the rank-relative gap is within this factor of the target.")
+                        help=argparse.SUPPRESS)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--include_blue_sideband",
@@ -116,8 +116,8 @@ def validate_args(args: argparse.Namespace) -> None:
             or getattr(args, "full_reopt_gate_interval", DEFAULT_FULL_REOPT_GATE_INTERVAL) < 0):
         raise ValueError("Window and full-pass intervals must be nonnegative.")
     near_factor = getattr(args, "near_rank_target_factor", DEFAULT_NEAR_RANK_TARGET_FACTOR)
-    if not np.isfinite(near_factor) or near_factor < 1:
-        raise ValueError("Near-target factor must be finite and at least one.")
+    if near_factor != 0.0:
+        raise ValueError("near_rank_target_factor is retired; use 0 (disabled).")
 
 
 def build_optimizer(

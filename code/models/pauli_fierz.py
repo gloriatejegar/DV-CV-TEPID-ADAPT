@@ -52,7 +52,7 @@ class Study:
     full_reopt_gate_interval: int = 10
     adaptive_routine_gtol: bool = True
     cache_routine_prefix: bool = True
-    near_rank_target_factor: float = 2.0
+    near_rank_target_factor: float = 0.0
     candidate_selection_policy: str = 'top_k_only'
     strategy_profile: str = 'three_strategy'
     model_label = 'PF H2'
@@ -73,8 +73,8 @@ class Study:
             raise ValueError('Invalid rank or stopping target.')
         if self.routine_gate_window < 0 or self.full_reopt_gate_interval < 0:
             raise ValueError('Window/full-pass interval cannot be negative.')
-        if not np.isfinite(self.near_rank_target_factor) or self.near_rank_target_factor < 1:
-            raise ValueError('Near-target factor must be finite and at least one.')
+        if self.near_rank_target_factor != 0.0:
+            raise ValueError('near_rank_target_factor is retired; use 0 (disabled).')
 
     @property
     def adapt_iteration_limit(self):
@@ -111,7 +111,7 @@ class Study:
         data = asdict(self)
         data['ranks'] = list(self.ranks)
         optimization_protocol = (
-            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_procedure_b_equal_pool_operations_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1'
+            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_pool_operations_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1'
             f'_window_{self.routine_gate_window}'
             f'_full_every_{self.full_reopt_gate_interval}'
             f'_near_{self.near_rank_target_factor:g}'

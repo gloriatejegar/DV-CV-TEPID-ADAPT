@@ -229,7 +229,7 @@ class TEPIDGenericAdaptOptimizer:
         full_reopt_gate_interval: int = 10,
         adaptive_routine_gtol: bool = True,
         cache_routine_prefix: bool = True,
-        near_rank_target_factor: float = 2.0,
+        near_rank_target_factor: float = 0.0,
         seed: int = 42,
         exact_compare: bool = True,
         exact_subspace_indices: Optional[Sequence[int]] = None,
@@ -642,8 +642,10 @@ class TEPIDGenericAdaptOptimizer:
         self.near_rank_target_factor = float(near_rank_target_factor)
         if self.routine_gate_window < 0 or self.full_reopt_gate_interval < 0:
             raise ValueError("Routine gate window and full interval must be nonnegative.")
-        if not np.isfinite(self.near_rank_target_factor) or self.near_rank_target_factor < 1:
-            raise ValueError("near_rank_target_factor must be finite and >= 1.")
+        # Retain the old keyword/metadata field only as an explicit disabled
+        # marker. Target proximity must never schedule a full optimization.
+        if self.near_rank_target_factor != 0.0:
+            raise ValueError("near_rank_target_factor is retired; use 0 (disabled).")
         if self.bfgs_gtol <= 0 or not np.isfinite(self.bfgs_gtol):
             raise ValueError("bfgs_gtol must be finite and > 0.")
         self.seed = int(seed)
@@ -2037,7 +2039,7 @@ class TEPIDGenericAdaptOptimizer:
         *,
         adapt_step: int,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Use a recent-gate pass, with periodic and near-target full polishes.
+        """Use a recent-gate pass, with periodic full optimization.
 
         This is the direct-model default. An explicit zero window retains the
         all-parameter-after-every-addition diagnostic control. The window
@@ -2080,25 +2082,7 @@ class TEPIDGenericAdaptOptimizer:
                 routine_pass=True,
             )
             self.optimization_counters["routine_window_optimizations"] += 1
-            physical_free_energy = float(
-                self.free_energy(
-                    jnp.asarray(weight_params, dtype=jnp.float64),
-                    jnp.asarray(theta_params, dtype=jnp.float64),
-                )
-            )
-            diagnostics = self._rank_error_diagnostics(
-                physical_free_energy, getattr(self, "_run_exact_reference", None)
-            )
-            near_target = (
-                diagnostics is not None
-                and diagnostics["rank_error_stop_threshold"] is not None
-                and diagnostics["circuit_optimization_gap"]
-                <= self.near_rank_target_factor
-                * diagnostics["rank_error_stop_threshold"]
-            )
-            if not near_target:
-                return weight_params, theta_params
-            self.optimization_counters["near_target_full_optimizations"] += 1
+            return weight_params, theta_params
         else:
             self.optimization_counters["periodic_full_optimizations"] += 1
 

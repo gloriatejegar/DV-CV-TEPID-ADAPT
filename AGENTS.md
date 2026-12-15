@@ -1,5 +1,16 @@
 # Repository instructions
 
+## No target-proximity full optimization - 15 December 2026
+
+- The shared optimizer must not schedule a full pass from Delta F_opt <=
+  2*tau. Keep recent-ten updates, periodic ten-pool-operation full passes and
+  explicit rescue/comparison/reporting passes, BFGS-500/gtol1e-10 and v5 stops.
+- The retired near_rank_target_factor field is zero-only (disabled); reject
+  nonzero settings. New protocols include no_near_target_full_v1. Preserve
+  supplied results and old identities; keep the two GitHub cores matched.
+- This change does not deploy or relaunch cluster jobs and does not implement
+  the separately discussed gradient-drop rescue controller.
+
 ## PF correlation tables and source identities
 
 - Keep the later c8835ed Desktop curves in `paper_data_and_plots/PF/Electronic dipole autocorrelation/`

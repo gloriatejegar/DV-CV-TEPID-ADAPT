@@ -108,7 +108,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
             "diagonal_boltzmann_procedure_b_unbounded_independent_strategies_v1_runtime_five_to_ninety_grid_"
             f"lambda_{token}_parallel_screening_equal_gate_bh_rescue"
             f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
-            "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
+            "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
             "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1",
         )
     rank_token = "_".join(f"m{rank}" for rank in RANKS)
@@ -118,7 +118,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
         "diagonal_boltzmann_procedure_b_unbounded_independent_strategies_v1_runtime_five_to_ninety_grid_"
         f"lambda_{token}_{rank_token}_parallel_screening_equal_gate_bh_rescue"
         f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
-        "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_"
+        "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
         "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1",
     )
 

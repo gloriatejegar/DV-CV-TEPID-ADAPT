@@ -541,7 +541,7 @@ def run_optimizer(
         full_reopt_gate_interval=getattr(args, "full_reopt_gate_interval", 10),
         adaptive_routine_gtol=getattr(args, "adaptive_routine_gtol", True),
         cache_routine_prefix=getattr(args, "cache_routine_prefix", True),
-        near_rank_target_factor=getattr(args, "near_rank_target_factor", 2.0),
+        near_rank_target_factor=getattr(args, "near_rank_target_factor", 0.0),
         seed=args.seed + int(seed_offset),
         exact_compare=bool(getattr(args, "exact_compare", True)),
         simulation_basis_states=sector_basis,
@@ -991,7 +991,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--routine_gate_window", type=int, default=10)
     parser.add_argument("--full_reopt_gate_interval", type=int, default=10)
-    parser.add_argument("--near_rank_target_factor", type=float, default=2.0)
+    parser.add_argument("--near_rank_target_factor", type=float, default=0.0, help=argparse.SUPPRESS)
     parser.add_argument(
         "--rank_error_stop_ratio",
         type=float,

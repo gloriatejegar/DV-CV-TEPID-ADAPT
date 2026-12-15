@@ -1,5 +1,8 @@
 # DV-CV-TEPID-ADAPT
 
+New runs use periodic full reoptimization without the former target-proximity
+(2*tau) full pass. See [the optimization policy](docs/reproduction.md).
+
 Code and data for *Adaptive thermal-state preparation with qubits and qumodes*.
 The calculations prepare thermal ensembles for Bose-Hubbard, the bosonic
 Kitaev chain with Kerr interactions, Jaynes-Cummings-Hubbard, and H2 coupled
