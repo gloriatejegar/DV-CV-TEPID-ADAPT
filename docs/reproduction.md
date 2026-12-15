@@ -62,11 +62,11 @@ Paths below are relative to `paper_data_and_plots/`.
 | Figure 8, Table VI | `PF/manuscript_scan/` |
 | Figure 9 | `PF/rank_scan/` |
 | Figures 10-11, Table VII | `BH/Density and current autocorrelations/` |
-| Figures 12-13, Table VIII | `PF/manuscript_correlations/` |
+| Earlier PF correlation figures and table | `PF/manuscript_correlations/` |
 | Figure 15 | `BKC+Kerr/Cutoff checks/` |
 | Figure 16 and PF resources | `PF/Cutoff and resource checks/` |
 | Updated desktop PF thermodynamics | `PF/Section V/` |
-| Updated desktop PF correlations | `PF/Electronic dipole autocorrelation/` |
+| Current Desktop PF correlations and corrected error table | `PF/Electronic dipole autocorrelation/` |
 
 Gate composition is in the BH/BKC data exports, `JCH/gate_composition/`,
 and the PF resource checks. Figure 14 and OTOCs are excluded at the author's
@@ -83,6 +83,32 @@ and later desktop PF results differ, so both are retained as datasets. The
 older paper counts used a different native convention. The BH coldest +3,
 m=9 checkpoint remains a target miss. These records are not relabeled as
 results of the current code.
+
+## PF dipole table consistency
+
+The current Desktop PF figures use source `c8835ed` and m=9 native counts
+457/1003. Their preparation maxima are 0.019636467724442% and
+0.000150007928117869%; their total maxima are 0.398589863720248% and
+0.00166790843263459%. Use the adjacent `correlation_error_table.tex` and
+update prose to the same values (0.40% and 0.0017% total, at two significant
+figures). The earlier `5e03da7` curves have preparation maxima 0.045% and
+0.00052% when rounded; those entries belong only to `manuscript_correlations/`.
+
+Each bundle now includes a generated table and a JSON record of all unrounded
+maximum/RMS percentages, normalization, source identity and input hashes.
+From the repository root, run:
+
+```text
+python paper_data_and_plots/PF/reproduce_correlation_table.py --all
+python paper_data_and_plots/PF/reproduce_correlation_table.py --all --check
+```
+
+The standard-library generator reads all 2001 complex samples per m=9 state
+and validates the exported CSV/JSON metrics before writing. It does not
+optimize or infer RMS errors from the appearance of a PDF. `jobs/reproduce.py`
+checks both tables during verification and correlation replay, and regenerates
+them during plot reproduction. Dataset source revisions and original figures
+are preserved; historical table entries are never relabeled as later results.
 
 ## Commands
 

@@ -1,5 +1,16 @@
 # Repository instructions
 
+## PF correlation tables and source identities
+
+- Keep the later c8835ed Desktop curves in `paper_data_and_plots/PF/Electronic dipole autocorrelation/`
+  distinct from the earlier 5e03da7 curves in `paper_data_and_plots/PF/manuscript_correlations/`.
+  Preserve each source's original numerical exports, PDFs and native counts.
+- Generate the LaTeX table and its unrounded source/hash record from the
+  adjacent complex samples with `paper_data_and_plots/PF/reproduce_correlation_table.py`.
+  Run `python paper_data_and_plots/PF/reproduce_correlation_table.py --all --check`
+  after editing table exports or related instructions. Never carry table
+  entries or prose numbers between frozen circuit sources by hand.
+
 - Keep the repository limited to files needed for manuscript runs, plot
   reproduction, and the explicitly requested bounded model checks. Do not
   add a `tests/` folder or developer-only dependency files.

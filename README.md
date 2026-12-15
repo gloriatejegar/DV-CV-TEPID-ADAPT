@@ -269,8 +269,14 @@ assembles the cutoff and resource comparisons from their bundled records.
 Under `paper_data_and_plots/`, the PF thermodynamics datasets are in
 `PF/manuscript_scan/` and `PF/Section V/`. Dipole correlation datasets are in
 `PF/manuscript_correlations/` and `PF/Electronic dipole autocorrelation/`.
-The rank scan is in `PF/rank_scan/`. Dataset descriptions and the figure
-mapping are in [docs/reproduction.md](docs/reproduction.md).
+The rank scan is in `PF/rank_scan/`. For the current Desktop dipole figures,
+use the matching generated table in
+[PF/Electronic dipole autocorrelation/correlation_error_table.tex](paper_data_and_plots/PF/Electronic%20dipole%20autocorrelation/correlation_error_table.tex).
+The earlier manuscript curves and their own table remain separate. The
+[PF source comparison](paper_data_and_plots/PF/README.md) identifies both
+frozen sources and documents table regeneration with standard Python.
+Dataset descriptions and figure mapping are in
+[docs/reproduction.md](docs/reproduction.md).
 
 The saved BH result at the coldest temperature for $\Lambda=+3$, $m=9$
 misses its preparation target.

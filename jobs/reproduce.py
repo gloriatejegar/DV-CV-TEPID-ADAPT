@@ -69,6 +69,9 @@ def main():
         folder = destination/folder
         print(f'{folder.relative_to(work)}/{script}', flush=True)
         subprocess.run([sys.executable, str(folder/script), *map(str,arguments)], cwd=folder, env=env, check=True)
+    # Keep every PF table bound to its own frozen complex correlation samples.
+    table_flags = [] if args.action == 'plots' else ['--check']
+    call('PF', 'reproduce_correlation_table.py', '--all', *table_flags)
     if args.action == 'verify':
         verify_jch_bundle(destination)
         saved_jch = {p.name:load_json(p) for p in (destination/'JCH/data').glob('*.json')}

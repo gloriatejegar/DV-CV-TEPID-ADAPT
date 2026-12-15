@@ -1,0 +1,67 @@
+{
+  "schema": "cv-tepid.pf-correlation-error-table.v1",
+  "source_revision": "5e03da7b7241bddcca0d340a4075b25c3a6aafb2",
+  "photon_cutoff": 32,
+  "rank": 9,
+  "time_points": 2001,
+  "time_interval": [
+    0,
+    20
+  ],
+  "units": "percent of observable-specific full-Gibbs C_G(0)",
+  "definition": "Subtract complex correlations before taking magnitudes; RMS=sqrt(mean(magnitude**2)).",
+  "input_sha256": {
+    "correlations.json": "ce7319f7d3eefb559bd3f021fcd7c8e8bd91c6ca11f8889de7c76a9d8016d7d9",
+    "correlations.npz": "8ae245771703a0642eb8faa3d3be97f0f188d1423fd93496bf5705616cbe973e",
+    "complex_curves.csv": "5bcb8770e7a64b7a71ce900ba01de521e0621d40d9701081b10be037f606dd02",
+    "error_summary.csv": "77dcea67ee0a7faef6bf2440ec509e11aa74f06f7a592a04b5ea1f4180872de4"
+  },
+  "cases": [
+    {
+      "case": "b0_m9",
+      "beta_Eh": 2.3626493809961477,
+      "selected_native_gates": 510,
+      "C_G_0": 1.2706524195794149,
+      "errors": {
+        "optimization": {
+          "maximum_percent": 0.04543748532511125,
+          "rms_percent": 0.02346737116860752,
+          "maximum_tau": 17.89
+        },
+        "truncation": {
+          "maximum_percent": 0.3888064962715074,
+          "rms_percent": 0.20327602621616056,
+          "maximum_tau": 12.76
+        },
+        "total": {
+          "maximum_percent": 0.41772657228084425,
+          "rms_percent": 0.20772940797883768,
+          "maximum_tau": 12.83
+        }
+      }
+    },
+    {
+      "case": "b1_m9",
+      "beta_Eh": 4.436067926057149,
+      "selected_native_gates": 1031,
+      "C_G_0": 1.2629674248553977,
+      "errors": {
+        "optimization": {
+          "maximum_percent": 0.0005245278455745588,
+          "rms_percent": 0.00025516206327543775,
+          "maximum_tau": 0.0
+        },
+        "truncation": {
+          "maximum_percent": 0.0015869948608089551,
+          "rms_percent": 0.0009985309325425164,
+          "maximum_tau": 12.69
+        },
+        "total": {
+          "maximum_percent": 0.0015860184849138253,
+          "rms_percent": 0.0009500252917593925,
+          "maximum_tau": 12.43
+        }
+      }
+    }
+  ]
+}

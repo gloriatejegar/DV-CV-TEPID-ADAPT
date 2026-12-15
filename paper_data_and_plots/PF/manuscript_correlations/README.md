@@ -1,14 +1,23 @@
-# PF dipole correlations printed in the manuscript
+# Earlier manuscript PF dipole correlations
 
-The frozen matrices and complex curves reproduce Figures 12-13 and Table VIII.
-They use the PF states at source `5e03da7b7241bddcca0d340a4075b25c3a6aafb2`.
-At m=9, maximum normalized preparation errors are about 0.0454% at
-beta*Eh=2.3626 and 0.000525% at beta*Eh=4.4361.
+These frozen matrices and complex curves use source
+`5e03da7b7241bddcca0d340a4075b25c3a6aafb2`, with saved m=9 native counts
+510 and 1031 at beta*Eh=2.3626493809961477 and 4.436067926057149.
+Their preparation maxima are 0.0454374853251112% and
+0.000524527845574559%, matching the earlier manuscript table. Original
+numerical exports and reference PDFs retain their saved source identities.
 
-`jobs/reproduce.py verify` and `correlations` replay the frozen states without
-optimization. `plots` draws these inputs using the supplied desktop PF
-plotting code. The generated working directory receives those shared scripts.
-All raw complex curves and error metrics remain in `data/`.
+Use [correlation_error_table.tex](correlation_error_table.tex) only with these
+earlier curves. The later Desktop curves are in the sibling
+[Electronic dipole autocorrelation](../Electronic%20dipole%20autocorrelation/README.md); they require different preparation
+and total entries. See [the PF source comparison](../README.md).
 
-The later desktop PF correlation data remain in the sibling
-`Electronic dipole autocorrelation/` folder.
+From the PF folder, generate or check this source-specific table:
+
+```text
+python reproduce_correlation_table.py --bundle "manuscript_correlations"
+python reproduce_correlation_table.py --bundle "manuscript_correlations" --check
+```
+
+The generator checks all sampled complex errors against this dataset's own
+unrounded metrics and records source/hash information beside the LaTeX table.
