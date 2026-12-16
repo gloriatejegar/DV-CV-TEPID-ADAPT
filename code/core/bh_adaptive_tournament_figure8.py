@@ -96,7 +96,7 @@ PROTOCOL = (
     "sequential_candidates_parallel_restarts_equal_gate_bh_rescue_k_then_bs_"
     "unbounded_independent_strategies_v1_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "post_comparison_rescue_rearm_backoff_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1_"
+    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10_continuation_max10_no_deeper_v1_"
     "raw_fresh_initialization_only"
 )
 INITIALIZATION = "diagonal_boltzmann"
@@ -159,10 +159,10 @@ if ADAPT_SCREENING_POLICY == "gradient_only":
 RANK_ERROR_STOP_RATIO = 0.01
 RANK_ERROR_STOP_FLOOR = 1e-10
 PROGRESS_RESCUE = True
-PROGRESS_RESCUE_WINDOW = 5
+PROGRESS_RESCUE_WINDOW = 3
 PROGRESS_RESCUE_MIN_FRACTION = 0.01
 PROGRESS_RESCUE_COOLDOWN = 10
-PROGRESS_RESCUE_STALL_PATIENCE = 3
+PROGRESS_RESCUE_STALL_PATIENCE = 5
 PROGRESS_RESCUE_TARGET_RATIO = RANK_ERROR_STOP_RATIO
 EQUAL_GATE_COUNT_RESCUE = True
 SECOND_LEVEL_CHECKPOINT_ITERATIONS = (
@@ -522,94 +522,14 @@ def ensure_parent_checkpoint(
     requested_iteration: int,
     source_revision: str,
 ) -> dict:
-    """Return or lazily construct a parent checkpoint at the requested depth."""
-    requested = int(requested_iteration)
-    if requested == ADAPT_CHECKPOINT_ITERATION:
-        return dict(parent["continuation_checkpoint"])
-    if requested not in SECOND_LEVEL_CHECKPOINT_ITERATIONS:
-        raise ValueError(f"Unsupported checkpoint iteration {requested}.")
-    reject_parent_plateau(parent, requested)
-    stored = parent.get("continuation_checkpoints", {}).get(str(requested))
-    if stored is not None and int(stored["adapt_iteration"]) == requested:
-        return dict(stored)
-    destination = auxiliary_checkpoint_path(output_dir, parent_task, requested)
-    if destination.exists():
-        payload = json.loads(destination.read_text(encoding="utf-8"))
-        if (
-            payload.get("schema_version") == SCHEMA_VERSION
-            and payload.get("protocol") == PROTOCOL
-            and int(payload.get("requested_adapt_iteration", -1)) == requested
-        ):
-            cached = require_parent_checkpoint(
-                payload["checkpoint"], requested,
-                reason=payload.get("extension_stopping_reason"),
-            )
-            if int(cached["adapt_iteration"]) <= int(
-                payload.get("starting_adapt_iteration", -1)
-            ):
-                raise ContinuationCheckpointUnavailable(
-                    "The cached parent continuation-only extension made no "
-                    "progress while constructing iteration "
-                    f"{requested}."
-                )
-            return cached
-
-    previous_requested = checkpoint_predecessor(
-        requested, SECOND_LEVEL_CHECKPOINT_ITERATIONS
-    )
-    previous = ensure_parent_checkpoint(
-        output_dir,
-        parent_task,
-        parent,
-        previous_requested,
-        source_revision,
-    )
-    previous_actual = int(previous["adapt_iteration"])
-    if previous_actual >= requested:
-        return dict(previous)
-    extension_args = optimizer_namespace(parent_task, ADAPT_TOP_K, INITIALIZATION)
-    extension_args.adapt_iters = requested - previous_actual
-    extension_args.max_adapt_gates = MAX_ADAPT_GATES
-    # Keep the rank reference for plateau diagnostics; defer only the accuracy
-    # stop while constructing this finite, continuation-only milestone.
-    extension_args.rank_error_stop_ratio = RANK_ERROR_STOP_RATIO
-    extension_args.rank_error_stop_floor = RANK_ERROR_STOP_FLOOR
-    extension_args.rank_error_stop_min_iterations = requested
-    extension_args.progress_rescue = PROGRESS_RESCUE
-    extension_args.preoptimize_initial_circuit = True
-    optimizer, result = run_optimizer_phase(
-        output_dir=output_dir, task=parent_task, strategy="parent_extension",
-        source_revision=source_revision, phase=f"to_iter{requested}", args=extension_args,
-        initial_result=optimizer_initial_state(previous),
-    )
-    checkpoint = select_continuation_checkpoint(
-        [optimizer.adapt_history], requested
-    )
-    checkpoint["mu"] = np.asarray(
-        optimizer.probabilities(
-            np.asarray(checkpoint["weight_params"], dtype=float),
-            np.asarray(checkpoint["theta_params"], dtype=float),
-        ),
-        dtype=float,
-    ).tolist()
-    payload = {
-        "schema_version": SCHEMA_VERSION,
-        "protocol": PROTOCOL,
-        "source_revision": source_revision,
-        "task": parent_task,
-        "requested_adapt_iteration": requested,
-        "starting_adapt_iteration": previous_actual,
-        "checkpoint": checkpoint,
-        "extension_stopping_reason": result.stopping_reason,
-    }
-    atomic_json(destination, payload)
-    require_parent_checkpoint(checkpoint, requested, reason=result.stopping_reason)
-    if int(checkpoint["adapt_iteration"]) <= previous_actual:
-        raise ContinuationCheckpointUnavailable(
-            "The parent continuation-only extension made no progress beyond "
-            f"iteration {previous_actual} while constructing iteration {requested}."
-        )
-    return checkpoint
+    """Return only a genuine iteration-ten or earlier continuation state."""
+    if int(requested_iteration) != 10:
+        raise ValueError("Continuation depth is limited to iteration ten; deeper restarts are disabled.")
+    from tepid_rescue_protocol import bounded_continuation_checkpoint
+    checkpoint = parent.get("continuation_checkpoint")
+    if checkpoint is None:
+        checkpoint = parent["continuation_checkpoints"]["10"]
+    return bounded_continuation_checkpoint(checkpoint)
 
 
 def run_candidate(
@@ -622,6 +542,8 @@ def run_candidate(
     force: bool,
     inherited_checkpoint_iteration: int = ADAPT_CHECKPOINT_ITERATION,
 ) -> Path:
+    if int(inherited_checkpoint_iteration) != 10:
+        raise ValueError("Continuation depth is limited to iteration ten; deeper restarts are disabled.")
     task = grid_task(beta_index, rank_index)
     if strategy not in applicable_strategies(beta_index, rank_index):
         raise ValueError(
@@ -801,6 +723,9 @@ def run_candidate(
             "rank_error_stop_min_iterations": 0,
             "progress_rescue": PROGRESS_RESCUE,
             "progress_rescue_window": PROGRESS_RESCUE_WINDOW,
+            "progress_rescue_gradient_drop_orders": 3,
+            "progress_rescue_gradient_persistence": 3,
+            "continuation_max_inherited_iteration": 10,
             "progress_rescue_min_fraction": PROGRESS_RESCUE_MIN_FRACTION,
             "progress_rescue_cooldown": PROGRESS_RESCUE_COOLDOWN,
             "progress_rescue_stall_patience": (

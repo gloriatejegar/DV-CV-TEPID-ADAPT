@@ -54,6 +54,10 @@ from tepid_ho_ansatz import (
     zero_parameter_gate_tangents,
     weight_parameters_from_mu,
 )
+from tepid_gradient_rescue import (
+    GradientRescueController, GRADIENT_RESCUE_POLICY,
+    GRADIENT_RESCUE_PLATEAU_REASON, GRADIENT_DROP_ORDERS,
+)
 from gate_pools import generate_gate_pool
 from tepid_ho_hamiltonian import (
     HarmonicOscillatorSpec,
@@ -70,7 +74,7 @@ LATTICE_SCAN_WEIGHT_MODE = "joint_spherical"
 LATTICE_SCAN_RANK_ERROR_RATIO = 0.01
 LATTICE_SCAN_RANK_ERROR_FLOOR = 1e-10
 OPTIMIZATION_COUNT_UNIT = "pool_operations"
-PROGRESS_RESCUE_STOPPING_POLICY = "best_equal_pool_operation_rate_v5_bfgs1em10"
+PROGRESS_RESCUE_STOPPING_POLICY = GRADIENT_RESCUE_POLICY
 PLATEAU_BFGS_GRADIENT_TOLERANCE = 1e-10
 UNIVERSAL_BFGS_MAXITER = 500
 UNIVERSAL_BFGS_GTOL = 1e-10
@@ -189,6 +193,8 @@ class TEPIDResult:
     progress_rescue_stall_patience: int
     progress_rescue_target_ratio: float
     progress_rescue_stopping_policy: str
+    progress_rescue_gradient_drop_orders: int
+    progress_rescue_gradient_state: dict
     progress_rescue_history: list
     shared_gate_cap_observed: int | None
     optimization_counters: dict
@@ -266,10 +272,10 @@ class TEPIDGenericAdaptOptimizer:
             Sequence[GateSpec | tuple[str, Sequence[int], int]]
         ] = None,
         progress_rescue: bool = False,
-        progress_rescue_window: int = 5,
+        progress_rescue_window: int = 3,
         progress_rescue_min_fraction: float = 0.01,
         progress_rescue_cooldown: int = 10,
-        progress_rescue_stall_patience: int = 3,
+        progress_rescue_stall_patience: int = 5,
         progress_rescue_target_ratio: float | None = None,
         equal_gate_count_rescue: bool = False,
         candidate_selection_policy: str = "top_k_only",
@@ -536,21 +542,11 @@ class TEPIDGenericAdaptOptimizer:
             raise ValueError("progress_rescue_stall_patience must be >= 1.")
         if self.progress_rescue_target_ratio < 0.0:
             raise ValueError("progress_rescue_target_ratio must be >= 0.")
-        if (
-            self.progress_rescue
-            and self.rank_error_stop_ratio is not None
-            and not np.isclose(
-                self.progress_rescue_target_ratio,
-                self.rank_error_stop_ratio,
-                rtol=0.0,
-                atol=1e-15,
-            )
-        ):
-            raise ValueError(
-                "progress_rescue_target_ratio must match "
-                "rank_error_stop_ratio so rescue and stopping use the same "
-                "rank-aware target."
-            )
+        self._gradient_rescue = GradientRescueController(
+            persistence=self.progress_rescue_window,
+            min_fraction=self.progress_rescue_min_fraction,
+            failure_limit=self.progress_rescue_stall_patience,
+        )
         if fallback_block is None:
             self.fallback_block = None
         else:
@@ -736,10 +732,6 @@ class TEPIDGenericAdaptOptimizer:
             if self.lookahead_top_k is None:
                 raise ValueError(
                     "progress_rescue requires finite-angle look-ahead screening."
-                )
-            if self.rank_error_stop_ratio is None:
-                raise ValueError(
-                    "progress_rescue requires rank-error stopping diagnostics."
                 )
             if not self.nonlinear_block_fallback:
                 raise ValueError(
@@ -2421,7 +2413,7 @@ class TEPIDGenericAdaptOptimizer:
         distance = len(current_gates) - len(before_gates)
         target_additions = max(distance, len(block))
         cap, _ = self._effective_gate_cap()
-        if distance < 2 * self.progress_rescue_window or not block:
+        if distance < self.progress_rescue_window or not block:
             return {"valid": False, "reason": "no_complete_rewind_window_or_block"}
         if cap is not None and self.physical_gate_count(before_gates + block) > cap:
             return {"valid": False, "reason": "equal_gate_branches_exceed_gate_cap"}
@@ -2682,6 +2674,7 @@ class TEPIDGenericAdaptOptimizer:
                 self._run_consecutive_failed_progress_rescues
             ),
             "progress_rescue_stopping_policy": PROGRESS_RESCUE_STOPPING_POLICY,
+            "gradient_rescue_state": self._gradient_rescue.state(),
             "optimization_count_unit": OPTIMIZATION_COUNT_UNIT,
             "progress_rescue_history": copy.deepcopy(self._run_progress_rescue_history),
             "initialization_record": copy.deepcopy(getattr(
@@ -2795,255 +2788,36 @@ class TEPIDGenericAdaptOptimizer:
         if self.shared_gate_cap_publisher is not None:
             self.shared_gate_cap_publisher(int(gate_count))
 
-    def _progress_rescue_diagnostics(
-        self,
-        exact: dict | None,
-    ) -> dict[str, object] | None:
-        """Detect two slow, consecutive pool-operation windows above target.
-
-        Progress is the fractional reduction of the *excess* rank-m circuit
-        gap over the stopping threshold. It does not depend on the remaining
-        native budget. A window may span more than the requested operation count
-        when disjoint-support batching is enabled, so its reduction is
-        normalized back to ``progress_rescue_window`` pool operations.
-        """
-        if not self.progress_rescue:
-            return None
-        history = [*self._prior_progress_history, *self.adapt_history]
-        if self._run_rescue_rearm_step >= 0:
-            # A comparison is a new baseline, not evidence that the old
-            # plateau persists. Require a full window of *new* optimized
-            # ordinary additions before projecting another rescue.
-            history = [
-                row for row in history
-                if int(row.get("adapt_iteration", -1))
-                >= self._run_rescue_rearm_step
-            ]
-        if len(history) < 3:
-            return None
-
-        def window_start(end_index: int) -> int | None:
-            end_gates = self._history_pool_operation_count(history[end_index])
-            for index in range(end_index - 1, -1, -1):
-                if end_gates - self._history_pool_operation_count(history[index]) >= self.progress_rescue_window:
-                    return index
-            return None
-
-        last_index = len(history) - 1
-        middle_index = window_start(last_index)
-        if middle_index is None:
-            return None
-        first_index = window_start(middle_index)
-        if first_index is None:
-            return None
-        first, middle, last = (
-            history[first_index], history[middle_index], history[last_index]
-        )
-        gate_spans = (
-            self._history_pool_operation_count(middle) - self._history_pool_operation_count(first),
-            self._history_pool_operation_count(last) - self._history_pool_operation_count(middle),
-        )
-
-        diagnostics = [
-            self._rank_error_diagnostics(float(row["free_energy"]), exact)
-            for row in (first, middle, last)
-        ]
-        if any(row is None for row in diagnostics):
-            return None
-        threshold = diagnostics[-1]["rank_error_stop_threshold"]
-        if threshold is None:
-            return None
-        threshold = float(threshold)
-        gaps = [float(row["circuit_optimization_gap"]) for row in diagnostics]
-        excesses = [max(0.0, gap - threshold) for gap in gaps]
-        if excesses[0] <= 0.0 or excesses[1] <= 0.0:
-            return None
-        fractions = tuple(
-            1.0 - (end_excess / start_excess) ** (
-                self.progress_rescue_window / float(span)
-            )
-            for start_excess, end_excess, span in zip(
-                excesses[:-1], excesses[1:], gate_spans
-            )
-        )
-        return {
-            "triggered": bool(
-                excesses[-1] > 0.0
-                and all(
-                    fraction < self.progress_rescue_min_fraction
-                    for fraction in fractions
-                )
-            ),
-            "window_count": 2,
-            "window_pool_operation_spans": gate_spans,
-            "optimization_count_unit": OPTIMIZATION_COUNT_UNIT,
-            "window_fractional_progress": fractions,
-            "minimum_fractional_progress": self.progress_rescue_min_fraction,
-            "current_circuit_gap": gaps[-1],
-            "rank_error_stop_threshold": float(threshold),
-            "remaining_excess": excesses[-1],
-            "ancestor_iteration": int(first["adapt_iteration"]),
-            "ancestor_gate_count": int(first["num_gates"]),
-            "ancestor_pool_operation_count": self._history_pool_operation_count(first),
-        }
+    def _progress_rescue_diagnostics(self, exact=None) -> dict | None:
+        """Use accepted ordinary pool maxima; exact data never enters the trigger."""
+        return self._gradient_rescue.diagnostics() if self.progress_rescue else None
 
     def _progress_rescue_retest_cooldown(self) -> int:
-        """Back off costly comparisons after ordinary branches keep winning."""
-        return self.progress_rescue_cooldown * (
-            1 << min(self._run_consecutive_ordinary_rescue_wins, 2)
-        )
+        """Exactly ten new ordinary additions; no winner-dependent backoff."""
+        return self.progress_rescue_cooldown
+
+    def _current_max_pool_gradient(self, weight_params, theta_params) -> float:
+        """Rescan eligible gate-selection gradients after a confirmation full pass."""
+        previous_cache = self._screening_base_states_cache
+        try:
+            self._screening_base_states_cache = self.state_ensemble(jnp.asarray(theta_params))
+            cap, _ = self._effective_gate_cap()
+            values = [self.candidate_gradient(jnp.asarray(weight_params), jnp.asarray(theta_params), gate)
+                      for gate in self.pool
+                      if not self._is_redundant_number_diagonal_append(gate)
+                      and (cap is None or self.physical_gate_count()+self.physical_gate_count([gate]) <= cap)]
+            return float(np.max(np.asarray(values, dtype=float))) if values else 0.0
+        finally:
+            self._screening_base_states_cache = previous_cache
 
     def _equal_gate_progress_diagnostics(
-        self,
-        ancestor: Mapping | None,
-        comparison: Mapping,
-        *,
-        incumbent_free_energy: float,
-        incumbent_pool_operation_count: int,
-        exact: dict | None,
+        self, ancestor, comparison, *, incumbent_free_energy,
+        incumbent_pool_operation_count, exact=None,
     ) -> dict:
-        """Compare the best branch's rate with the two triggering windows.
-
-        Both rates start at the saved pre-window checkpoint and are normalized
-        to the same pool-operation span. Both branches need valid finite
-        objectives. A plateau additionally requires both branches' full-pass
-        BFGS gradient infinity norms to meet the fixed 1e-10 safeguard.
-        The allowance
-        is a propagated float64 subtraction-resolution estimate, not another
-        arbitrary progress percentage or a conversion of BFGS gradient gtol.
-        """
-        report = {
-            "policy": PROGRESS_RESCUE_STOPPING_POLICY,
-            "decision": "inconclusive",
-            "reason": comparison.get("reason", "comparison_unavailable"),
-            "rate_stalled": False,
-            "branches": {},
-            "plateau_bfgs_gradient_tolerance": PLATEAU_BFGS_GRADIENT_TOLERANCE,
-        }
-        if ancestor is None or not comparison.get("valid"):
-            return report
-        baseline = float(ancestor["free_energy"])
-        reference = self._rank_error_diagnostics(baseline, exact)
-        if reference is None or reference["rank_error_stop_threshold"] is None:
-            report["reason"] = "rank_reference_unavailable"
-            return report
-        threshold = float(reference["rank_error_stop_threshold"])
-        exact_rank = float(reference["exact_rank_m_free_energy"])
-        ancestor_count = self._history_pool_operation_count(ancestor)
-        prior_span = int(incumbent_pool_operation_count) - ancestor_count
-        branch_span = int(comparison["pool_operation_count"]) - ancestor_count
-        report.update({
-            "ancestor_pool_operation_count": ancestor_count,
-            "prior_pool_operation_span": prior_span,
-            "branch_pool_operation_span": branch_span,
-            "optimization_count_unit": OPTIMIZATION_COUNT_UNIT,
-            "baseline_free_energy": baseline,
-            "incumbent_free_energy": float(incumbent_free_energy),
-            "rank_error_stop_threshold": threshold,
-            "normalization_pool_operation_span": self.progress_rescue_window,
-            "minimum_fractional_progress": self.progress_rescue_min_fraction,
-        })
-        if prior_span <= 0 or branch_span < prior_span:
-            report["reason"] = "invalid_pool_operation_spans"
-            return report
-        for kind in ("ordinary", "rescue"):
-            branch = comparison.get(kind, {})
-            if (
-                not branch.get("valid")
-                or len(branch.get("gates", [])) != int(comparison["pool_operation_count"])
-                or not np.isfinite(branch.get("physical_free_energy", np.nan))
-            ):
-                report["reason"] = "both_equal_pool_operation_branches_required"
-                return report
-            value = float(branch["physical_free_energy"])
-            report["branches"][kind] = {
-                "physical_free_energy": value,
-                "gain_from_ancestor": max(0.0, baseline - value),
-                "num_pool_operators": len(branch["gates"]),
-                "num_native_gates": self.physical_gate_count(branch["gates"]),
-                "optimization_quality": copy.deepcopy(branch.get("optimization_quality")),
-            }
-        best_kind = min(
-            report["branches"],
-            key=lambda key: report["branches"][key]["physical_free_energy"],
+        """Assess physical relative F progress across the cooldown and comparison."""
+        return self._gradient_rescue.evaluate_cycle(
+            comparison, incumbent_free_energy=incumbent_free_energy,
         )
-        best_value = report["branches"][best_kind]["physical_free_energy"]
-        baseline_excess = max(0.0, baseline - exact_rank - threshold)
-        prior_excess = max(0.0, float(incumbent_free_energy) - exact_rank - threshold)
-        best_excess = max(0.0, best_value - exact_rank - threshold)
-        report.update({
-            "best_branch": best_kind,
-            "best_free_energy": best_value,
-            "baseline_excess": baseline_excess,
-            "prior_excess": prior_excess,
-            "best_excess": best_excess,
-        })
-        if not all(np.isfinite(x) for x in (
-            baseline, incumbent_free_energy, exact_rank, threshold, baseline_excess,
-        )):
-            report["reason"] = "nonfinite_reference"
-            return report
-        if best_excess == 0.0 or prior_excess == 0.0:
-            report.update(decision="target_reached", reason="rank_target_reached")
-            return report
-        energy_resolution = 64.0 * np.finfo(float).eps * max(
-            1.0, abs(baseline), abs(float(incumbent_free_energy)),
-            abs(exact_rank), abs(threshold),
-            *(abs(row["physical_free_energy"]) for row in report["branches"].values()),
-        )
-        report["free_energy_resolution"] = float(energy_resolution)
-        if baseline_excess <= energy_resolution or min(prior_excess, best_excess) <= energy_resolution:
-            report["reason"] = "excess_below_numerical_resolution"
-            return report
-
-        def rate_and_resolution(end_excess: float, span: int) -> tuple[float, float]:
-            power = self.progress_rescue_window / float(span)
-            # log/expm1 retains small reductions close to a ratio of one.
-            rate = float(-np.expm1(power * np.log(end_excess / baseline_excess)))
-            lower = 1.0 - ((end_excess + energy_resolution) / (
-                baseline_excess - energy_resolution
-            )) ** power
-            upper = 1.0 - (max(0.0, end_excess - energy_resolution) / (
-                baseline_excess + energy_resolution
-            )) ** power
-            return rate, float(max(abs(rate - lower), abs(upper - rate)))
-
-        prior_rate, prior_resolution = rate_and_resolution(prior_excess, prior_span)
-        best_rate, best_resolution = rate_and_resolution(best_excess, branch_span)
-        allowance = prior_resolution + best_resolution
-        for row in report["branches"].values():
-            excess = max(0.0, row["physical_free_energy"] - exact_rank - threshold)
-            row["normalized_rate"] = rate_and_resolution(excess, branch_span)[0]
-        report.update({
-            "prior_normalized_rate": prior_rate,
-            "best_normalized_rate": best_rate,
-            "rate_comparison_allowance": allowance,
-            "rate_stalled": bool(
-                best_rate < self.progress_rescue_min_fraction
-                and best_rate <= prior_rate + allowance
-            ),
-        })
-        if best_rate > prior_rate + allowance or best_rate >= self.progress_rescue_min_fraction:
-            report.update(decision="continue", reason="best_branch_accelerated_or_not_slow")
-            return report
-        for row in report["branches"].values():
-            quality = row["optimization_quality"] or {}
-            try:
-                gradient = float(quality.get("gradient_inf_norm", np.inf))
-            except (TypeError, ValueError):
-                gradient = np.inf
-            if (
-                not quality.get("gradient_tolerance_met", False)
-                or not np.isfinite(gradient)
-                or gradient > PLATEAU_BFGS_GRADIENT_TOLERANCE
-            ):
-                report["reason"] = "branch_optimization_incomplete"
-                return report
-        if best_rate + best_resolution >= self.progress_rescue_min_fraction:
-            report["reason"] = "rate_threshold_within_numerical_resolution"
-            return report
-        report.update(decision="rate_plateau", reason="best_branch_still_slow_without_acceleration")
-        return report
 
     def _finish_equal_gate_rescue_comparison(
         self, adapt_step: int, winner_kind: str | None
@@ -3240,6 +3014,13 @@ class TEPIDGenericAdaptOptimizer:
         declared_policy = restart_state.get("progress_rescue_stopping_policy")
         if declared_policy is not None and declared_policy != PROGRESS_RESCUE_STOPPING_POLICY:
             raise ValueError("Restart uses an incompatible progress-rescue stopping policy.")
+        self._gradient_rescue = GradientRescueController(
+            persistence=self.progress_rescue_window,
+            min_fraction=self.progress_rescue_min_fraction,
+            failure_limit=self.progress_rescue_stall_patience,
+            state=restart_state.get("gradient_rescue_state"),
+        )
+        self._run_consecutive_failed_progress_rescues = self._gradient_rescue.failures
         self._run_progress_rescue_history = copy.deepcopy(
             restart_state.get("progress_rescue_history", [])
         )
@@ -3420,15 +3201,13 @@ class TEPIDGenericAdaptOptimizer:
             )
             if self.progress_rescue:
                 print(
-                    "Progress-aware rescue: enabled | "
-                    "two consecutive windows of at least "
-                    f"{self.progress_rescue_window} ordinary pool operations | "
-                    "minimum fractional excess reduction="
-                    f"{self.progress_rescue_min_fraction:g} per window | "
-                    f"cooldown={self.progress_rescue_cooldown} post-comparison "
-                    "ordinary additions (backoff 1x/2x/4x) | "
-                    "stopping policy="
-                    f"{PROGRESS_RESCUE_STOPPING_POLICY} (failure counts are diagnostic only)"
+                    "Gradient-drop rescue: enabled | "
+                    f"drop={GRADIENT_DROP_ORDERS} orders, "
+                    f"persistence={self.progress_rescue_window} ordinary additions | "
+                    f"cooldown={self.progress_rescue_cooldown} new ordinary pool additions | "
+                    f"successful cycle r_i >= {self.progress_rescue_min_fraction:g} | "
+                    f"confirmed consecutive failure limit={self.progress_rescue_stall_patience} | "
+                    f"policy={PROGRESS_RESCUE_STOPPING_POLICY}"
                 )
             if self.equal_gate_count_rescue:
                 print(
@@ -3512,11 +3291,6 @@ class TEPIDGenericAdaptOptimizer:
             # gate. Doing this here keeps every screened candidate consistent
             # with the polished parent if the full pass moves older angles.
             progress_diagnostics = self._progress_rescue_diagnostics(exact)
-            if (
-                progress_diagnostics is not None
-                and not bool(progress_diagnostics["triggered"])
-            ):
-                self._run_consecutive_failed_progress_rescues = 0
             progress_rescue_confirmed = bool(
                 progress_diagnostics is not None
                 and progress_diagnostics["triggered"]
@@ -3541,6 +3315,8 @@ class TEPIDGenericAdaptOptimizer:
                     largest_candidate_gradient=None,
                     largest_gradient_gate=None,
                 )
+                confirmation_gradient = self._current_max_pool_gradient(weight_params, theta_params)
+                self._gradient_rescue.confirm_current_gradient(confirmation_gradient)
                 progress_diagnostics = self._progress_rescue_diagnostics(exact)
                 rank_target_reached, _ = self._rank_error_target_reached(
                     weight_params, theta_params, exact
@@ -3562,34 +3338,19 @@ class TEPIDGenericAdaptOptimizer:
                     and progress_diagnostics["triggered"]
                 )
                 if not progress_rescue_confirmed:
-                    self._run_consecutive_failed_progress_rescues = 0
                     print(
-                        "  full optimization removed the apparent progress "
+                        "  full optimization removed the apparent gradient-drop "
                         "plateau; screening from the polished circuit"
                     )
                 else:
                     print(
-                        "  confirmed progress plateau: "
-                        f"gap={progress_diagnostics['current_circuit_gap']:.6e}, "
-                        f"target={progress_diagnostics['rank_error_stop_threshold']:.6e}, "
-                        "fractional excess reductions="
-                        f"{progress_diagnostics['window_fractional_progress']}, "
-                        "minimum required="
-                        f"{self.progress_rescue_min_fraction:.3f} per window"
+                        "  confirmed gradient drop: "
+                        f"maximum pool gradient={confirmation_gradient:.6e} | "
+                        f"reference={progress_diagnostics['gradient_reference']:.6e} | "
+                        f"ordinary low-gradient additions={progress_diagnostics['low_gradient_ordinary_additions']}"
                     )
             if progress_rescue_confirmed and self.equal_gate_count_rescue:
-                ancestor = next(
-                    (
-                        row for row in reversed(
-                            [*self._prior_circuit_history, *self.adapt_history]
-                        )
-                        if int(row["adapt_iteration"])
-                        == int(progress_diagnostics["ancestor_iteration"])
-                        and int(row["num_gates"])
-                        == int(progress_diagnostics["ancestor_gate_count"])
-                    ),
-                    None,
-                )
+                ancestor = copy.deepcopy(self._gradient_rescue.ancestor)
                 comparison = (
                     {"valid": False, "reason": "rewind_checkpoint_unavailable"}
                     if ancestor is None
@@ -3607,6 +3368,12 @@ class TEPIDGenericAdaptOptimizer:
                     ancestor, comparison,
                     incumbent_free_energy=current_free_energy,
                     incumbent_pool_operation_count=self.pool_operation_count(), exact=exact,
+                )
+                rate_diagnostics.update(
+                    gradient_trigger=copy.deepcopy(progress_diagnostics),
+                    confirmation_maximum_pool_gradient=confirmation_gradient,
+                    ordinary_additions_since_previous_comparison=self._run_ordinary_additions_since_rescue,
+                    required_ordinary_cooldown=self.progress_rescue_cooldown,
                 )
                 accepted = False
                 winner_kind = None
@@ -3647,6 +3414,12 @@ class TEPIDGenericAdaptOptimizer:
                             self.optimization_counters["progress_rescue_block_acceptances"] += 1
                 else:
                     print(f"  rewound comparison unavailable: {comparison['reason']}", flush=True)
+                retained_free_energy = (float(comparison["winner"]["physical_free_energy"])
+                                        if accepted else current_free_energy)
+                self._gradient_rescue.finish_cycle(
+                    rate_diagnostics, retained_free_energy=retained_free_energy,
+                )
+                self._run_consecutive_failed_progress_rescues = self._gradient_rescue.failures
                 self._finish_equal_gate_rescue_comparison(
                     adapt_steps_completed, winner_kind
                 )
@@ -3664,20 +3437,20 @@ class TEPIDGenericAdaptOptimizer:
                 print(
                     "  best-branch progress decision: "
                     f"{rate_diagnostics['decision']} ({rate_diagnostics['reason']}) | "
-                    f"prior rate={rate_diagnostics.get('prior_normalized_rate')} | "
-                    f"best rate={rate_diagnostics.get('best_normalized_rate')}",
+                    f"r_i={rate_diagnostics.get('relative_progress')} | "
+                    f"confirmed consecutive failures={self._gradient_rescue.failures}",
                     flush=True,
                 )
-                if accepted:
-                    self._run_consecutive_failed_progress_rescues = 0
-                else:
-                    # Kept for work accounting and old clients, never for stopping.
+                if rate_diagnostics["decision"] in {"unsuccessful", "plateau"}:
                     self.optimization_counters["progress_rescue_no_improvement"] += 1
-                    self._run_consecutive_failed_progress_rescues += 1
-                    self.optimization_counters["progress_rescue_max_consecutive_failures"] = max(
-                        self.optimization_counters["progress_rescue_max_consecutive_failures"],
-                        self._run_consecutive_failed_progress_rescues,
-                    )
+                self.optimization_counters["progress_rescue_max_consecutive_failures"] = max(
+                    self.optimization_counters["progress_rescue_max_consecutive_failures"],
+                    self._run_consecutive_failed_progress_rescues,
+                )
+                if rate_diagnostics["decision"] == "plateau":
+                    # Save the terminal decision with its retained circuit. A
+                    # callback interruption here must not resume past it.
+                    self._run_pending_stopping_reason = GRADIENT_RESCUE_PLATEAU_REASON
                 self._record_adapt_snapshot(
                     adapt_iteration=adapt_steps_completed,
                     weight_params=weight_params, theta_params=theta_params,
@@ -3690,12 +3463,12 @@ class TEPIDGenericAdaptOptimizer:
                     self._publish_shared_gate_cap(self.physical_gate_count())
                     stopping_reason = "rank_error_below_truncation_budget"
                     break
-                if rate_diagnostics["decision"] == "rate_plateau":
+                if rate_diagnostics["decision"] == "plateau":
                     self.optimization_counters["persistent_progress_plateau_stops"] += 1
                     self.optimization_counters["progress_rescue_rate_plateau_stops"] += 1
-                    stopping_reason = "persistent_progress_rate_plateau"
+                    stopping_reason = GRADIENT_RESCUE_PLATEAU_REASON
                     break
-                if rate_diagnostics["decision"] == "continue":
+                if rate_diagnostics["decision"] == "success":
                     self.optimization_counters["progress_rescue_rate_accelerations"] += 1
                 elif rate_diagnostics["decision"] == "inconclusive":
                     self.optimization_counters["progress_rescue_inconclusive_comparisons"] += 1
@@ -3862,6 +3635,15 @@ class TEPIDGenericAdaptOptimizer:
                     fitting.append(gate)
                     remaining_gate_slots -= cost
                 batch_gates = fitting
+            ordinary_before = {
+                "adapt_iteration": adapt_steps_completed,
+                "num_gates": self.physical_gate_count(),
+                "num_pool_operators": self.pool_operation_count(),
+                "free_energy": float(self.adapt_history[-1]["free_energy"]),
+                "selected_gates": [gate.as_tuple() for gate in self.selected_gates],
+                "theta_params": np.asarray(theta_params, dtype=float).tolist(),
+                "weight_params": np.asarray(weight_params, dtype=float).tolist(),
+            }
             # The first gate is already locally screened in look-ahead mode.
             # Additional disjoint gates start at the identity and are then
             # optimized together with the complete circuit.
@@ -3900,6 +3682,8 @@ class TEPIDGenericAdaptOptimizer:
             )
             adapt_steps_completed += len(batch_gates)
             self._run_ordinary_additions_since_rescue += len(batch_gates)
+            if self.progress_rescue:
+                self._gradient_rescue.observe_ordinary(float(np.max(np.asarray(grads, dtype=float))), ordinary_before)
             self._print_adapt_step_thermodynamics(
                 adapt_steps_completed,
                 weight_params,
@@ -4181,6 +3965,8 @@ class TEPIDGenericAdaptOptimizer:
             ),
             progress_rescue_target_ratio=self.progress_rescue_target_ratio,
             progress_rescue_stopping_policy=PROGRESS_RESCUE_STOPPING_POLICY,
+            progress_rescue_gradient_drop_orders=GRADIENT_DROP_ORDERS,
+            progress_rescue_gradient_state=self._gradient_rescue.state(),
             progress_rescue_history=copy.deepcopy(self._run_progress_rescue_history),
             shared_gate_cap_observed=final_shared_gate_cap,
             optimization_counters={

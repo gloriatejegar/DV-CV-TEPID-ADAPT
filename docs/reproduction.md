@@ -1,5 +1,18 @@
 # Reproduction notes
 
+## Current rescue protocol - 16 December 2026
+
+New calculations use gradient_drop_relative_progress_v6_bfgs1em10 and
+continuation_max10_no_deeper_v1. See gradient_rescue_protocol.md for the
+three-order gradient drop persisting through three ordinary additions,
+fixed ten-addition cooldown, one-percent relative-F success reset and five
+quality-confirmed consecutive failures. Rescue decisions do not use exact
+spectra or truncation errors. Keep the best circuit, including sub-one-percent
+improvements. Inherit only a genuine iteration-ten or earlier checkpoint;
+deeper-parent extensions and explicit/cached deeper requests are disabled.
+The two repositories' optimizer/controller implementations are identical.
+Supplied paper datasets remain historical and are not relabeled as v6 runs.
+
 ## One implementation per model
 
 `code/models/` contains four entry points: Bose-Hubbard, BKC+Kerr,
@@ -47,16 +60,14 @@ main-addition budgets, pool-operation optimization windows and rescue
 comparisons, and the current PF native costs PFBQ=8, PFAQ=14, PFNU=2,
 and rescue=27. Loading and probability preparation are additional costs.
 
-New runs use `best_equal_pool_operation_rate_v5_bfgs1em10` with
-`parent_plateau_guard_v1`. A slow, nonaccelerating progress plateau requires
-valid ordinary and structured full-pass branches, both reporting
-`gradient_tolerance_met=true` and finite gradient infinity norms <=1e-10.
-Incomplete branch quality remains inconclusive. Target attainment and
-acceleration take priority; the best physical-free-energy state is retained.
-BFGS remains 500 iterations/gtol=1e-10, without an extra polishing loop.
-Confirmed parent plateaus are respected when constructing continuation
-checkpoints; unavailable deeper seeds are skipped. V4 optimizer restart state
-is incompatible with v5. Supplied datasets retain their saved policies.
+Current cycles use physical relative progress, r_i=(F_previous-F_retained)/
+abs(F_previous), across cooldown plus comparison. Only r_i>=.01 resets the
+failure counter. A smaller reduction requires valid ordinary and structured
+branches, both with full-pass convergence flags and finite gradient infinity
+norms <=1e-10, to count a failure. Incomplete quality remains inconclusive.
+The separate benchmark rank target has priority. BFGS remains 500 iterations/
+gtol=1e-10. New protocol identities reject older restart state, and supplied
+datasets retain their original numerical values and saved policies.
 
 The rank-100 PF scan enables reference updates with target
 `max(0.1 * Delta F_rank, 1e-4 Eh)`. This is a calculation option on the

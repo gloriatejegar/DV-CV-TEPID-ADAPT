@@ -49,7 +49,7 @@ CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
 UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_gate_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1_kerr_cross_kerr_pool_v1"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_gate_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10_continuation_max10_no_deeper_v1_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)
@@ -160,6 +160,11 @@ class Study:
                     betas=list(self.betas()), initialization="raw",
                     energy_shift="subtract omega_c*Q", periodic=True,
                     population_window=[0.05, 0.9],
+                    progress_rescue_gradient_drop_orders=3, progress_rescue_gradient_persistence=3,
+                    progress_rescue_cooldown=10, progress_rescue_stall_patience=5,
+                    progress_rescue_reference="maximum_ordinary_iteration_pool_gradient",
+                    progress_rescue_progress="(F_previous_retained-F_retained)/abs(F_previous_retained)",
+                    second_level_checkpoint_iterations=[], continuation_max_inherited_iteration=10,
                     continuation_checkpoint_iteration=(None if self.strategy_profile == "fresh_only" else 10),
                     continuation_seed_procedure=("disabled_fresh_only" if self.strategy_profile == "fresh_only"
                                                  else "procedure_b_separate_extension"),
@@ -319,8 +324,12 @@ def available_continuation_checkpoint(histories, requested):
     except ValueError:
         snapshots = [snapshot for history in histories for snapshot in history]
         if not snapshots:
-            raise
+            raise ContinuationCheckpointUnavailable(
+                "No continuation checkpoint at or before iteration ten."
+            )
         earliest = min(snapshots, key=lambda row: (row["adapt_iteration"], row["num_gates"]))
+        if int(earliest["adapt_iteration"]) > 10:
+            raise ContinuationCheckpointUnavailable("No continuation checkpoint at or before iteration ten.")
         record = json_adapt_snapshot(earliest)
         record.update(requested_adapt_iteration=requested, used_last_available_state=True,
                       checkpoint_selection="earliest_available_after_inherited_iteration")
@@ -366,6 +375,8 @@ def diagnostics(optimizer, result):
 
 
 def run_candidate(study, output, item, strategy, source_revision, inherited_iteration=10):
+    if int(inherited_iteration) != 10:
+        raise ValueError("Continuation inherits iteration ten only; deeper restarts are disabled.")
     started = time.perf_counter()
     continuation_enabled = getattr(study, 'strategy_profile', 'three_strategy') != 'fresh_only'
     if strategy not in strategies(item, study):
@@ -469,53 +480,14 @@ def run_candidate(study, output, item, strategy, source_revision, inherited_iter
 
 
 def ensure_parent_checkpoint(study, output, parent, requested, source_revision):
-    started = time.perf_counter()
-    existing = parent["continuation_checkpoints"].get(str(requested))
-    if existing is not None:
-        return require_parent_checkpoint(existing, requested)
-    if requested not in DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS:
-        raise ValueError("Unsupported deeper continuation checkpoint.")
-    reject_parent_plateau(parent, requested)
-    path = cell_path(output, parent["task"])/f"auxiliary_iter{requested}.json"
-    identity = study.identity(source_revision)
-    if path.exists():
-        data = checked_load(path, identity)
-        if data.get("complete"):
-            return require_parent_checkpoint(data["checkpoint"], requested,
-                reason=data.get("result", {}).get("stopping_reason"))
-        initial = data["checkpoint"]
-        elapsed_before = data.get("elapsed_seconds", 0.0)
-    else:
-        earlier = [state for key, state in parent["continuation_checkpoints"].items()
-                   if int(key) < requested]
-        for iteration in DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS:
-            if iteration >= requested:
-                break
-            auxiliary = cell_path(output, parent["task"])/f"auxiliary_iter{iteration}.json"
-            if auxiliary.exists():
-                saved = checked_load(auxiliary, identity)
-                if saved.get("complete"):
-                    earlier.append(require_parent_checkpoint(saved["checkpoint"], iteration,
-                        reason=saved.get("result", {}).get("stopping_reason")))
-        initial = max(earlier, key=lambda state: state["adapt_iteration"])
-        elapsed_before = 0.0
-    def save(snapshot):
-        atomic_json(path, dict(identity=identity, complete=False,
-                               elapsed_seconds=elapsed_before+time.perf_counter()-started,
-                               checkpoint=json_adapt_snapshot(snapshot)))
-    optimizer, _ = make_optimizer(study, parent["task"],
-        adapt_iters=max(0, requested-initial["adapt_iteration"]),
-        rank_error_stop_ratio=study.eta_rank, rank_error_stop_min_iterations=requested,
-        progress_rescue=True, progress_callback=save)
-    result = run_state(optimizer, initial)
-    checkpoint = reported_state_from_result(result)
-    checkpoint.update(mu=result["mu"], optimizer_restart_state=optimizer.optimizer_restart_state(),
-                      requested_adapt_iteration=requested,
-                      used_last_available_state=result["adapt_steps_completed"] != requested)
-    atomic_json(path, dict(identity=identity, complete=True, checkpoint=checkpoint,
-                           elapsed_seconds=elapsed_before+time.perf_counter()-started,
-                           continuation_only=True, result=result))
-    return require_parent_checkpoint(checkpoint, requested, reason=result["stopping_reason"])
+    """Return only a genuine iteration-ten or earlier continuation state."""
+    if int(requested) != 10:
+        raise ValueError("Continuation depth is limited to iteration ten; deeper restarts are disabled.")
+    from tepid_rescue_protocol import bounded_continuation_checkpoint
+    checkpoint = parent.get("continuation_checkpoint")
+    if checkpoint is None:
+        checkpoint = parent["continuation_checkpoints"]["10"]
+    return bounded_continuation_checkpoint(checkpoint)
 
 
 def finalize_cell(study, output, item, source_revision):

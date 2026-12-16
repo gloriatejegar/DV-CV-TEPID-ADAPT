@@ -1,5 +1,34 @@
 # Repository instructions
 
+## Gradient-drop rescue and ten-iteration continuation - 16 December 2026
+
+- New runs use gradient_drop_relative_progress_v6_bfgs1em10. Track each
+  ordinary iteration's maximum eligible pool-selection gradient. Three orders
+  below its preceding candidate maximum for three accepted ordinary additions
+  triggers a full-pass/rescan and an equal-operation rescue comparison.
+  Retain the reference across rescues. Exact diagonalization is not an input
+  to rescue triggering or relative progress; rank accuracy stops stay separate.
+- After a comparison require ten new ordinary pool additions. Rescue gates
+  and discarded trials do not count. Keep the lowest physical F even below
+  one percent. r_i=(F_previous_retained-F_retained)/abs(F_previous_retained)
+  covers cooldown plus comparison; r_i>=.01 resets failures. Stop after five
+  consecutive confirmed failures only when both branches have valid full-pass
+  quality, gradient_tolerance_met=true and finite infinity norms <=1e-10.
+  Inconclusive cycles cannot increment failures. Keep the best circuit and
+  save the reason "insufficient relative progress after five rescue cycles".
+- Persist the gradient reference/streak, rewind state, cycle baseline and
+  failures for resume. New protocols reject old state. Inherit at most ten
+  ADAPT iterations, with an earlier actual state allowed if unavailable;
+  disable every deeper-parent ladder/request. Keep separate Procedure B to
+  ten, raw starts, top-five/four-start screening, BFGS500/gtol1e-10, ten-operation
+  scheduling, the removed near-target pass and null main architecture caps.
+- Keep both repositories matched and preserve frozen paper data. The user
+  authorized NERSC BH -3,-1,+1,+3, four JCH cases and PF D16/D32, plus the
+  two paper BKC+Kerr cases on SeaWulf with this protocol. Use verified committed
+  sources, fresh outputs, 48-hour NERSC CPU resources and seven-day SeaWulf
+  resources with bounded parallelism and adequate per-worker memory. Preserve
+  unrelated jobs and record operational IDs outside Git.
+
 ## No target-proximity full optimization - 15 December 2026
 
 - The shared optimizer must not schedule a full pass from Delta F_opt <=

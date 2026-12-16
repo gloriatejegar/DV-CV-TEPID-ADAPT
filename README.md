@@ -1,7 +1,8 @@
 # DV-CV-TEPID-ADAPT
 
-New runs use periodic full reoptimization without the former target-proximity
-(2*tau) full pass. See [the optimization policy](docs/reproduction.md).
+New runs use [gradient-drop rescue](docs/gradient_rescue_protocol.md) and
+continuation checkpoints no deeper than iteration ten. Periodic full
+reoptimization remains; the former target-proximity (2*tau) pass is removed.
 
 Code and data for *Adaptive thermal-state preparation with qubits and qumodes*.
 The calculations prepare thermal ensembles for Bose-Hubbard, the bosonic
@@ -50,17 +51,18 @@ JAX evaluates the numerical objectives and gradients; SciPy runs BFGS.
    energy supplies the next operation.
 5. After an addition, BFGS jointly optimizes the probabilities and the last
    ten pool operations. A full circuit optimization follows ten new pool
-   operations, near the accuracy target, and before rescue and reporting.
+   operations, and before rescue and reporting.
    Each BFGS invocation allows 500 iterations and uses gradient tolerance
    $10^{-10}$.
-6. When progress is weak over two consecutive windows of five ordinary pool
-   operations, the optimizer rewinds to the start of those windows. It compares
-   a model-specific structured block against ordinary ADAPT growth at equal
-   final pool-operation count. Both branches receive full optimization.
-   Each comparison retains the state with the lowest free energy. A plateau
-   stop requires slow progress without acceleration and full optimizations
-   of both comparison branches. Both branches must report gradient convergence
-   with finite gradient infinity norms at or below $10^{-10}$.
+6. A three-order drop in the maximum pool-selection gradient must persist
+   through three ordinary additions. After a confirming full pass/rescan,
+   compare the model-specific structured block with ordinary ADAPT at equal
+   final pool-operation count. Retain the lowest physical free energy, then
+   require ten new ordinary additions before another comparison. A cycle's
+   one-percent relative free-energy improvement resets consecutive failures.
+   Five confirmed unsuccessful cycles stop; both branches must have finite
+   full-pass gradient infinity norms <=$10^{-10}$ and convergence flags to
+   count a failure. Exact diagonalization is not an input to these decisions.
 7. The workflow saves each candidate, selects a winner for the temperature
    and rank, and exports the case's thermodynamic tables and figures.
 
@@ -82,10 +84,9 @@ interior cells have all three strategies. Candidates grow independently.
 Continuation uses the parent's checkpoint at ADAPT iteration 10, or its last
 available earlier checkpoint. If a parent meets the target before iteration
 10, a separate extension prepares the continuation checkpoint. Its reported
-result remains the state that met the target. A stalled three-strategy round
-can request deeper parent checkpoints through the continuation workflow.
-Parent extensions stop at confirmed plateaus. The workflow records and skips
-unavailable deeper checkpoints.
+result remains the state that met the target. Missing the accuracy target
+does not request a deeper parent. Explicit or cached inherited states above
+iteration ten are rejected.
 
 Among candidates that meet the accuracy target, the winner has the fewest
 counted gates, with free energy breaking ties. If none meet the target, the

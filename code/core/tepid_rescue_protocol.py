@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+import copy
 
 
-DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS = (20, 40, 80, 150)
-PARENT_CHECKPOINT_POLICY = "parent_plateau_guard_v1"
+DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS = ()
+PARENT_CHECKPOINT_POLICY = "continuation_max10_no_deeper_v1"
+
+
+def bounded_continuation_checkpoint(checkpoint: Mapping) -> dict:
+    """Use a genuine iteration-ten or earlier state, never a deeper cache."""
+    iteration = int(checkpoint["adapt_iteration"])
+    if not 0 <= iteration <= 10:
+        raise ValueError("Continuation depth is limited to iteration ten.")
+    return copy.deepcopy(dict(checkpoint))
 
 
 class ContinuationCheckpointUnavailable(RuntimeError):
@@ -28,7 +37,8 @@ def reject_parent_plateau(parent: Mapping, requested: int) -> None:
     """Do not restart a completed parent's confirmed plateau to pad its depth."""
     reason = str(parent.get("stopping_reason"))
     actual = parent.get("adapt_steps_completed")
-    if (reason in {"persistent_progress_plateau", "persistent_progress_rate_plateau"}
+    if (reason in {"persistent_progress_plateau", "persistent_progress_rate_plateau",
+                   "insufficient relative progress after five rescue cycles"}
             and actual is not None and int(actual) < int(requested)):
         raise ContinuationCheckpointUnavailable(
             f"Parent has a confirmed plateau at iteration {actual}; "
@@ -42,6 +52,7 @@ ALGORITHMIC_STALL_REASONS = frozenset(
         "no_meaningful_candidate_block_or_insertion",
         "persistent_progress_plateau",
         "persistent_progress_rate_plateau",
+        "insufficient relative progress after five rescue cycles",
     }
 )
 

@@ -595,7 +595,7 @@ def run_optimizer(
             getattr(args, "equal_gate_count_rescue", True)
         ),
         progress_rescue=bool(getattr(args, "progress_rescue", True)),
-        progress_rescue_window=getattr(args, "progress_rescue_window", 5),
+        progress_rescue_window=getattr(args, "progress_rescue_window", 3),
         progress_rescue_min_fraction=getattr(
             args, "progress_rescue_min_fraction", 0.01
         ),
@@ -603,7 +603,7 @@ def run_optimizer(
             args, "progress_rescue_cooldown", 10
         ),
         progress_rescue_stall_patience=getattr(
-            args, "progress_rescue_stall_patience", 3
+            args, "progress_rescue_stall_patience", 5
         ),
         progress_rescue_target_ratio=getattr(
             args,
@@ -1117,7 +1117,7 @@ def metadata(args: argparse.Namespace, sector_dim: int) -> dict:
             getattr(args, "progress_rescue_min_fraction", 0.01)
         ),
         "rescue_protocol": (
-            "pool_derived_k_then_bs_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10"
+            "pool_derived_k_then_bs_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10"
             if bool(getattr(args, "progress_rescue", True))
             and bool(getattr(args, "equal_gate_count_rescue", True))
             else "explicit_diagnostic_rescue_override"

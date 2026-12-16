@@ -111,7 +111,7 @@ class Study:
         data = asdict(self)
         data['ranks'] = list(self.ranks)
         optimization_protocol = (
-            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_pool_operations_two_five_pool_operation_windows_one_percent_best_equal_pool_operation_rate_v5_bfgs1em10_parent_plateau_guard_v1'
+            'raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_pool_operations_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10_continuation_max10_no_deeper_v1'
             f'_window_{self.routine_gate_window}'
             f'_full_every_{self.full_reopt_gate_interval}'
             f'_near_{self.near_rank_target_factor:g}'
@@ -144,6 +144,11 @@ class Study:
             dipole_self_energy='square_of_finite_orbital_projected_dipole',
             population_window=[.05,.9], betas=list(self.betas()), initialization='raw',
             initial_weight_strategy='diagonal_boltzmann', weight_mode='joint_spherical',
+            progress_rescue_gradient_drop_orders=3, progress_rescue_gradient_persistence=3,
+            progress_rescue_cooldown=10, progress_rescue_stall_patience=5,
+            progress_rescue_reference='maximum_ordinary_iteration_pool_gradient',
+            progress_rescue_progress='(F_previous_retained-F_retained)/abs(F_previous_retained)',
+            second_level_checkpoint_iterations=[], continuation_max_inherited_iteration=10,
             continuation_checkpoint_iteration=(None if self.strategy_profile == 'fresh_only' else 10),
             continuation_seed_procedure=('disabled_fresh_only' if self.strategy_profile == 'fresh_only'
                                          else 'procedure_b_separate_extension'),
