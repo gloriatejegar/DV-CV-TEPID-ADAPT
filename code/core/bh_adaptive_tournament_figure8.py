@@ -96,7 +96,7 @@ PROTOCOL = (
     "sequential_candidates_parallel_restarts_equal_gate_bh_rescue_k_then_bs_"
     "unbounded_independent_strategies_v1_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10_continuation_max10_no_deeper_v1_"
+    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v7_no_bfgs_veto_continuation_max10_no_deeper_v1_"
     "raw_fresh_initialization_only"
 )
 INITIALIZATION = "diagonal_boltzmann"

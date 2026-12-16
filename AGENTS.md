@@ -1,5 +1,17 @@
 # Repository instructions
 
+## Validate resolved rescue identities before deployment - 16 December 2026
+
+Every active model/profile and result metadata must identify the same rescue
+policy as GradientRescueController. The v7 controller update left literal v6
+tournament labels behind; startup validation correctly rejected all twelve
+SeaWulf jobs before ADAPT. Keep startup checks enabled. Update all current
+BH/BKC/JCH/PF profile labels and verify the actual twelve resolved production
+profiles, not only controller unit tests and Slurm resource validation. Keep
+the no-BFGS-veto rule and every numerical setting unchanged. Correct both
+GitHub repositories and replace the affected queued/failed cluster jobs with
+verified source snapshots, retaining completed cells/checkpoints/provenance.
+
 ## Remove the rescue-cycle BFGS veto - 16 December 2026
 
 Current policy is gradient_drop_relative_progress_v7_no_bfgs_veto. For valid,

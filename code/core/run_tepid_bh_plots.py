@@ -1117,7 +1117,7 @@ def metadata(args: argparse.Namespace, sector_dim: int) -> dict:
             getattr(args, "progress_rescue_min_fraction", 0.01)
         ),
         "rescue_protocol": (
-            "pool_derived_k_then_bs_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10"
+            "pool_derived_k_then_bs_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v7_no_bfgs_veto"
             if bool(getattr(args, "progress_rescue", True))
             and bool(getattr(args, "equal_gate_count_rescue", True))
             else "explicit_diagnostic_rescue_override"

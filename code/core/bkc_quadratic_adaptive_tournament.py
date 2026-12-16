@@ -160,7 +160,7 @@ PROTOCOL = (
     "raw_fock_initialization_equal_gate_rescue_"
     f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_unbounded_independent_strategies_v1_ranks_2_5_8_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v6_bfgs1em10_continuation_max10_no_deeper_v1"
+    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v7_no_bfgs_veto_continuation_max10_no_deeper_v1"
 )
 RANK_ERROR_STOP_RATIO = 0.01
 _CONFIGURED_RANK_ERROR_STOP_RATIO = object()
