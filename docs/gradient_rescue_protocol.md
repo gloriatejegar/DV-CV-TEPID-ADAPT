@@ -1,6 +1,6 @@
 # Gradient-drop rescue protocol
 
-New calculations use `gradient_drop_relative_progress_v7_no_bfgs_veto` and
+New calculations use `gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto` and
 `continuation_max10_no_deeper_v1`. Historical results retain their original
 policies. This protocol changes rescue decisions, not the Hamiltonians,
 reference states, operator pools or native gate costs.
@@ -8,7 +8,7 @@ reference states, operator pools or native gate costs.
 At ordinary ADAPT iteration k, let G_k be the maximum eligible zero-angle
 pool-selection gradient norm. The reference is the largest earlier G_k in
 that candidate. Retain this reference across comparisons. A drop to at most
-1e-3 of that reference must persist through three accepted ordinary additions.
+1e-2 of that reference must persist through three accepted ordinary additions.
 Each accepted ordinary decision supplies one observation; local starts,
 discarded gates and comparison trials supply none. An initially zero sequence
 without an earlier positive reference does not establish a gradient drop.
@@ -57,11 +57,11 @@ The separate benchmark rank-accuracy stop takes priority when attained.
 
 Same-candidate checkpoints preserve the gradient reference, streak, rewind
 circuit, cycle baseline, cooldown, failure count, RNG and comparison history.
-A new temperature/rank candidate starts its own rescue history. New protocols reject older optimizer/record identities by default. The
-authorized December 16 deployment explicitly migrates copies of active v6
-checkpoints and completed cells, recording their old source and policy.
-Circuit data, RNG, counters and historical comparisons are preserved; the
-new failure rule applies prospectively after resume.
+A new temperature/rank candidate starts its own rescue history. The new
+two-order identity rejects older optimizer/record identities by default.
+Historical results, checkpoints and frozen sources remain unchanged. New
+two-order calculations use fresh source-bound outputs, without relabeling
+older candidates as two-order results.
 
 Temperature and rank continuation use the winning parent's genuine iteration-
 ten state, or its last available earlier state. A reported state that reaches

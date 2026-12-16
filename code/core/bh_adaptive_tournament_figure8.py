@@ -96,7 +96,7 @@ PROTOCOL = (
     "sequential_candidates_parallel_restarts_equal_gate_bh_rescue_k_then_bs_"
     "unbounded_independent_strategies_v1_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "fixed_ten_ordinary_cooldown_three_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v7_no_bfgs_veto_continuation_max10_no_deeper_v1_"
+    "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1_"
     "raw_fresh_initialization_only"
 )
 INITIALIZATION = "diagonal_boltzmann"
@@ -723,7 +723,7 @@ def run_candidate(
             "rank_error_stop_min_iterations": 0,
             "progress_rescue": PROGRESS_RESCUE,
             "progress_rescue_window": PROGRESS_RESCUE_WINDOW,
-            "progress_rescue_gradient_drop_orders": 3,
+            "progress_rescue_gradient_drop_orders": 2,
             "progress_rescue_gradient_persistence": 3,
             "continuation_max_inherited_iteration": 10,
             "progress_rescue_min_fraction": PROGRESS_RESCUE_MIN_FRACTION,

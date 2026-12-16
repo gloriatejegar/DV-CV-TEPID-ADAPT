@@ -5,9 +5,9 @@ import copy
 import math
 import sys
 
-GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v7_no_bfgs_veto"
+GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto"
 GRADIENT_RESCUE_PLATEAU_REASON = "insufficient relative progress after five rescue cycles"
-GRADIENT_DROP_ORDERS = 3
+GRADIENT_DROP_ORDERS = 2
 
 
 class GradientRescueController:

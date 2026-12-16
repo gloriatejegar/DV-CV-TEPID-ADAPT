@@ -1,6 +1,6 @@
 # DV-CV-TEPID-ADAPT
 
-New runs use [gradient-drop rescue](docs/gradient_rescue_protocol.md) and
+New runs use [two-order gradient-drop rescue](docs/gradient_rescue_protocol.md) and
 continuation checkpoints no deeper than iteration ten. Periodic full
 reoptimization remains; the former target-proximity (2*tau) pass is removed.
 

@@ -1,5 +1,28 @@
 # Repository instructions
 
+## Two-order gradient-drop rescue - 16 December 2026
+
+Current policy is gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto.
+Trigger at maximum eligible pool-selection gradient g_k <= 1e-2 g_ref,
+where g_ref is the largest previous ordinary-decision maximum in that
+candidate. Preserve three accepted ordinary observations, full-pass/rescan
+confirmation, ten-new-ordinary-addition cooldown, one-percent relative-F
+success, five consecutive confirmed failures, equal-operation best-F
+retention and the absence of a branch-BFGS convergence veto. Keep fixed
+BFGS500/gtol1e-10, last-ten/full-ten optimization, no near-target pass,
+max-ten continuation and null physical/main-ADAPT caps unchanged.
+
+The user requested cancellation of the current TEPID runs on both clusters,
+then authorized fresh SeaWulf submissions for four BH, four JCH and two PF
+paper cases after this update. Keep BKC+Kerr stopped; do not resubmit NERSC.
+Retain the latest ranks, grids, selectors and resource requests. Preserve all frozen sources,
+results and checkpoints; the changed threshold has a new protocol identity
+and must reject older restart state rather than silently relabeling it.
+Keep both GitHub numerical cores matched, validate the actual production
+profiles, stage verified immutable sources and update CURRENT on accessible
+clusters. Record cancellation/deployment details outside the repositories.
+This instruction supersedes all earlier three-order defaults below.
+
 ## Validate resolved rescue identities before deployment - 16 December 2026
 
 Every active model/profile and result metadata must identify the same rescue
