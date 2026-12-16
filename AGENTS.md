@@ -1,5 +1,23 @@
 # Repository instructions
 
+## Remove the rescue-cycle BFGS veto - 16 December 2026
+
+Current policy is gradient_drop_relative_progress_v7_no_bfgs_veto. For valid,
+finite, equal-operation branches, a relative improvement below one percent
+counts as an unsuccessful cycle regardless of BFGS gradient convergence or
+missing quality diagnostics. Preserve the numerical-resolution check, full
+optimization attempts, BFGS500/gtol1e-10 and their diagnostic records. Keep
+the three-order/three-addition trigger, ten-ordinary-addition cooldown, five
+consecutive failures, best-F retention and max-ten continuation unchanged.
+This supersedes every earlier branch-gradient veto below.
+
+The user authorized applying this to all current NERSC and SeaWulf runs.
+Use new immutable committed sources and explicitly journal any checkpoint
+migration. Preserve old sources/results/history; retain completed cells and
+resume unfinished candidates from accepted ADAPT boundaries. Historical
+inconclusive cycles are not retrospectively reclassified. Keep the two GitHub
+cores matched and all other job parameters/resources unchanged.
+
 ## Gradient-drop rescue and ten-iteration continuation - 16 December 2026
 
 - New runs use gradient_drop_relative_progress_v6_bfgs1em10. Track each

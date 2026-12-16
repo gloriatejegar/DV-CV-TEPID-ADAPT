@@ -5,7 +5,7 @@ import copy
 import math
 import sys
 
-GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v6_bfgs1em10"
+GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v7_no_bfgs_veto"
 GRADIENT_RESCUE_PLATEAU_REASON = "insufficient relative progress after five rescue cycles"
 GRADIENT_DROP_ORDERS = 3
 
@@ -90,11 +90,11 @@ class GradientRescueController:
         return report
 
     def evaluate_cycle(self, comparison, *, incumbent_free_energy):
-        """Keep any physical improvement; count failure only with valid quality."""
+        """Keep improvements; count finite matched cycles independently of BFGS convergence."""
         report = dict(policy=GRADIENT_RESCUE_POLICY, decision="inconclusive",
                       reason=comparison.get("reason", "comparison_unavailable"), branches={},
                       minimum_fractional_progress=self.min_fraction,
-                      plateau_bfgs_gradient_tolerance=1e-10)
+                      branch_bfgs_convergence_required=False)
         if self.ancestor is None or not comparison.get("valid"):
             return report
         baseline = (float(self.ancestor["free_energy"]) if self.cycle_baseline is None
@@ -125,16 +125,6 @@ class GradientRescueController:
         if relative >= self.min_fraction:
             report.update(decision="success", reason="relative_progress_at_least_one_percent")
             return report
-        for row in report["branches"].values():
-            quality = row["optimization_quality"] or {}
-            try:
-                gradient = float(quality.get("gradient_inf_norm", math.inf))
-            except (TypeError, ValueError):
-                gradient = math.inf
-            if (not quality.get("gradient_tolerance_met", False) or
-                    not math.isfinite(gradient) or gradient > 1e-10):
-                report["reason"] = "branch_optimization_incomplete"
-                return report
         if relative + resolution >= self.min_fraction:
             report["reason"] = "relative_progress_threshold_within_numerical_resolution"
             return report

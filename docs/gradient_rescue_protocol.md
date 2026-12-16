@@ -1,6 +1,6 @@
 # Gradient-drop rescue protocol
 
-New calculations use `gradient_drop_relative_progress_v6_bfgs1em10` and
+New calculations use `gradient_drop_relative_progress_v7_no_bfgs_veto` and
 `continuation_max10_no_deeper_v1`. Historical results retain their original
 policies. This protocol changes rescue decisions, not the Hamiltonians,
 reference states, operator pools or native gate costs.
@@ -42,12 +42,14 @@ Neither this ratio nor the gradient trigger uses exact eigenvalues, an exact
 rank free energy, or a truncation error.
 
 A cycle with r_i >= 0.01 resets the consecutive-failure counter. A smaller
-improvement counts as a confirmed failure only when both branches are valid,
-finite, operation-matched and have full-pass quality records declaring
-`gradient_tolerance_met=true`, with finite gradient infinity norms <=1e-10.
-Missing/incomplete quality or a threshold unresolved at floating-point
-precision makes the cycle inconclusive. An inconclusive cycle does not
-increment or reset the confirmed-failure counter. Tiny accepted improvements
+improvement counts as a confirmed failure when both branches are valid,
+finite and operation-matched. Branch BFGS convergence is diagnostic only:
+false or missing gradient-tolerance flags and loose/nonfinite gradient
+diagnostics cannot veto an otherwise valid comparison. Full optimization
+attempts and their fixed BFGS tolerance remain unchanged. A threshold
+unresolved at floating-point precision, invalid branch or zero/nonfinite
+baseline remains inconclusive and cannot increment or reset the counter.
+Tiny accepted improvements
 do not reset it. Five consecutive confirmed unsuccessful cycles stop with
 `insufficient relative progress after five rescue cycles`, retaining the best
 circuit. This is a consecutive-failure limit, not a lifetime rescue budget.
@@ -55,8 +57,11 @@ The separate benchmark rank-accuracy stop takes priority when attained.
 
 Same-candidate checkpoints preserve the gradient reference, streak, rewind
 circuit, cycle baseline, cooldown, failure count, RNG and comparison history.
-A new temperature/rank candidate starts its own rescue history. New protocols
-reject older optimizer/record identities rather than migrating their meaning.
+A new temperature/rank candidate starts its own rescue history. New protocols reject older optimizer/record identities by default. The
+authorized December 16 deployment explicitly migrates copies of active v6
+checkpoints and completed cells, recording their old source and policy.
+Circuit data, RNG, counters and historical comparisons are preserved; the
+new failure rule applies prospectively after resume.
 
 Temperature and rank continuation use the winning parent's genuine iteration-
 ten state, or its last available earlier state. A reported state that reaches
