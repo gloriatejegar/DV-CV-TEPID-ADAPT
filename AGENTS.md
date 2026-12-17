@@ -1,5 +1,16 @@
 # Repository instructions
 
+## Reporting CLI recovery - 17 December 2026
+
+NERSC63357847 finished all24 BH-1 winners but its parallel launcher's final
+aggregate command passed unsupported --source-revision. The outer launcher
+is maintained in CV_TEPID_ADAPT/experiments/parallel_paper_grid.py, with no
+DV executable counterpart. Fix that command builder and exercise real
+production parsers; retain source checks for candidate/finalize and JCH/PF.
+Shared numerical cores do not need modification. Preserve winner/checkpoint
+identities and recover aggregation only, including dependency-bound report
+followups for other affected BH/BKC allocations. Do not repeat/cancel them.
+
 ## Reclaim each finished candidate slot - 17 December 2026
 
 The scheduler must account for actual live candidate futures, rather than
