@@ -1,5 +1,19 @@
 # Repository instructions
 
+## NERSC BKC+Kerr two-order rerun - 17 December 2026
+
+The user authorizes fresh NERSC BKC+Kerr U/J=-0.5,-1.0 scans using the
+current v8 two-order rescue protocol, superseding yesterday's NERSC stop-only
+instruction for these cases. Preserve raw occupation-aware NS3,D6,
+Delta/J=.5,mu/J=-3.5,PBC,even parity, ranks3/5/7, six geometric temperatures,
+eta=.01, top-five/four-start screening, three initialization strategies,
+joint spherical diagonal-Boltzmann weights, fixed BFGS500/gtol1e-10,
+recent-ten/full-ten scheduling, max-ten continuation and null main budgets.
+Use bounded parallel independent candidates with adequate memory per worker,
+fresh revision-bound outputs, immutable verified CV source and the approved
+NERSC gateway. Preserve historical checkpoints/results and current SeaWulf
+jobs. Keep numerical cores synchronized; log operational job IDs externally.
+
 ## Two-order gradient-drop rescue - 16 December 2026
 
 Current policy is gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto.
