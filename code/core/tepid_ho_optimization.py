@@ -197,6 +197,7 @@ class TEPIDResult:
     progress_rescue_gradient_state: dict
     progress_rescue_history: list
     shared_gate_cap_observed: int | None
+    shared_pool_operation_cap_observed: int | None
     optimization_counters: dict
 
     def to_dict(self) -> dict:
@@ -267,6 +268,8 @@ class TEPIDGenericAdaptOptimizer:
         progress_callback: Optional[Callable[[dict], None]] = None,
         shared_gate_cap_provider: Optional[Callable[[], int | None]] = None,
         shared_gate_cap_publisher: Optional[Callable[[int], None]] = None,
+        shared_pool_operation_cap_provider: Optional[Callable[[], int | None]] = None,
+        shared_pool_operation_cap_publisher: Optional[Callable[[int], None]] = None,
         nonlinear_block_fallback: bool = True,
         fallback_block: Optional[
             Sequence[GateSpec | tuple[str, Sequence[int], int]]
@@ -513,6 +516,8 @@ class TEPIDGenericAdaptOptimizer:
         self.progress_callback = progress_callback
         self.shared_gate_cap_provider = shared_gate_cap_provider
         self.shared_gate_cap_publisher = shared_gate_cap_publisher
+        self.shared_pool_operation_cap_provider = shared_pool_operation_cap_provider
+        self.shared_pool_operation_cap_publisher = shared_pool_operation_cap_publisher
         self.nonlinear_block_fallback = bool(nonlinear_block_fallback)
         self.equal_gate_count_rescue = bool(equal_gate_count_rescue)
         self.progress_rescue = bool(progress_rescue)
@@ -2266,6 +2271,8 @@ class TEPIDGenericAdaptOptimizer:
             remaining = int(gate_count)
             offset = 0
             while remaining > 0:
+                if not self._pool_budget_allows(self.pool_operation_count()+1):
+                    return {"valid": False, "reason": "shared_pool_operation_limit"}
                 native_cap, _ = self._effective_gate_cap()
                 native_count = self.physical_gate_count()
                 weight_j = jnp.asarray(branch_weight, dtype=jnp.float64)
@@ -2319,6 +2326,8 @@ class TEPIDGenericAdaptOptimizer:
                 if not rows:
                     return {"valid": False, "reason": "empty_ordinary_screen"}
                 _, gate, local_theta, _, _ = min(rows, key=lambda row: row[3])
+                if not self._pool_budget_allows(self.pool_operation_count()+1):
+                    return {"valid": False, "reason": "shared_pool_operation_limit"}
                 self.selected_gates.append(gate)
                 remaining -= 1
                 branch_theta = np.asarray(local_theta, dtype=float)
@@ -2410,6 +2419,8 @@ class TEPIDGenericAdaptOptimizer:
         block = self._symmetry_breaking_block()
         distance = len(current_gates) - len(before_gates)
         target_additions = max(distance, len(block))
+        if not self._pool_budget_allows(len(before_gates)+target_additions):
+            return {"valid": False, "reason": "shared_pool_operation_limit"}
         cap, _ = self._effective_gate_cap()
         if distance < self.progress_rescue_window or not block:
             return {"valid": False, "reason": "no_complete_rewind_window_or_block"}
@@ -2432,6 +2443,8 @@ class TEPIDGenericAdaptOptimizer:
                 init_amplitude=max(self.candidate_init_amp, np.pi),
             )
             self.selected_gates = before_gates + list(block_gates)
+            if not self._pool_budget_allows(self.pool_operation_count()):
+                return {"valid": False, "reason": "shared_pool_operation_limit"}
             block_theta = np.concatenate([ancestor_theta, block_params])
             self._last_optimization_quality = None
             block_weight, block_theta, _, block_gradient_norm, block_nit = self._optimize_all_params(
@@ -2459,6 +2472,8 @@ class TEPIDGenericAdaptOptimizer:
             if not branches:
                 return {"valid": False, "reason": "no_valid_rewound_branch"}
             winner = min(branches, key=lambda row: row["physical_free_energy"])
+            if not self._pool_budget_allows(len(winner["gates"])):
+                return {"valid": False, "reason": "shared_pool_operation_limit"}
             return {
                 "valid": True,
                 "pool_operation_count": len(before_gates) + target_additions,
@@ -2769,6 +2784,17 @@ class TEPIDGenericAdaptOptimizer:
             raise ValueError("A shared tournament gate cap must be nonnegative.")
         return cap
 
+    def _shared_pool_operation_cap(self) -> int | None:
+        provider = getattr(self, "shared_pool_operation_cap_provider", None)
+        cap = None if provider is None else provider()
+        if cap is not None and (type(cap) is not int or cap < 0):
+            raise ValueError("A shared pool-operation limit must be a nonnegative integer.")
+        return cap
+
+    def _pool_budget_allows(self, count: int) -> bool:
+        cap = self._shared_pool_operation_cap()
+        return cap is None or count <= cap
+
     def _effective_gate_cap(self) -> tuple[int | None, int | None]:
         """Return the active cap and the currently published shared target."""
         shared = self._shared_gate_cap()
@@ -2785,6 +2811,9 @@ class TEPIDGenericAdaptOptimizer:
         """Publish successful convergence to concurrent tournament workers."""
         if self.shared_gate_cap_publisher is not None:
             self.shared_gate_cap_publisher(int(gate_count))
+        publisher = getattr(self, "shared_pool_operation_cap_publisher", None)
+        if publisher is not None:
+            publisher(self.pool_operation_count())
 
     def _progress_rescue_diagnostics(self, exact=None) -> dict | None:
         """Use accepted ordinary pool maxima; exact data never enters the trigger."""
@@ -3274,6 +3303,10 @@ class TEPIDGenericAdaptOptimizer:
                 stopping_reason = "rank_error_below_truncation_budget"
                 break
             effective_gate_cap, shared_gate_cap = self._effective_gate_cap()
+            pool_cap = self._shared_pool_operation_cap()
+            if pool_cap is not None and self.pool_operation_count() >= pool_cap:
+                stopping_reason = "pool_synchronized_tournament_cap"
+                break
             if (
                 effective_gate_cap is not None
                 and self.physical_gate_count() >= effective_gate_cap
@@ -3385,7 +3418,8 @@ class TEPIDGenericAdaptOptimizer:
                         f"F_incumbent={current_free_energy:.12e}",
                         flush=True,
                     )
-                    if winner["physical_free_energy"] < current_free_energy:
+                    if (winner["physical_free_energy"] < current_free_energy
+                            and self._pool_budget_allows(len(winner["gates"]))):
                         winner_kind = winner["kind"]
                         self.selected_gates = list(winner["gates"])
                         weight_params = np.asarray(winner["weight_params"], dtype=float)
@@ -3637,6 +3671,14 @@ class TEPIDGenericAdaptOptimizer:
             # Additional disjoint gates start at the identity and are then
             # optimized together with the complete circuit.
             extra_gates = batch_gates[1:]
+            pool_cap = self._shared_pool_operation_cap()
+            if pool_cap is not None:
+                remaining = max(0, pool_cap-self.pool_operation_count())
+                if not remaining:
+                    stopping_reason = "pool_synchronized_tournament_cap"
+                    break
+                batch_gates = batch_gates[:remaining]
+                extra_gates = batch_gates[1:]
             self.selected_gates.extend(batch_gates)
             if self.lookahead_top_k is None:
                 theta_params = np.concatenate(
@@ -3958,6 +4000,7 @@ class TEPIDGenericAdaptOptimizer:
             progress_rescue_gradient_state=self._gradient_rescue.state(),
             progress_rescue_history=copy.deepcopy(self._run_progress_rescue_history),
             shared_gate_cap_observed=final_shared_gate_cap,
+            shared_pool_operation_cap_observed=self._shared_pool_operation_cap(),
             optimization_counters={
                 key: int(value) for key, value in self.optimization_counters.items()
             },

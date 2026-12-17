@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import tempfile
 from typing import Iterable, Sequence
 
 
@@ -13,6 +14,66 @@ GATE_SYNCHRONIZED_STOPPING_REASON = "gate_synchronized_tournament_cap"
 WINNER_SELECTION_METRIC = (
     "converged_then_minimum_gate_count_then_physical_free_energy"
 )
+POOL_TOURNAMENT_POLICY = "first_converged_pool_plus50_parallel_v1"
+POOL_TOURNAMENT_MARGIN = 50
+POOL_SYNCHRONIZED_STOPPING_REASON = "pool_synchronized_tournament_cap"
+
+
+def shared_pool_target_path(cell_directory: Path, source_revision: str) -> Path:
+    return Path(cell_directory) / f"shared_pool_target_{coordination_run_token(source_revision)}.json"
+
+
+def read_shared_pool_target(path: Path) -> int | None:
+    """Only a complete atomic publication can establish the first-winner budget."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    count = data["first_converged_pool_operations"]
+    if (data.get("policy") != POOL_TOURNAMENT_POLICY
+            or data.get("count_unit") != "pool_operations"
+            or type(count) is not int or count < 0
+            or data.get("pool_operation_limit") != count + POOL_TOURNAMENT_MARGIN):
+        raise ValueError(f"Invalid pool tournament publication: {path}")
+    return count + POOL_TOURNAMENT_MARGIN
+
+
+def publish_shared_pool_target(path: Path, pool_count: int, *, strategy: str) -> int:
+    """Freeze G+50 from the first atomic successful publication, never a later one."""
+    if type(pool_count) is not int or pool_count < 0:
+        raise ValueError("The converged pool-operation count must be a nonnegative integer.")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = dict(policy=POOL_TOURNAMENT_POLICY, count_unit="pool_operations",
+                   first_converged_pool_operations=pool_count,
+                   pool_operation_limit=pool_count+POOL_TOURNAMENT_MARGIN,
+                   strategy=strategy, publisher_pid=os.getpid())
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=".pool-target-", delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(payload, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            # Atomic no-replace link: readers never observe partially written JSON.
+            os.link(temporary, path)
+        except FileExistsError:
+            pass
+        return read_shared_pool_target(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def publish_converged_pool_result(path: Path, result: dict, *, strategy: str) -> None:
+    """Re-establish coordination when a completed candidate is reused on resume."""
+    if candidate_converged(result):
+        count = result.get("num_pool_operators")
+        if count is None:
+            count = len(result["selected_gates"])
+        publish_shared_pool_target(path, int(count), strategy=strategy)
 
 
 def candidate_converged(candidate: dict) -> bool:

@@ -142,7 +142,8 @@ def cooperative_stop():
 def run_checkpointed_optimizer(args, *, path: Path, identity: dict, runner,
                                initial_result=None, **run_kwargs):
     """Run/cache one main or continuation phase, without changing its policy."""
-    ignored = {"progress_callback", "shared_gate_cap_provider", "shared_gate_cap_publisher"}
+    ignored = {"progress_callback", "shared_gate_cap_provider", "shared_gate_cap_publisher",
+               "shared_pool_operation_cap_provider", "shared_pool_operation_cap_publisher"}
     configuration = {key: value for key, value in vars(args).items() if key not in ignored}
     runtime = {name: importlib.metadata.version(name) for name in ("jax", "jaxlib", "numpy", "scipy")}
     runtime["python"] = platform.python_version()

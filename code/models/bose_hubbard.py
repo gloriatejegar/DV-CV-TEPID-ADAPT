@@ -105,7 +105,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
             f"cv-tepid.bh-lambda-{token}-5pct90-m5-m8-m10"
             f"{beta_schema}.raw-only.v22-unbounded-independent",
             "three_strategy_adaptive_continuation_tournament_pbc_"
-            "diagonal_boltzmann_procedure_b_unbounded_independent_strategies_v1_runtime_five_to_ninety_grid_"
+            "diagonal_boltzmann_procedure_b_first_converged_pool_plus50_parallel_v1_runtime_five_to_ninety_grid_"
             f"lambda_{token}_parallel_screening_equal_gate_bh_rescue"
             f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
             "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
@@ -115,7 +115,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
     return (
         f"cv-tepid.bh-lambda-{token}-5pct90-{rank_token}{beta_schema}.raw-only.v22-unbounded-independent",
         "three_strategy_adaptive_continuation_tournament_pbc_"
-        "diagonal_boltzmann_procedure_b_unbounded_independent_strategies_v1_runtime_five_to_ninety_grid_"
+        "diagonal_boltzmann_procedure_b_first_converged_pool_plus50_parallel_v1_runtime_five_to_ninety_grid_"
         f"lambda_{token}_{rank_token}_parallel_screening_equal_gate_bh_rescue"
         f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
         "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"

@@ -32,7 +32,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in (ROOT / "core", ROOT / "models"):
+for directory in (ROOT / "scripts", ROOT / "experiments"):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 
@@ -79,6 +79,11 @@ from tepid_rescue_protocol import (
     is_algorithmic_stall,
 )
 from tepid_tournament_coordination import (
+    POOL_TOURNAMENT_POLICY, POOL_TOURNAMENT_MARGIN, shared_pool_target_path,
+    read_shared_pool_target, publish_shared_pool_target, publish_converged_pool_result,
+)
+
+from tepid_tournament_coordination import (
     WINNER_SELECTION_METRIC,
     publish_shared_gate_target,
     read_shared_gate_target,
@@ -94,7 +99,7 @@ PROTOCOL = (
     "three_strategy_adaptive_continuation_tournament_pbc_"
     "gradient_drop_rescue_procedure_b_"
     "sequential_candidates_parallel_restarts_equal_gate_bh_rescue_k_then_bs_"
-    "unbounded_independent_strategies_v1_"
+    "first_converged_pool_plus50_parallel_v1_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
     "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1_"
     "raw_fresh_initialization_only"
@@ -407,7 +412,7 @@ def current_protocol_payload(row: dict) -> bool:
         and bool(row.get("insertion_escape", True)) is False
         and row.get("bh_initial_circuit", "none") == BH_INITIAL_CIRCUIT
         and row.get("gate_synchronized_tournament") is False
-        and row.get("architecture_growth_policy") == "unbounded_independent_strategies_v1"
+        and row.get("architecture_growth_policy") == "first_converged_pool_plus50_parallel_v1"
         and row.get("winner_selection_metric") == WINNER_SELECTION_METRIC
         and row.get("temperature_grid_source") == TEMPERATURE_GRID_SOURCE
         and row.get("ground_state_population_window")
@@ -561,6 +566,7 @@ def run_candidate(
     if destination.exists() and not force:
         existing = json.loads(destination.read_text(encoding="utf-8"))
         if current_protocol_payload(existing):
+            publish_converged_pool_result(shared_pool_target_path(cell_directory(output_dir, task), source_revision), existing, strategy=strategy)
             print(f"already complete: {destination}", flush=True)
             return destination
         print(f"recomputing stale candidate: {destination}", flush=True)
@@ -595,12 +601,14 @@ def run_candidate(
     args.rank_error_stop_floor = RANK_ERROR_STOP_FLOOR
     args.rank_error_stop_min_iterations = 0
     args.progress_rescue = PROGRESS_RESCUE
-    coordination_path = shared_gate_target_path(
+    coordination_path = shared_pool_target_path(
         cell_directory(output_dir, task),
         f"{source_revision}_{BH_INITIAL_CIRCUIT}",
     )
     args.shared_gate_cap_provider = None
     args.shared_gate_cap_publisher = None
+    args.shared_pool_operation_cap_provider = lambda: read_shared_pool_target(coordination_path)
+    args.shared_pool_operation_cap_publisher = lambda count: publish_shared_pool_target(coordination_path, count, strategy=strategy)
     args.preoptimize_initial_circuit = (
         initial_result is not None or BH_INITIAL_CIRCUIT == "rescue_block"
     )
@@ -761,7 +769,10 @@ def run_candidate(
             ),
             "gate_synchronized_tournament": False,
             "shared_gate_target": None,
-            "architecture_growth_policy": "unbounded_independent_strategies_v1",
+            "pool_synchronized_tournament": True,
+            "tournament_pool_margin": POOL_TOURNAMENT_MARGIN,
+            "shared_pool_operation_limit": read_shared_pool_target(coordination_path),
+            "architecture_growth_policy": "first_converged_pool_plus50_parallel_v1",
             "winner_selection_metric": WINNER_SELECTION_METRIC,
             "gate_count_convention": (
                 "two-parameter beam splitter counts as one selected gate"

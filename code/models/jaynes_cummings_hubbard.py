@@ -40,6 +40,11 @@ from tepid_rescue_protocol import (
 )
 from tepid_temperature_schedule import full_ground_state_population_grid
 from tepid_tournament_coordination import (
+    POOL_TOURNAMENT_POLICY, POOL_TOURNAMENT_MARGIN, shared_pool_target_path,
+    read_shared_pool_target, publish_shared_pool_target, publish_converged_pool_result,
+)
+
+from tepid_tournament_coordination import (
     WINNER_SELECTION_METRIC, publish_shared_gate_target, read_shared_gate_target,
     select_tournament_winner, shared_gate_target_path,
 )
@@ -130,7 +135,7 @@ class Study:
             f"_full_every_{self.full_reopt_gate_interval}"
             f"_near_{self.near_rank_target_factor:g}"
             f"_cached_prefix_{int(self.cache_routine_prefix)}"
-            "_unbounded_independent_strategies_v1"
+            "_first_converged_pool_plus50_parallel_v1"
         )
         if self.max_gates is None:
             optimization_protocol += "_no_fixed_gate_or_addition_cap"
@@ -385,7 +390,8 @@ def run_candidate(study, output, item, strategy, source_revision, inherited_iter
     stem = strategy if inherited_iteration == 10 else f"{strategy}_iter{inherited_iteration}"
     destination = cell_path(output, item)/f"{stem}.json"
     if destination.exists():
-        checked_load(destination, identity)
+        existing = checked_load(destination, identity)
+        publish_converged_pool_result(shared_pool_target_path(cell_path(output, item), source_revision), existing, strategy=strategy)
         return destination
     progress_file = destination.with_suffix(".progress.json")
     resumed = progress_file.exists()
@@ -406,7 +412,7 @@ def run_candidate(study, output, item, strategy, source_revision, inherited_iter
         checkpoint = ensure_parent_checkpoint(study, output, parent, inherited_iteration, source_revision)
         progress["inherited_actual_iteration"] = checkpoint["adapt_iteration"]
         state = initial_from_parent(study, item, strategy, checkpoint)
-    target_file = shared_gate_target_path(cell_path(output, item), source_revision)
+    target_file = shared_pool_target_path(cell_path(output, item), source_revision)
 
     def save_snapshot(snapshot):
         record = json_adapt_snapshot(snapshot)
@@ -420,7 +426,9 @@ def run_candidate(study, output, item, strategy, source_revision, inherited_iter
         atomic_json(progress_file, progress)
 
     optimizer, metadata = make_optimizer(study, item, progress_callback=save_snapshot,
-        shared_gate_cap_provider=None, shared_gate_cap_publisher=None)
+        shared_gate_cap_provider=None, shared_gate_cap_publisher=None,
+        shared_pool_operation_cap_provider=lambda: read_shared_pool_target(target_file),
+        shared_pool_operation_cap_publisher=lambda count: publish_shared_pool_target(target_file, count, strategy=strategy))
     if progress["phase"] == "main":
         result = run_state(optimizer, state, reweight=(
             state is not None and not resumed and strategy == STRATEGIES[1]))
@@ -469,8 +477,10 @@ def run_candidate(study, output, item, strategy, source_revision, inherited_iter
                inherited_checkpoint_actual_iteration=progress["inherited_actual_iteration"],
                runtime_seconds=elapsed_before+time.perf_counter()-started,
                shared_gate_target=None,
+               pool_synchronized_tournament=True, tournament_pool_margin=POOL_TOURNAMENT_MARGIN,
+               shared_pool_operation_limit=read_shared_pool_target(target_file),
                gate_synchronized_tournament=False,
-               architecture_growth_policy="unbounded_independent_strategies_v1",
+               architecture_growth_policy="first_converged_pool_plus50_parallel_v1",
                winner_selection_metric=WINNER_SELECTION_METRIC)
     atomic_json(destination, row)
     print(f"{getattr(study, 'model_label', 'JCH')} m={item['rank']} beta={item['beta']:.8g} {strategy}: "

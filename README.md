@@ -1,5 +1,13 @@
 # DV-CV-TEPID-ADAPT
 
+New three-strategy cell tournaments use `first_converged_pool_plus50_parallel_v1`:
+the first target-reaching circuit at G pool operations fixes the peer limit
+at G+50. Count pool operations, including rescue blocks, separately from native
+decomposition costs. Initializations run concurrently in production; unlimited
+eligible rescue cycles remain enabled until an accuracy, peer-budget or genuine
+numerical exit. See [the full protocol](docs/gradient_rescue_protocol.md).
+
+
 New runs use [two-order gradient-drop rescue](docs/gradient_rescue_protocol.md) and
 continuation checkpoints no deeper than iteration ten. Periodic full
 reoptimization remains; the former target-proximity (2*tau) pass is removed.

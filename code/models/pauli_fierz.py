@@ -117,7 +117,7 @@ class Study:
             f'_near_{self.near_rank_target_factor:g}'
             f'_cached_prefix_{int(self.cache_routine_prefix)}'
         )
-        optimization_protocol += '_unbounded_independent_strategies_v1'
+        optimization_protocol += '_first_converged_pool_plus50_parallel_v1'
         schema = 'cv-tepid.pf-h2-tournament.v9-cdz-native-pool-operations-independent'
         if self.max_gates is None:
             schema = 'cv-tepid.pf-h2-tournament.v9-cdz-native-pool-operations-unbounded-independent'

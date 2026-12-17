@@ -1,5 +1,23 @@
 # Repository instructions
 
+## Parallel initializations with first-target plus fifty pool operations - 17 December 2026
+
+For new cell tournaments use first_converged_pool_plus50_parallel_v1. Run
+all available fresh/temperature/rank strategies concurrently. The first
+target-reaching candidate at G retained pool operations atomically fixes
+the peer allowance at G+50. Later arrivals do not change it. Include initial
+and rescue operations; do not count physical decomposition costs, parameters,
+discarded trials or ADAPT counters. Stop at accepted safe boundaries, including
+when already beyond a newly published limit; retain the saved circuit and
+normal final optimization. Target attainment takes precedence. There is no
+shared limit before the first convergence and no rescue-failure plateau stop.
+Preserve all other v9 settings and winner selection. Use fresh source/protocol
+outputs, preserve old checkpoints/results, and cancel/replace all twelve jobs
+with NERSC BKC/JCH and SeaWulf BH/PF as previously routed. Reserve enough
+worker slots/memory for three simultaneous strategies per cell. Journal
+IDs outside the repositories. This supersedes the earlier fully independent
+tournament policy; standalone optimizers still have null fixed budgets.
+
 ## Unlimited rescue cycles - 17 December 2026
 
 Current policy is gradient_drop_relative_progress_v9_no_plateau_stop. The

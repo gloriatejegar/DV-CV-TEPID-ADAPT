@@ -32,7 +32,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-for directory in (ROOT / "core", ROOT / "models"):
+for directory in (ROOT / "scripts", ROOT / "experiments"):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 
@@ -74,6 +74,11 @@ from tepid_rescue_protocol import (
     initial_three_strategy_round_stalled,
     is_algorithmic_stall,
 )
+from tepid_tournament_coordination import (
+    POOL_TOURNAMENT_POLICY, POOL_TOURNAMENT_MARGIN, shared_pool_target_path,
+    read_shared_pool_target, publish_shared_pool_target, publish_converged_pool_result,
+)
+
 from tepid_tournament_coordination import (
     WINNER_SELECTION_METRIC,
     publish_shared_gate_target,
@@ -158,7 +163,7 @@ PROTOCOL = (
     "three_strategy_adaptive_continuation_tournament_"
     "paper_gate_pool_gradient_drop_rescue_procedure_b_"
     "raw_fock_initialization_equal_gate_rescue_"
-    f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_unbounded_independent_strategies_v1_ranks_2_5_8_"
+    f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_first_converged_pool_plus50_parallel_v1_ranks_2_5_8_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
     "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1"
 )
@@ -429,7 +434,7 @@ def current_protocol_payload(
         and float(row.get("progress_rescue_target_ratio", np.nan))
         == PROGRESS_RESCUE_TARGET_RATIO
         and row.get("gate_synchronized_tournament") is False
-        and row.get("architecture_growth_policy") == "unbounded_independent_strategies_v1"
+        and row.get("architecture_growth_policy") == "first_converged_pool_plus50_parallel_v1"
         and row.get("winner_selection_metric") == WINNER_SELECTION_METRIC
         and row.get("temperature_grid_source") == TEMPERATURE_GRID_SOURCE
         and row.get("ground_state_population_window")
@@ -572,6 +577,8 @@ def build_optimizer(
     progress_callback=None,
     shared_gate_cap_provider=None,
     shared_gate_cap_publisher=None,
+    shared_pool_operation_cap_provider=None,
+    shared_pool_operation_cap_publisher=None,
     *,
     adapt_iters: int | None = MAX_ADDITIONAL_ITERATIONS,
     rank_error_stop_ratio: float | None | object = _CONFIGURED_RANK_ERROR_STOP_RATIO,
@@ -660,6 +667,8 @@ def build_optimizer(
         progress_callback=progress_callback,
         shared_gate_cap_provider=shared_gate_cap_provider,
         shared_gate_cap_publisher=shared_gate_cap_publisher,
+        shared_pool_operation_cap_provider=shared_pool_operation_cap_provider,
+        shared_pool_operation_cap_publisher=shared_pool_operation_cap_publisher,
         progress_rescue=PROGRESS_RESCUE,
         progress_rescue_window=PROGRESS_RESCUE_WINDOW,
         progress_rescue_min_fraction=PROGRESS_RESCUE_MIN_FRACTION,
@@ -804,6 +813,7 @@ def run_candidate(
     if destination.exists() and not force:
         existing = json.loads(destination.read_text(encoding="utf-8"))
         if current_protocol_payload(existing, source_revision):
+            publish_converged_pool_result(shared_pool_target_path(cell_directory(output_dir, item), source_revision), existing, strategy=strategy)
             print(f"already complete: {destination}", flush=True)
             return destination
 
@@ -951,7 +961,7 @@ def run_candidate(
             else 10000 * inherited_checkpoint_iteration
         )
     )
-    coordination_path = shared_gate_target_path(
+    coordination_path = shared_pool_target_path(
         cell_directory(output_dir, item), source_revision
     )
     optimizer = build_optimizer(
@@ -960,6 +970,8 @@ def run_candidate(
         progress_callback=save_progress,
         shared_gate_cap_provider=None,
         shared_gate_cap_publisher=None,
+        shared_pool_operation_cap_provider=lambda: read_shared_pool_target(coordination_path),
+        shared_pool_operation_cap_publisher=lambda count: publish_shared_pool_target(coordination_path, count, strategy=strategy),
     )
     initial_circuit = None
     initial_seed_preoptimized = False
@@ -1313,7 +1325,10 @@ def run_candidate(
             "tepid_boundary_probability": tepid_boundary,
             "gate_synchronized_tournament": False,
             "shared_gate_target": None,
-            "architecture_growth_policy": "unbounded_independent_strategies_v1",
+            "pool_synchronized_tournament": True,
+            "tournament_pool_margin": POOL_TOURNAMENT_MARGIN,
+            "shared_pool_operation_limit": read_shared_pool_target(coordination_path),
+            "architecture_growth_policy": "first_converged_pool_plus50_parallel_v1",
             "winner_selection_metric": WINNER_SELECTION_METRIC,
             "operator_pool_source": "Table I of arXiv:2606.05297v1",
             "paper_gate_names": (

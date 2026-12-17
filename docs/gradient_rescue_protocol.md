@@ -74,7 +74,29 @@ recent-ten updates, ten-operation periodic full passes, explicit comparison/
 reporting passes, and BFGS500/gtol1e-10 remain. Target proximity does not
 schedule another full pass.
 
-`parallel_paper_grid.py` schedules independent candidates within dependency
-waves, bounds simultaneous Slurm steps and serializes finalizers. It never
+Cell tournaments additionally use `first_converged_pool_plus50_parallel_v1`.
+Run all available initialization strategies concurrently. The first strategy
+to reach the rank-aware target at G retained pool operations atomically
+publishes a fixed peer limit G+50. Later arrivals do not change that limit.
+Count pool operators in initial circuits and rescue blocks, including inherited
+ones; do not count physical decompositions, parameters, rejected trial gates
+or the logical ADAPT iteration counter. No peer limit exists before any
+strategy converges. This is a tournament work budget, not a plateau decision.
+
+Each peer checks the limit at safe accepted boundaries, after screening and
+inside rescue branch growth. Discard an uncommitted screen or trial that
+would exceed an observed limit. A peer already longer than a newly published
+limit stops at its next safe boundary, preserving its circuit. Complete the
+normal final optimization; target attainment takes priority over the peer
+budget. Results distinguish `pool_synchronized_tournament_cap` from failure
+or convergence. Among converged candidates retain the existing selection:
+fewest physical gates, then lowest physical free energy. A fixed first
+publication is re-established from completed candidates on same-source resume.
+Older protocol records remain incompatible with the new tournament identity.
+
+`parallel_paper_grid.py` reserves three candidate slots per cell, bounds
+simultaneous Slurm steps and schedules parent dependencies as each cell
+finishes. Unrelated cells do not have to finish a whole temperature wave
+before their completed neighbors can provide continuation seeds. It never
 submits an allocation. Source-bound outputs and safe candidate checkpoints
 remain resumable; scheduler walltime is separate from scientific convergence.

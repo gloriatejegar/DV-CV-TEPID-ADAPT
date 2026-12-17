@@ -587,6 +587,8 @@ def run_optimizer(
         shared_gate_cap_publisher=getattr(
             args, "shared_gate_cap_publisher", None
         ),
+        shared_pool_operation_cap_provider=getattr(args, "shared_pool_operation_cap_provider", None),
+        shared_pool_operation_cap_publisher=getattr(args, "shared_pool_operation_cap_publisher", None),
         nonlinear_block_fallback=getattr(
             args, "nonlinear_block_fallback", True
         ),
@@ -1333,7 +1335,7 @@ def main() -> None:
             beta_payload,
             interaction_payload,
             provenance={
-                "generator": "core/run_tepid_bh_plots.py",
+                "generator": "scripts/run_tepid_bh_plots.py",
                 "source_plot_directory": str(output_dir),
             },
         )
