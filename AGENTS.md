@@ -1,5 +1,18 @@
 # Repository instructions
 
+## Reclaim each finished candidate slot - 17 December 2026
+
+The scheduler must account for actual live candidate futures, rather than
+workers//3 whole-cell groups. Admit each available strategy set together,
+then return each worker slot immediately when its candidate ends, even if
+other strategies of that cell continue. Preserve first-target G+50, scientific
+settings and original source-bound checkpoint identities. Increase only the
+two NERSC BKC allocations to four nodes/eight workers each (192G per worker),
+and resume
+existing outputs safely, retaining the old tournament run token. Use an
+explicitly versioned scheduler-only overlay if necessary to avoid relabeling
+unchanged numerical checkpoints. Do not change the JCH, BH or PF jobs.
+
 ## Parallel initializations with first-target plus fifty pool operations - 17 December 2026
 
 For new cell tournaments use first_converged_pool_plus50_parallel_v1. Run

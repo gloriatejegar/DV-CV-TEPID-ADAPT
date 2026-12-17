@@ -94,7 +94,8 @@ fewest physical gates, then lowest physical free energy. A fixed first
 publication is re-established from completed candidates on same-source resume.
 Older protocol records remain incompatible with the new tournament identity.
 
-`parallel_paper_grid.py` reserves three candidate slots per cell, bounds
+`parallel_paper_grid.py` admits each cell's available strategies together, reclaims each finished
+candidate slot immediately, bounds
 simultaneous Slurm steps and schedules parent dependencies as each cell
 finishes. Unrelated cells do not have to finish a whole temperature wave
 before their completed neighbors can provide continuation seeds. It never
