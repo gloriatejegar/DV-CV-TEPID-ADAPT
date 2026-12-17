@@ -225,7 +225,7 @@ def build_optimizer(
         "adaptive_routine_gtol": optimizer.adaptive_routine_gtol,
         "cache_routine_prefix": optimizer.cache_routine_prefix,
         "near_rank_target_factor": optimizer.near_rank_target_factor,
-        "rescue_protocol": "top5_only_rewound_block_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto",
+        "rescue_protocol": "top5_only_rewound_block_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop",
     }
     return optimizer, metadata
 
@@ -293,7 +293,7 @@ def build_jch_optimizer(args: argparse.Namespace, **overrides):
         adaptive_routine_gtol=optimizer.adaptive_routine_gtol,
         cache_routine_prefix=optimizer.cache_routine_prefix,
         near_rank_target_factor=optimizer.near_rank_target_factor,
-        rescue_protocol="top5_only_rewound_block_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto",
+        rescue_protocol="top5_only_rewound_block_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop",
     )
     return optimizer, metadata
 

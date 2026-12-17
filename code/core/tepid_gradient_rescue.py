@@ -5,13 +5,13 @@ import copy
 import math
 import sys
 
-GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto"
+GRADIENT_RESCUE_POLICY = "gradient_drop_relative_progress_v9_no_plateau_stop"
 GRADIENT_RESCUE_PLATEAU_REASON = "insufficient relative progress after five rescue cycles"
 GRADIENT_DROP_ORDERS = 2
 
 
 class GradientRescueController:
-    """Count accepted ordinary observations and confirmed cycle failures.
+    """Count accepted ordinary observations; cycle failures are diagnostic only.
 
     Each observation is the maximum eligible zero-angle pool-gradient norm
     at an ordinary ADAPT decision. The reference is the largest such maximum
@@ -21,16 +21,18 @@ class GradientRescueController:
     convention; their absolute baseline supplies the relative denominator.
     """
 
-    def __init__(self, *, persistence=3, min_fraction=.01, failure_limit=5, state=None):
+    def __init__(self, *, persistence=3, min_fraction=.01, failure_limit=None, state=None):
         self.persistence = int(persistence)
         self.min_fraction = float(min_fraction)
-        self.failure_limit = int(failure_limit)
+        if failure_limit is not None:
+            raise ValueError("Rescue plateau stopping was removed; failure_limit must be None.")
+        self.failure_limit = None
         self.reference = 0.0
         self.low_count = 0
         self.ancestor = None
         self.cycle_baseline = None
         self.failures = 0
-        if self.persistence < 1 or self.failure_limit < 1 or not 0 < self.min_fraction < 1:
+        if self.persistence < 1 or not 0 < self.min_fraction < 1:
             raise ValueError("Invalid gradient-rescue settings.")
         if state is not None:
             if state.get("policy") != GRADIENT_RESCUE_POLICY:
@@ -140,6 +142,5 @@ class GradientRescueController:
         self.ancestor = None
         self.cycle_baseline = float(retained_free_energy)
         report.update(consecutive_confirmed_failures=self.failures, failure_limit=self.failure_limit)
-        if report["decision"] == "unsuccessful" and self.failures >= self.failure_limit:
-            report.update(decision="plateau", reason=GRADIENT_RESCUE_PLATEAU_REASON)
+        report["plateau_stopping_enabled"] = False
         return report

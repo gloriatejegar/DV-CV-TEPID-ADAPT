@@ -110,7 +110,9 @@ The main scans meet their preparation target when
 
 The floor uses the model's energy unit. Gate and ADAPT-addition budgets are
 unbounded in the paper grids. The saved `stopping_reason` identifies target
-attainment, a plateau, or a diagnostic limit.
+attainment, a genuine gradient/numerical exit, or an explicit diagnostic limit.
+Rescue failures do not stop ADAPT; comparisons repeat after the ten-ordinary-
+addition cooldown. See [the current protocol](docs/gradient_rescue_protocol.md).
 
 Optimization windows and rescue comparisons count whole pool operations.
 The reported `num_adapt_gates` uses the model's gate-cost map. For PF,

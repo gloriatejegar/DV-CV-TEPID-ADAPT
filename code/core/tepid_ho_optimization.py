@@ -56,7 +56,7 @@ from tepid_ho_ansatz import (
 )
 from tepid_gradient_rescue import (
     GradientRescueController, GRADIENT_RESCUE_POLICY,
-    GRADIENT_RESCUE_PLATEAU_REASON, GRADIENT_DROP_ORDERS,
+    GRADIENT_DROP_ORDERS,
 )
 from gate_pools import generate_gate_pool
 from tepid_ho_hamiltonian import (
@@ -190,7 +190,7 @@ class TEPIDResult:
     progress_rescue_window: int
     progress_rescue_min_fraction: float
     progress_rescue_cooldown: int
-    progress_rescue_stall_patience: int
+    progress_rescue_stall_patience: int | None
     progress_rescue_target_ratio: float
     progress_rescue_stopping_policy: str
     progress_rescue_gradient_drop_orders: int
@@ -275,7 +275,7 @@ class TEPIDGenericAdaptOptimizer:
         progress_rescue_window: int = 3,
         progress_rescue_min_fraction: float = 0.01,
         progress_rescue_cooldown: int = 10,
-        progress_rescue_stall_patience: int = 5,
+        progress_rescue_stall_patience: int | None = None,
         progress_rescue_target_ratio: float | None = None,
         equal_gate_count_rescue: bool = False,
         candidate_selection_policy: str = "top_k_only",
@@ -519,9 +519,9 @@ class TEPIDGenericAdaptOptimizer:
         self.progress_rescue_window = int(progress_rescue_window)
         self.progress_rescue_min_fraction = float(progress_rescue_min_fraction)
         self.progress_rescue_cooldown = int(progress_rescue_cooldown)
-        self.progress_rescue_stall_patience = int(
-            progress_rescue_stall_patience
-        )
+        if progress_rescue_stall_patience is not None:
+            raise ValueError("Rescue plateau stopping was removed; progress_rescue_stall_patience must be None.")
+        self.progress_rescue_stall_patience = None
         self.progress_rescue_target_ratio = float(
             self.rank_error_stop_ratio
             if progress_rescue_target_ratio is None
@@ -538,8 +538,6 @@ class TEPIDGenericAdaptOptimizer:
             raise ValueError("progress_rescue_min_fraction must be in (0, 1).")
         if self.progress_rescue_cooldown < 0:
             raise ValueError("progress_rescue_cooldown must be >= 0.")
-        if self.progress_rescue_stall_patience < 1:
-            raise ValueError("progress_rescue_stall_patience must be >= 1.")
         if self.progress_rescue_target_ratio < 0.0:
             raise ValueError("progress_rescue_target_ratio must be >= 0.")
         self._gradient_rescue = GradientRescueController(
@@ -3206,7 +3204,7 @@ class TEPIDGenericAdaptOptimizer:
                     f"persistence={self.progress_rescue_window} ordinary additions | "
                     f"cooldown={self.progress_rescue_cooldown} new ordinary pool additions | "
                     f"successful cycle r_i >= {self.progress_rescue_min_fraction:g} | "
-                    f"confirmed consecutive failure limit={self.progress_rescue_stall_patience} | "
+                    "rescue plateau stopping disabled | "
                     f"policy={PROGRESS_RESCUE_STOPPING_POLICY}"
                 )
             if self.equal_gate_count_rescue:
@@ -3328,7 +3326,7 @@ class TEPIDGenericAdaptOptimizer:
                     self._publish_shared_gate_cap(self.physical_gate_count())
                     stopping_reason = "rank_error_below_truncation_budget"
                     print(
-                        "Stopping ADAPT: the plateau-confirmation full pass "
+                        "Stopping ADAPT: the gradient-drop confirmation full pass "
                         "met the rank-aware target."
                     )
                     break
@@ -3340,7 +3338,7 @@ class TEPIDGenericAdaptOptimizer:
                 if not progress_rescue_confirmed:
                     print(
                         "  full optimization removed the apparent gradient-drop "
-                        "plateau; screening from the polished circuit"
+                        "gradient drop; screening from the polished circuit"
                     )
                 else:
                     print(
@@ -3441,16 +3439,12 @@ class TEPIDGenericAdaptOptimizer:
                     f"confirmed consecutive failures={self._gradient_rescue.failures}",
                     flush=True,
                 )
-                if rate_diagnostics["decision"] in {"unsuccessful", "plateau"}:
+                if rate_diagnostics["decision"] == "unsuccessful":
                     self.optimization_counters["progress_rescue_no_improvement"] += 1
                 self.optimization_counters["progress_rescue_max_consecutive_failures"] = max(
                     self.optimization_counters["progress_rescue_max_consecutive_failures"],
                     self._run_consecutive_failed_progress_rescues,
                 )
-                if rate_diagnostics["decision"] == "plateau":
-                    # Save the terminal decision with its retained circuit. A
-                    # callback interruption here must not resume past it.
-                    self._run_pending_stopping_reason = GRADIENT_RESCUE_PLATEAU_REASON
                 self._record_adapt_snapshot(
                     adapt_iteration=adapt_steps_completed,
                     weight_params=weight_params, theta_params=theta_params,
@@ -3462,11 +3456,6 @@ class TEPIDGenericAdaptOptimizer:
                 if rank_target_reached and adapt_steps_completed >= self.rank_error_stop_min_iterations:
                     self._publish_shared_gate_cap(self.physical_gate_count())
                     stopping_reason = "rank_error_below_truncation_budget"
-                    break
-                if rate_diagnostics["decision"] == "plateau":
-                    self.optimization_counters["persistent_progress_plateau_stops"] += 1
-                    self.optimization_counters["progress_rescue_rate_plateau_stops"] += 1
-                    stopping_reason = GRADIENT_RESCUE_PLATEAU_REASON
                     break
                 if rate_diagnostics["decision"] == "success":
                     self.optimization_counters["progress_rescue_rate_accelerations"] += 1

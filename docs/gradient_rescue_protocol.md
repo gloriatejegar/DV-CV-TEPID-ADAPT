@@ -1,6 +1,6 @@
 # Gradient-drop rescue protocol
 
-New calculations use `gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto` and
+New calculations use `gradient_drop_relative_progress_v9_no_plateau_stop` and
 `continuation_max10_no_deeper_v1`. Historical results retain their original
 policies. This protocol changes rescue decisions, not the Hamiltonians,
 reference states, operator pools or native gate costs.
@@ -49,18 +49,19 @@ diagnostics cannot veto an otherwise valid comparison. Full optimization
 attempts and their fixed BFGS tolerance remain unchanged. A threshold
 unresolved at floating-point precision, invalid branch or zero/nonfinite
 baseline remains inconclusive and cannot increment or reset the counter.
-Tiny accepted improvements
-do not reset it. Five consecutive confirmed unsuccessful cycles stop with
-`insufficient relative progress after five rescue cycles`, retaining the best
-circuit. This is a consecutive-failure limit, not a lifetime rescue budget.
-The separate benchmark rank-accuracy stop takes priority when attained.
+Tiny accepted improvements do not reset this diagnostic counter. There is
+no consecutive-failure limit and no rescue-based plateau stop: comparisons
+continue whenever the gradient trigger and ten-addition cooldown permit,
+including after arbitrarily many unsuccessful cycles. The relative-F labels
+never decide whether ADAPT should stop. The separate benchmark rank-accuracy
+stop remains active. Finite failure-limit requests are rejected.
 
 Same-candidate checkpoints preserve the gradient reference, streak, rewind
 circuit, cycle baseline, cooldown, failure count, RNG and comparison history.
 A new temperature/rank candidate starts its own rescue history. The new
-two-order identity rejects older optimizer/record identities by default.
+no-plateau identity rejects older optimizer/record identities by default.
 Historical results, checkpoints and frozen sources remain unchanged. New
-two-order calculations use fresh source-bound outputs, without relabeling
+no-plateau calculations use fresh source-bound outputs, without relabeling
 older candidates as two-order results.
 
 Temperature and rank continuation use the winning parent's genuine iteration-

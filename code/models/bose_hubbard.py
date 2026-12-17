@@ -109,7 +109,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
             f"lambda_{token}_parallel_screening_equal_gate_bh_rescue"
             f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
             "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-            "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1",
+            "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1",
         )
     rank_token = "_".join(f"m{rank}" for rank in RANKS)
     return (
@@ -119,7 +119,7 @@ def _screened_protocol_identifiers(value: float) -> tuple[str, str]:
         f"lambda_{token}_{rank_token}_parallel_screening_equal_gate_bh_rescue"
         f"{beta_protocol}_raw_fresh_initialization_only_k_then_bs_"
         "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-        "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1",
+        "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1",
     )
 
 

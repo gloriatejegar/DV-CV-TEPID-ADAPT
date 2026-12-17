@@ -156,11 +156,11 @@ SCHEMA_VERSION = (
 )
 PROTOCOL = (
     "three_strategy_adaptive_continuation_tournament_"
-    "paper_gate_pool_persistent_plateau_second_level_rescue_procedure_b_"
+    "paper_gate_pool_gradient_drop_rescue_procedure_b_"
     "raw_fock_initialization_equal_gate_rescue_"
     f"sequential_candidates_parallel_restarts_{BKC_REFERENCE_SELECTION}_references_unbounded_independent_strategies_v1_ranks_2_5_8_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1"
+    "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1"
 )
 RANK_ERROR_STOP_RATIO = 0.01
 _CONFIGURED_RANK_ERROR_STOP_RATIO = object()
@@ -169,7 +169,7 @@ PROGRESS_RESCUE = True
 PROGRESS_RESCUE_WINDOW = 3
 PROGRESS_RESCUE_MIN_FRACTION = 0.01
 PROGRESS_RESCUE_COOLDOWN = 10
-PROGRESS_RESCUE_STALL_PATIENCE = 5
+PROGRESS_RESCUE_STALL_PATIENCE = None
 PROGRESS_RESCUE_TARGET_RATIO = RANK_ERROR_STOP_RATIO
 SECOND_LEVEL_CHECKPOINT_ITERATIONS = (
     DEFAULT_SECOND_LEVEL_CHECKPOINT_ITERATIONS
@@ -424,7 +424,7 @@ def current_protocol_payload(
         == PROGRESS_RESCUE_MIN_FRACTION
         and int(row.get("progress_rescue_cooldown", -1))
         == PROGRESS_RESCUE_COOLDOWN
-        and int(row.get("progress_rescue_stall_patience", -1))
+        and row.get("progress_rescue_stall_patience", "missing")
         == PROGRESS_RESCUE_STALL_PATIENCE
         and float(row.get("progress_rescue_target_ratio", np.nan))
         == PROGRESS_RESCUE_TARGET_RATIO

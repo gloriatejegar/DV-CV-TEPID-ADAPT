@@ -1,5 +1,31 @@
 # Repository instructions
 
+## Unlimited rescue cycles - 17 December 2026
+
+Current policy is gradient_drop_relative_progress_v9_no_plateau_stop. The
+user removed rescue-based plateau stopping in every model. Keep the two-order
+gradient trigger, three accepted ordinary observations, ten-new-ordinary-gate
+cooldown, full comparison passes and lowest-physical-F retention. The one-
+percent relative-F label and consecutive failures are diagnostic only; there
+is no failure limit, plateau decision or rescue-count stopping reason. Reject
+finite failure limits and older restart identities. Preserve rank accuracy
+and genuine numerical/error exits, fixed BFGS500/gtol1e-10, window10/full10,
+no near-target pass, max-ten continuation and null gate/main-ADAPT budgets.
+
+Cancel current TEPID runs on NERSC/SeaWulf, preserve all historical results,
+and submit fresh scans: NERSC two BKC+Kerr cases U/J=-.5,-1 plus four JCH
+cases; SeaWulf BH Lambda=-3,-1,+1,+3 plus PF D16/D32. Keep raw starts,
+top5/four starts, three strategies, six geometric temperatures, eta=.01 and
+ranks357 for BKC+Kerr/ranks3579 for BH,JCH,PF. Use bounded independent-
+candidate parallelism and adequate memory. NERSC regular CPU jobs allow48h;
+SeaWulf extended96shared has a450G/two-node user quota. Verify actual model
+profiles, committed hashes and Slurm requests; use immutable source and fresh
+revision-bound outputs, updating CURRENT and external job journals. Keep both
+GitHub cores matched. All NERSC transport uses codex-nersc.exe. Renew using
+the official sshproxy helper with host permissions so it opens the usual
+external browser, never a manually opened ChatGPT-browser login. This note
+supersedes all earlier plateau rules and cluster routing instructions below.
+
 ## NERSC BKC+Kerr two-order rerun - 17 December 2026
 
 The user authorizes fresh NERSC BKC+Kerr U/J=-0.5,-1.0 scans using the

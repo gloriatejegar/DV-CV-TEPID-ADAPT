@@ -49,7 +49,7 @@ CASES = ((0.5, 0.0), (1.5, 0.0), (0.5, 2.0), (1.5, 2.0))
 DEFAULT_MAX_GATES = None
 UNCAPPED_SCHEMA = "cv-tepid.jch-fixed-q-tournament.uncapped.v3-kerr-cross-kerr"
 STRATEGIES = ("fresh_start", "adaptive_temperature_continuation", "adaptive_rank_continuation")
-PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_gate_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1_kerr_cross_kerr_pool_v1"
+PROTOCOL = "raw_joint_spherical_top5_four_starts_windowed_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_procedure_b_equal_gate_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1_kerr_cross_kerr_pool_v1"
 
 
 @dataclass(frozen=True)
@@ -161,7 +161,7 @@ class Study:
                     energy_shift="subtract omega_c*Q", periodic=True,
                     population_window=[0.05, 0.9],
                     progress_rescue_gradient_drop_orders=2, progress_rescue_gradient_persistence=3,
-                    progress_rescue_cooldown=10, progress_rescue_stall_patience=5,
+                    progress_rescue_cooldown=10, progress_rescue_stall_patience=None,
                     progress_rescue_reference="maximum_ordinary_iteration_pool_gradient",
                     progress_rescue_progress="(F_previous_retained-F_retained)/abs(F_previous_retained)",
                     second_level_checkpoint_iterations=[], continuation_max_inherited_iteration=10,

@@ -244,9 +244,9 @@ def _configure_model() -> None:
         )
         + cap_token.replace(".", "_")
         + (f"_betas_{beta_count}" if beta_count != 12 else "")
-        + "_two_order_drop_three_ordinary_one_percent_cycle_rescue"
+        + "_two_order_drop_three_ordinary_unlimited_rescue_cycles_rescue"
         + "_top5_only_rewound_block"
-        + "_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1_full_cadence_restart"
+        + "_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1_full_cadence_restart"
         + "_unbounded_independent_strategies_v1"
     )
 

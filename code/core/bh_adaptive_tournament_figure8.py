@@ -92,11 +92,11 @@ from state_accuracy_plot import write_state_accuracy_plot
 SCHEMA_VERSION = "cv-tepid.bh-adaptive-tournament-figure8.v25-unbounded-independent"
 PROTOCOL = (
     "three_strategy_adaptive_continuation_tournament_pbc_"
-    "persistent_plateau_second_level_rescue_procedure_b_"
+    "gradient_drop_rescue_procedure_b_"
     "sequential_candidates_parallel_restarts_equal_gate_bh_rescue_k_then_bs_"
     "unbounded_independent_strategies_v1_"
     "top5_only_rewound_block_window10_full10_universal_bfgs500_fixed1em10_gtol_no_near_target_full_v1_"
-    "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_one_percent_cycle_gradient_drop_relative_progress_v8_two_order_drop_no_bfgs_veto_continuation_max10_no_deeper_v1_"
+    "fixed_ten_ordinary_cooldown_two_order_drop_three_ordinary_unlimited_rescue_cycles_gradient_drop_relative_progress_v9_no_plateau_stop_continuation_max10_no_deeper_v1_"
     "raw_fresh_initialization_only"
 )
 INITIALIZATION = "diagonal_boltzmann"
@@ -162,7 +162,7 @@ PROGRESS_RESCUE = True
 PROGRESS_RESCUE_WINDOW = 3
 PROGRESS_RESCUE_MIN_FRACTION = 0.01
 PROGRESS_RESCUE_COOLDOWN = 10
-PROGRESS_RESCUE_STALL_PATIENCE = 5
+PROGRESS_RESCUE_STALL_PATIENCE = None
 PROGRESS_RESCUE_TARGET_RATIO = RANK_ERROR_STOP_RATIO
 EQUAL_GATE_COUNT_RESCUE = True
 SECOND_LEVEL_CHECKPOINT_ITERATIONS = (
@@ -396,7 +396,7 @@ def current_protocol_payload(row: dict) -> bool:
         == PROGRESS_RESCUE_MIN_FRACTION
         and int(row.get("progress_rescue_cooldown", -1))
         == PROGRESS_RESCUE_COOLDOWN
-        and int(row.get("progress_rescue_stall_patience", -1))
+        and row.get("progress_rescue_stall_patience", "missing")
         == PROGRESS_RESCUE_STALL_PATIENCE
         and float(row.get("progress_rescue_target_ratio", np.nan))
         == PROGRESS_RESCUE_TARGET_RATIO
