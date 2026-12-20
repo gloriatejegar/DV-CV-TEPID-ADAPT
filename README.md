@@ -3,9 +3,6 @@
 Reproduction code for the Bose-Hubbard (BH), bosonic Kitaev chain with Kerr interactions
 (BKC+Kerr), Jaynes-Cummings-Hubbard (JCH) and molecular Pauli-Fierz (PF) calculations.
 
-The [figures](figures/) and [data](data/) cover 276 main scan points, 78 additional
-molecular points and the separate gate-selection comparison in Fig. 2.
-
 ## Installation
 
 Use Python 3.12 in a virtual environment. From the repository root, run
