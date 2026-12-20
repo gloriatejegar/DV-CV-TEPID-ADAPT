@@ -80,7 +80,7 @@ def softmax_mu(logits: jnp.ndarray) -> jnp.ndarray:
     """Global probability vector mu_k, normalized over k=0,...,m-1."""
     if logits.ndim != 1:
         raise ValueError(
-            f"Original TEPID global logits must be 1D with shape (m,), got {logits.shape}."
+            f"Expected logits with shape (m,), got {logits.shape}."
         )
     return jax.nn.softmax(logits)
 
@@ -108,12 +108,7 @@ def canonical_weight_mode(weight_mode: str) -> str:
 
 
 def hyperspherical_mu(angles: jnp.ndarray) -> jnp.ndarray:
-    """Map ``m-1`` hyperspherical angles to ``m`` probabilities.
-
-    This is the probability parametrization used by the public TEPID code:
-    amplitudes are hyperspherical coordinates and probabilities are their
-    squares.  It contains no softmax gauge direction.
-    """
+    """Square the hyperspherical amplitudes to obtain m probabilities from m-1 angles."""
     if angles.ndim != 1:
         raise ValueError(f"angles must be 1D, got shape {angles.shape}.")
     remaining = jnp.asarray(1.0, dtype=jnp.float64)
@@ -260,12 +255,7 @@ def default_c_states_energy_shells(
     cutoff: int,
     num_sites: int,
 ) -> list[tuple[int, ...]]:
-    """
-    First m global Fock states ordered by uncoupled-HO energy shells.
-
-    This is the most natural default for a thermal-state calculation because
-    low-energy states dominate at low temperature.
-    """
+    """Order the first m Fock states by uncoupled oscillator energy."""
     if m < 1:
         raise ValueError("m must be >= 1.")
     if num_sites < 1:
@@ -293,13 +283,7 @@ def default_c_states_first_mode(
     cutoff: int,
     num_sites: int,
 ) -> list[tuple[int, ...]]:
-    """
-    Optional non-energy-shell convention:
-        c_k = |k,0,0,...,0>.
-
-    This is usually worse for thermal HO calculations because it skips
-    low-energy states on the other modes.
-    """
+    """Put all excitations in the first mode, with occupations 0 through m-1."""
     if m < 1:
         raise ValueError("m must be >= 1.")
     if m > cutoff:
@@ -514,13 +498,10 @@ def embed_gate_in_subspace(
     modes: Sequence[int],
     subspace_indices: tuple[int, ...],
 ) -> jnp.ndarray | jsparse.BCOO:
-    """Embed a number-conserving local gate directly in a fixed-N subspace.
+    """Embed a number-conserving gate in the fixed-N sector.
 
-    Larger canonical sectors use a differentiable BCOO matrix.  The embedded
-    gate is block sparse because a local number-conserving operation connects
-    only configurations with identical occupations on untouched modes.  This
-    avoids materializing a new dense ``d x d`` matrix for every gate at every
-    objective evaluation in the high-filling calculations.
+    Only states with matching occupations on the untouched modes can couple.
+    Large sectors use sparse BCOO matrices.
     """
     modes_tuple = tuple(int(mode) for mode in modes)
     rows_raw, cols_raw, locs_raw = _subspace_embedding_indices(

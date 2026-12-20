@@ -52,12 +52,7 @@ def build_components(
     params: Mapping[str, Any],
     rank: int,
 ) -> ModelComponents:
-    """Build the selected finite model without altering shared optimizer policy.
-
-    ``params`` contains model-specific keys only. ``rank`` and ``beta`` are
-    run-level settings: use :func:`model_defaults` to obtain their defaults,
-    then pass them separately. Unexpected model keys are errors, not ignored.
-    """
+    """Build the finite Hamiltonian, reference states and gate pool at the requested rank."""
     canonical = canonical_model_name(model)
     module = _module(canonical)
     resolved = resolved_parameters(module.DEFAULTS, params)

@@ -1,4 +1,4 @@
-"""Spin/parity-preserving H2 Pauli--Fierz finite-photon components."""
+"""Spin/parity-preserving H2 Pauli-Fierz finite-photon components."""
 
 from __future__ import annotations
 

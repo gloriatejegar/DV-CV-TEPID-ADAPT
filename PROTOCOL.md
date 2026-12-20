@@ -25,8 +25,8 @@ and the triplet with Sz = 0 are retained.
 
 1. Start with an empty circuit and diagonal Boltzmann probabilities. Where
    available, also start from the preceding temperature at fixed rank and the
-   preceding rank at fixed temperature. Use the selected parent's step-ten
-   circuit. If it met the target earlier, extend a separate copy to step ten.
+   preceding rank at fixed temperature. Use the selected circuit at step ten.
+   If it met the target earlier, extend a separate copy to step ten.
    Reweight at the new temperature or add branches with diagonal Boltzmann
    weights, then reoptimize.
 2. Rank pool operations by gradient norm. Optimize each of the top five with
@@ -46,12 +46,13 @@ and the triplet with Sz = 0 are retained.
    PF scan uses `max(0.1 (F_m - F_G), 1e-4)` in Hartree and can update the
    reference set between chunks of at most ten additions using branch energies.
    The exact free energies enter the stopping test. The search uses no target eigenvectors.
-5. Select the shortest successful circuit, breaking ties by lower free energy.
+5. Minimize the native gate count among successful circuits. Break ties by lower
+   free energy.
    If none succeeds, report the lowest free energy with a failed target flag.
    The PF native counts include the decompositions in Table XIII. Pool lengths
    count each selected operation once.
 
-The archived [candidate scores](data/checked_candidates.csv) cover 923 of 925
+The [candidate scores](data/checked_candidates.csv) cover 923 of 925
 starts. Two temperature continuations already exceeded the successful lengths
 when the data were collected. Their [lower bounds](data/selection_proof.json)
 are 695 versus 652 gates for BH and 277 versus 274 for BKC+Kerr. Neither
@@ -88,8 +89,8 @@ python src/screening.py build/new --optimize
 python plot.py --data build/new --out build/new-figures
 ```
 
-The plotting checks require successful selected states. Fig. 2 uses a separate
-fresh BH run at Λ = +3, βJ = 0.24809158330540226 and m = 3 with a 180-gate
+The thermal panels require successful circuits. Fig. 2 uses a fresh
+BH run at Λ = +3, βJ = 0.24809158330540226 and m = 3 with a 180-gate
 allowance. Screening reaches the target at 32 gates. The direct-gradient trace
 ends at a saved boundary at 60 gates, before final BFGS. Running
 `src/screening.py` without `--optimize` evaluates the recorded states.
@@ -98,12 +99,3 @@ For Fig. 15 the two m = 5 circuits were optimized at βJ = 0.8000441067 and
 0.8787230439. Only their branch probabilities are reevaluated at βJ = 0.8.
 The cutoff comparisons use D = 14 and 160 as references. The 1e-12 floor
 applies only to the plotted differences.
-
-## Sources
-
-The numerical modules, grid, circuits and main plot data come from the
-[free-energy rescue archive](https://github.com/gloriatejegar/CV_TEPID_ADAPT/tree/d04c8c84b0ab52a638919f85149cc0fb201b650a/results/free_energy_rescue_2026-12-16).
-The serial driver replaces the cluster dispatch layer. Fig. 2 uses the separate 32/60-gate comparison.
-The matching traces, TikZ diagrams, cutoff data and reference artwork come
-from the manuscript materials. The later gradient-based rescue study is
-outside the reported scans.

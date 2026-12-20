@@ -49,18 +49,12 @@ def bosonic_kitaev_hamiltonian(
     kerr_interaction: float = 0.0,
     periodic: bool = True,
 ) -> jnp.ndarray:
-    """Bosonic Kitaev chain with an optional onsite Kerr interaction.
+    """Build the bosonic Kitaev chain at finite local cutoff.
 
-    The convention follows the CV-ADAPT-VQE benchmark,
+    H = -J sum_<ij> (a_i^dag a_j + h.c.) - Delta sum_<ij> (a_i a_j + h.c.)
+        - mu sum_i n_i - (U/2) sum_i n_i(n_i-1).
 
-    ``H = -J sum_<ij> (a_i^dag a_j + h.c.)
-          -Delta sum_<ij> (a_i a_j + h.c.)
-          -mu sum_i n_i - (U/2) sum_i n_i(n_i-1)``.
-
-    With this sign convention ``U < 0`` is repulsive.  Pairing changes total
-    occupation by two, so the Hamiltonian preserves global number parity but
-    not total particle number.  The returned matrix uses a rectangular local
-    cutoff and therefore requires an explicit cutoff-convergence check.
+    Pairing preserves number parity. Negative U gives repulsive Kerr interactions.
     """
     if cutoff < 1:
         raise ValueError("cutoff must be >= 1.")

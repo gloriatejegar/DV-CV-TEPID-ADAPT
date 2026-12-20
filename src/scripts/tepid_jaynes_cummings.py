@@ -26,18 +26,16 @@ def diagonal_energy_reference_indices(
     return tuple(int(index) for index in order[:rank_value])
 
 
-# Lattice JCH extends, rather than replaces, the single-cavity backend above.
-# Labels are (n_0,...,n_{L-1}, e_0,...,e_{L-1}); e_r is 0 or 1.
+# Basis labels are (n_0,...,n_{L-1}, e_0,...,e_{L-1}) with binary e_r.
 @lru_cache(maxsize=32)
 def jch_sector_basis(
     num_sites: int = 3,
     total_excitation: int = 4,
     boson_cutoff: int = 5,
 ) -> tuple[tuple[int, ...], ...]:
-    """Complete finite-cutoff Q sector, with deterministic balanced tie order.
+    """List the fixed-Q basis in balanced occupation order.
 
-    For D>=Q+1 it is the complete, unregulated canonical sector. Reference
-    order uses only product occupations, never exact target eigenvectors.
+    A local dimension of at least Q+1 includes every state in the sector.
     """
     if num_sites < 1 or total_excitation < 0 or boson_cutoff < 1:
         raise ValueError("Require L>=1, Q>=0, D>=1.")
@@ -73,10 +71,9 @@ def jch_pool_generators(
     total_excitation: int = 4,
     boson_cutoff: int = 5,
 ) -> dict[str, np.ndarray]:
-    """Hermitian, exactly Q-preserving local, hopping and Kerr generators.
+    """Build Hermitian generators that preserve Q.
 
-    X and Y are the two fixed optical-phase quadratures. Each exponential is
-    one physical red-sideband or beam-splitter gate, not a multi-gate macro.
+    X and Y denote the two optical quadratures of a sideband or beam splitter.
     """
     basis = jch_sector_basis(num_sites, total_excitation, boson_cutoff)
     position = {state: index for index, state in enumerate(basis)}
@@ -126,11 +123,10 @@ def jaynes_cummings_hubbard_hamiltonian(
     periodic: bool = True,
     cavity_frequency: float = 0.0,
 ) -> tuple[jnp.ndarray, tuple[tuple[int, ...], ...]]:
-    """H=omega_c Q + delta sum e + g sum RX - J sum BSX.
+    """H = omega_c Q + delta sum e + g sum RX - J sum BSX.
 
-    Qubit ground energy is zero, unlike the sigma_z/2 single-cavity convention.
-    By default omega_c Q is subtracted; delta=omega_q-omega_c. No lower-
-    polariton projection or boson-only parity restriction is performed.
+    The qubit ground energy is zero and delta = omega_q - omega_c.
+    The default energy shift subtracts omega_c Q.
     """
     if not all(np.isfinite(x) for x in (hopping, detuning, coupling, cavity_frequency)):
         raise ValueError("JCH parameters must be finite.")
@@ -152,11 +148,7 @@ def jch_gate_pool(
     total_excitation: int = 4,
     boson_cutoff: int = 5,
 ) -> list[tuple[str, list[int], int]]:
-    """All-to-all excitation-preserving pool on one encoded sector register.
-
-    Physical sites are encoded in the names; [0] is the optimizer's single
-    flattened register, not an assertion that gates act on physical site 0.
-    """
+    """Encode site indices in gate names. Register 0 spans the full Q sector."""
     from tepid_ho_ansatz import GATE_REGISTRY
 
     names = jch_pool_generators(num_sites, total_excitation, boson_cutoff)
@@ -171,11 +163,7 @@ def jch_global_gate_builders(
     total_excitation: int = 4,
     boson_cutoff: int = 5,
 ) -> dict[str, Callable]:
-    """Cache finite-generator spectra once; change only eigenvalue phases.
-
-    These are exact hard-wall exponentials. Spectra belong to gate
-    generators, not the target Hamiltonian or its eigenstates.
-    """
+    """Cache the gate generator spectra and vary only the eigenvalue phases."""
     builders = {}
     for name, generator in jch_pool_generators(num_sites, total_excitation, boson_cutoff).items():
         eigenvalues, eigenvectors = np.linalg.eigh(generator)
@@ -194,11 +182,7 @@ def jch_rescue_block(
     boson_cutoff: int = 5,
     periodic: bool = True,
 ) -> list[tuple[str, list[int], int]]:
-    """Hamiltonian-aligned layer: BSX bonds -> RX -> Z -> N (12 gates at L=3).
-
-    Kerr and cross-Kerr are individual ADAPT candidates; this Hamiltonian-
-    aligned rescue layer is unchanged. Squeezing is excluded by fixed Q.
-    """
+    """Build the rescue layer in BSX, RX, Z, N order (12 gates at L=3)."""
     pool = {entry[0]: entry for entry in jch_gate_pool(num_sites, total_excitation, boson_cutoff)}
     names = [f"JCHBSX_{i}_{j}" for i, j in jch_bonds(num_sites, periodic)]
     names += [f"JCH{kind}_{r}" for kind in ("RX", "Z", "N") for r in range(num_sites)]

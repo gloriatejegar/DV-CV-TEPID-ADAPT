@@ -93,8 +93,7 @@ class ReferenceAdaptiveOptimizer:
                 result = TEPIDResult(**completed_chunk)
                 self.base.selected_gates = pool_tuples_to_specs(result.selected_gates, 1)
                 self.last_restart_state = restart
-            # Save the fully optimized chunk before measuring alternative branches.
-            # A restart reuses it rather than repeating the final BFGS pass.
+            # Save the optimized chunk before evaluating alternative branches.
             if user_callback is not None:
                 user_callback(
                     dict(

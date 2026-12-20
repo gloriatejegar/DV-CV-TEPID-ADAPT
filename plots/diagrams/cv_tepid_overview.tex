@@ -4,9 +4,6 @@
 \usepackage[T1]{fontenc}
 \usetikzlibrary{arrows.meta,calc}
 
-% Self-contained vector artwork. All positions are in centimeters.
-% The page is designed for the full two-column width of the manuscript.
-% Use standard Computer Modern text and mathematics throughout.
 \definecolor{ink}{HTML}{252B31}
 \definecolor{muted}{HTML}{30373D}
 \definecolor{inputbg}{HTML}{F7EEDB}
@@ -38,7 +35,6 @@
   gate/.style={draw=blue!75,fill=gatebg,rounded corners=1.4pt,line width=0.6pt,minimum width=0.47cm,minimum height=0.40cm,inner sep=2pt}
 ]
 
-% Panel backgrounds.
 \fill[rounded corners=9pt,inputbg] (0,0) rectangle (2.30,7.45);
 \fill[rounded corners=9pt,preparebg] (2.58,3.47) rectangle (18.50,7.45);
 \fill[rounded corners=9pt,usebg] (2.58,0) rectangle (18.50,3.20);
@@ -47,12 +43,9 @@
 \node[align=center,font=\bfseries\fontsize{10}{11.5}\selectfont]
   at (1.15,6.93) {Qubits and\\qumodes};
 
-% Two harmonic oscillators (bottom) and two two-level systems (top).
-% The two columns are 0.66 cm apart and have no connecting lines.
 \begin{scope}[yshift=0.10cm]
 
 
-% Upper row: two two-level systems.
 \foreach \x in {0.82,1.48}{
   \begin{scope}[shift={(\x,6.08)}]
     \filldraw[
@@ -61,7 +54,6 @@
       line width=0.9pt
     ] (0,0) circle (0.26);
 
-    % Two qubit energy levels.
     \draw[ink,line width=1.1pt]
       (-0.16, 0.09) -- (0.16, 0.09);
     \draw[ink,line width=1.1pt]
@@ -69,7 +61,6 @@
   \end{scope}
 }
 
-% Lower row: two harmonic oscillators.
 \foreach \x in {0.82,1.48}{
   \begin{scope}[shift={(\x,5.43)}]
     \filldraw[
@@ -78,17 +69,14 @@
       line width=0.9pt
     ] (0,0) circle (0.26);
 
-    % Harmonic oscillator potential and levels, shifted downward.
     \begin{scope}[yshift=-0.06cm]
 
-      % Harmonic oscillator potential (unchanged).
       \draw[ink,line width=0.9pt]
         (-0.19,0.16)
         .. controls (-0.12,-0.19)
                  and (0.12,-0.19)
         .. (0.19,0.16);
 
-      % Three oscillator energy levels, shifted upward.
       \begin{scope}[yshift=0.03cm]
         \draw[ink,line width=0.95pt]
           (-0.07,-0.07) -- (0.07,-0.07);
@@ -105,7 +93,6 @@
 }
 \end{scope}
 
-% Move the input text below the symbols 0.15 cm downward.
 \begin{scope}[yshift=-0.30cm]
 
 % Target.
@@ -113,7 +100,6 @@
 \node[font=\fontsize{12}{13}\selectfont]
   at (1.15,4.79) {$\hat H,\ \beta,\ m$};
 
-% Separator between Target and References.
 \draw[ink!17,line width=0.5pt]
   (0.30,4.39) -- (2.00,4.39);
 
@@ -124,7 +110,6 @@
 \node[detail] at (1.15,3.08)
   {Symmetry\\adapted};
 
-% Separator between References and Gate pool.
 \draw[ink!17,line width=0.5pt]
   (0.30,2.60) -- (2.00,2.60);
 
@@ -137,7 +122,7 @@
 
 \end{scope}
 
-% Panel (a): one adaptive loop, with two ways to load the same mixture.
+% (a) Classical and coherent loading
 \node[heading,text=blueheading] at (2.97,7.04) {(a)\ Adaptive thermal-state preparation};
 
 \node[mini,minimum width=1.25cm] (purify) at (3.75,6.40) {Purify};
@@ -147,9 +132,7 @@
 \node[fill=preparebg,inner sep=1pt] (refstate) at (4.47,5.77) {$\hat\rho_{\mathrm{ref}}(\boldsymbol\mu)$};
 \draw[feedback] (4.47,6.07) -- (refstate.north);
 
-% Shared adaptive circuit, shown as a complete system unitary.
-% The wires represent the full physical qubit and qumode registers.
-% Loading ancillas are not part of this U block.
+% Shared unitary on the qubit and qumode registers
 \node[font=\fontsize{7.3}{8}\selectfont,anchor=east,text=muted] at (7.10,6.35) {$\mathcal H_{\rm q}^{\otimes n_{\rm q}}$};
 \node[font=\fontsize{7.3}{8}\selectfont,anchor=east,text=muted] at (7.10,5.94) {$\mathcal H_{\rm m}^{\otimes n_{\rm m}}$};
 \draw[ink!70,line width=0.55pt] (7.15,6.35) -- (9.11,6.35);
@@ -170,7 +153,6 @@
 \node[font=\fontsize{9}{10}\selectfont,text=muted] at (16.00,5.94)
   {$S(\boldsymbol\mu)=-\sum_k\mu_k\ln\mu_k$};
 
-% The forward pass.
 \draw[flow] (2.30,5.40) -- (4.31,5.40);
 \draw[flow] (4.62,5.40) -- (7.97,5.40);
 \draw[flow] (8.28,5.40) -- (11.64,5.40);
@@ -188,14 +170,13 @@
 \node[detail,text width=3.1cm] at (11.79,4.45) {Branch energies and\\pool gradients};
 \node[detail] at (16.00,4.45) {Append a gate\\and minimize $F$};
 
-% Both the probabilities and the shared circuit change during optimization.
 \draw[feedback] (16.15,5.40) -- (18.13,5.40) -- (18.13,3.86)
   -- (4.47,3.86) -- (4.47,4.13);
 \node[fill=preparebg,inner xsep=5pt,inner ysep=1pt,
       font=\fontsize{8.5}{10}\selectfont,text=blueheading] at (10.85,3.86)
   {Update thermal weights $\boldsymbol\mu$ and circuit parameters $\boldsymbol\vartheta$};
 
-% Panel (b): all outputs use the same optimized state or learned basis.
+% (b) Observables
 \node[heading,text=greenheading] at (2.97,2.84) {(b)\ Observables and reuse};
 \node[stage] at (4.99,2.26) {Prepared finite-rank state};
 \node[font=\fontsize{10.5}{12}\selectfont] at (4.99,1.57)
@@ -207,7 +188,7 @@
 \draw[branch] (12.97,2.34) -- (12.97,2.02);
 \draw[branch] (16.54,2.34) -- (16.54,2.02);
 
-% Thermodynamics icon. Curves are schematic, not numerical results.
+% Schematic thermodynamic curves
 \begin{scope}[shift={(8.87,1.31)}]
   \draw[ink!65,line width=0.45pt] (0,0.03) -- (0,0.59);
   \draw[ink!65,line width=0.45pt] (0,0.03) -- (1.06,0.03);
@@ -219,7 +200,7 @@
 \node[stage] at (9.40,0.98) {Thermodynamics};
 \node[detail] at (9.40,0.51) {$F,\quad\langle\hat H\rangle,\quad S$};
 
-% Temperature transfer icon: changing probabilities in a fixed basis.
+% Reweighting at fixed basis
 \begin{scope}[shift={(12.33,1.32)}]
   \draw[ink!55,line width=0.4pt] (0,0.02) -- (0.49,0.02);
   \fill[blue!85] (0.05,0.02) rectangle (0.14,0.35);
@@ -234,7 +215,7 @@
 \node[stage] at (12.97,0.98) {Temperature transfer};
 \node[detail] at (12.97,0.51) {Reweight the learned basis};
 
-% Correlation icon: a schematic oscillatory observable.
+% Correlation function
 \begin{scope}[shift={(15.92,1.33)}]
   \draw[ink!65,line width=0.45pt] (0,-0.03) -- (0,0.55);
   \draw[ink!30,line width=0.4pt] (0,0.23) -- (1.23,0.23);

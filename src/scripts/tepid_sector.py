@@ -1,13 +1,7 @@
-"""Symmetry-reduced bases and Hamiltonians for bosonic models.
+"""Fixed-number Bose-Hubbard and fixed-parity Kitaev sectors.
 
-The functions in this module construct a fixed-particle-number Bose--Hubbard
-sector directly.  They never allocate the full ``cutoff ** num_sites`` tensor
-product Hamiltonian.  The returned matrix may be either dense JAX or sparse
-``jax.experimental.sparse.BCOO``; the basis ordering is identical in both
-cases and follows descending occupation on the leftmost site.
-
-The parity helpers are used by the bosonic Kitaev chain.  Its pairing terms do
-not conserve total occupation, but they do conserve occupation parity.
+The dense and sparse Bose-Hubbard matrices use the same basis order,
+with the leftmost occupation in descending order.
 """
 
 from __future__ import annotations
@@ -29,11 +23,7 @@ def fixed_parity_basis(
     num_sites: int,
     parity: str | int = "even",
 ) -> list[tuple[int, ...]]:
-    """Return the tensor-product Fock states in one global-parity sector.
-
-    ``cutoff`` is the number of local Fock levels.  The ordering agrees with
-    the full tensor-product index convention used by the CV gate routines.
-    """
+    """List the parity sector in tensor-product order with cutoff levels per site."""
     if cutoff < 1:
         raise ValueError("cutoff must be >= 1.")
     if num_sites < 1:
@@ -105,17 +95,10 @@ def bkc_occupation_aware_reference_states(
     basis: Sequence[tuple[int, ...]],
     rank: int,
 ) -> list[tuple[int, ...]]:
-    """Choose orthogonal BKC Fock references using fixed-number proxies.
+    """Allocate BKC references by the energies of the fixed-number blocks.
 
-    Pairing mixes occupations differing by two, but the Hamiltonian restricted
-    to one total-number sector gives a cheap, number-conserving estimate of
-    which occupations are relevant at low energy.  Its eigenvalues determine
-    how many references to draw from each sector; its eigenvectors are never
-    used as prepared states.  Within a sector, computational Fock states are
-    selected by diagonal energy, with a balanced-occupation tie-breaker.
-
-    The selection is prefix-stable in ``rank`` and works in either parity
-    sector.  No eigensystem of the full pairing Hamiltonian is used.
+    Within each block, order Fock states by diagonal energy and break ties by
+    occupation balance. Increasing the rank preserves the reference prefix.
     """
     if rank < 1 or rank > len(basis):
         raise ValueError(f"rank must lie in [1,{len(basis)}].")
@@ -167,7 +150,7 @@ def select_bkc_reference_states(
     rank: int,
     strategy: str = "occupation_aware",
 ) -> list[tuple[int, ...]]:
-    """Select BKC Fock seeds, retaining the prior ordering as an option."""
+    """Select BKC Fock states by occupation or diagonal energy."""
     if strategy == "occupation_aware":
         return bkc_occupation_aware_reference_states(hamiltonian, basis, rank)
     if strategy == "diagonal_energy":
@@ -180,12 +163,7 @@ def fixed_number_basis(
     num_sites: int,
     cutoff: int | None = None,
 ) -> list[tuple[int, ...]]:
-    """Return occupations with a fixed total particle number.
-
-    ``cutoff`` is the number of retained local Fock levels, so every
-    occupation must be smaller than ``cutoff``.  When it is omitted, the full
-    canonical sector is returned.
-    """
+    """List occupations with the given particle number and optional local cutoff."""
     if num_bosons < 0:
         raise ValueError("num_bosons must be >= 0.")
     if num_sites < 1:
@@ -290,14 +268,12 @@ def bose_hubbard_sector_hamiltonian(
     periodic: bool = False,
     storage: str = "dense",
 ) -> tuple[jnp.ndarray | jsparse.BCOO, list[tuple[int, ...]]]:
-    """Construct the canonical Bose--Hubbard Hamiltonian directly.
+    """Build the Bose-Hubbard Hamiltonian in the fixed-number basis.
 
-    Parameters follow the convention
+    H = -J sum_<ij> (a_i^dag a_j + a_j^dag a_i)
+        - (U/2) sum_i n_i(n_i-1) - mu sum_i n_i.
 
-        H = -J sum_<i,j> (a_i^dag a_j + a_j^dag a_i)
-            - (U/2) sum_i n_i(n_i-1) - mu sum_i n_i.
-
-    In this convention ``U < 0`` is repulsive and ``U > 0`` is attractive.
+    Negative U gives repulsion and positive U gives attraction.
     """
     storage_key = str(storage).lower().replace("-", "_")
     if storage_key not in {"dense", "bcoo", "sparse"}:

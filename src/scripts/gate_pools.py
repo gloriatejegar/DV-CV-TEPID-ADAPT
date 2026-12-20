@@ -12,17 +12,7 @@ GATE_NUM_PARAMS = {"R": 1, "K": 1, "CK": 1, "BS": 2, "SU": 2, "S2U": 2, "BSU": 2
 
 
 def nearest_neighbor_pairs(num_modes: int, periodic: bool = False) -> List[List[int]]:
-    """
-    Return nearest-neighbor mode pairs.
-
-    Examples
-    --------
-    num_modes = 4, periodic = False:
-        [[0, 1], [1, 2], [2, 3]]
-
-    num_modes = 4, periodic = True:
-        [[0, 1], [1, 2], [2, 3], [3, 0]]
-    """
+    """List nearest-neighbor bonds and include the closing bond for periodic chains."""
     if num_modes < 1:
         raise ValueError("num_modes must be >= 1.")
 
@@ -39,14 +29,7 @@ def nearest_neighbor_pairs(num_modes: int, periodic: bool = False) -> List[List[
 
 
 def all_to_all_pairs(num_modes: int) -> List[List[int]]:
-    """
-    Return all unordered two-mode pairs.
-
-    Example
-    -------
-    num_modes = 4:
-        [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]
-    """
+    """List each unordered mode pair once."""
     if num_modes < 1:
         raise ValueError("num_modes must be >= 1.")
 
@@ -54,16 +37,7 @@ def all_to_all_pairs(num_modes: int) -> List[List[int]]:
 
 
 def gate(name: str, targets: List[int]) -> Gate:
-    """
-    Convenience helper that returns
-
-        (gate_name, target_modes, num_params)
-
-    using GATE_NUM_PARAMS.
-
-    If you add a new gate to gates_opt.py and tepid_ho_ansatz.py, also add its
-    default num_params to GATE_NUM_PARAMS above.
-    """
+    """Return the gate name, target modes and number of parameters."""
     key = str(name).upper()
 
     if key not in GATE_NUM_PARAMS:
@@ -78,17 +52,7 @@ def generate_gate_pool_HO_number_conserving(
     all_to_all: bool = False,
     include_interactions: bool = True,
 ) -> GatePool:
-    """
-    Number-conserving HO/coupled-oscillator pool.
-
-    Includes:
-        BS on mode pairs
-        R on each mode
-        optionally K and CK interactions
-
-    Excludes:
-        D, S, S2 because they do not conserve excitation number.
-    """
+    """Build the number-conserving pool of beam splitters, rotations and optional Kerr gates."""
     pairs = (
         all_to_all_pairs(num_modes)
         if all_to_all
@@ -120,11 +84,7 @@ def generate_gate_pool_BH_canonical(
     num_modes: int,
     periodic: bool = False,
 ) -> GatePool:
-    """Number-conserving pool for fixed-N_B Bose--Hubbard TEPID.
-
-    BS, R, K, and CK conserve total particle number. Displacement and
-    squeezing gates are excluded because they connect different N_B sectors.
-    """
+    """Build the fixed-number Bose-Hubbard pool."""
     return generate_gate_pool_HO_number_conserving(
         num_modes=num_modes,
         periodic=periodic,
@@ -138,17 +98,10 @@ def generate_gate_pool_BKC_all_to_all(
     *,
     include_kerr: bool = False,
 ) -> GatePool:
-    """Symmetry-preserving all-to-all pool for the bosonic Kitaev chain.
+    """Build the parity-preserving Kitaev pool on all mode pairs.
 
-    The CV-ADAPT-VQE BKC pool contains beam splitters, two-mode squeezers,
-    phase rotations, and single-mode squeezers.  The BKC model with an
-    on-site Kerr interaction additionally uses local Kerr and cross-Kerr
-    generators.  Every two-mode family is included on every unordered pair
-    of modes, independently of the connectivity of the Hamiltonian.
-
-    ``BSU``, ``S2U``, and ``SU`` are the exactly unitary, finite-cutoff
-    realizations of the paper's ``BS``, ``S2``, and ``S`` gates.  All gates in
-    this pool preserve global boson-number parity.
+    BSU, S2U and SU are the finite-cutoff unitaries for BS, S2 and S.
+    The interacting chain also uses local Kerr and cross-Kerr gates.
     """
     pool: GatePool = []
     pairs = all_to_all_pairs(num_modes)

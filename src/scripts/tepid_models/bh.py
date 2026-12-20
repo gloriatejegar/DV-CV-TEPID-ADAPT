@@ -1,4 +1,4 @@
-"""Canonical Bose--Hubbard components in the complete fixed-number sector."""
+"""Canonical Bose-Hubbard components in the complete fixed-number sector."""
 
 from __future__ import annotations
 

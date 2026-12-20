@@ -13,11 +13,9 @@ Gate = tuple[str, list[int], int]
 
 @dataclass(frozen=True)
 class ModelComponents:
-    """A complete finite-sector model for one retained rank.
+    """Model inputs at fixed rank.
 
-    ``cutoff_N`` and ``num_sites`` describe the optimizer's computational
-    encoding. Hybrid models use one flattened register and global gate
-    builders; its cutoff is the encoded sector dimension minus one.
+    Hybrid models encode the sector in one register with cutoff_N = dimension - 1.
     """
 
     name: str

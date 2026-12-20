@@ -15,12 +15,10 @@ jax.config.update("jax_enable_x64", True)
 def _hard_wall_spectral_blocks(
     gate: str, cutoff: int
 ) -> tuple[tuple[np.ndarray, np.ndarray, np.ndarray], ...]:
-    """Diagonalize the parameter-independent hard-wall coupling chains once.
+    """Diagonalize the hard-wall coupling chains once per symmetry block.
 
-    In each symmetry block, a diagonal phase change turns the real
-    skew-symmetric zero-phase generator into ``-1j`` times a real symmetric
-    tridiagonal matrix.  The block eigenvectors are constants with respect to
-    both variational gate parameters and can be reused by JAX differentiation.
+    A diagonal phase change gives -1j times a real symmetric tridiagonal matrix.
+    Its eigenvectors are independent of both variational parameters.
     """
     if cutoff < 1:
         raise ValueError("cutoff must be positive")
@@ -86,9 +84,8 @@ def _hard_wall_unitary_from_blocks(
     """Reassemble an exact finite-cutoff unitary from cached spectral blocks."""
     dimension = cutoff if gate == "SU" else cutoff * cutoff
     result = jnp.zeros((dimension, dimension), dtype=jnp.complex128)
-    # The lower off-diagonal of the original generator is positive for BSU
-    # and negative for SU/S2U.  These gauges restore that sign and the gate's
-    # optical phase after diagonalizing a positive real coupling chain.
+    # Restore the optical phase and the sign of the lower off-diagonal entries
+    # (positive for BSU, negative for SU and S2U).
     step_phase = phase + 0.5 * jnp.pi if gate == "BSU" else -phase - 0.5 * jnp.pi
     for indices, eigenvalues, eigenvectors in _hard_wall_spectral_blocks(gate, cutoff):
         vectors = jnp.asarray(eigenvectors, dtype=jnp.complex128)
@@ -102,33 +99,21 @@ def _hard_wall_unitary_from_blocks(
 
 @partial(jax.jit, static_argnames=("cutoff",))
 def rotation(theta: float, cutoff: int) -> jnp.ndarray:
-    """
-    Computes rotation gate R(theta) = exp(i * theta * n) in Fock basis.
-
-    Diagonal operator: each Fock state |n> picks up a phase exp(i*theta*n).
-    """
+    """Apply the Fock phase exp(i theta n)."""
     n = jnp.arange(cutoff, dtype=jnp.float64)
     return jnp.diag(jnp.exp(1j * theta * n)).astype(jnp.complex128)
 
 
 @partial(jax.jit, static_argnames=("cutoff",))
 def kerr(kappa: float, cutoff: int) -> jnp.ndarray:
-    """
-    Single-mode Kerr nonlinearity: K(kappa) = exp(i * kappa * n^2)
-
-    Diagonal operator applying nonlinear phase proportional to n^2.
-    """
+    """Apply the Kerr phase exp(i kappa n^2)."""
     n = jnp.arange(cutoff, dtype=jnp.float64)
     return jnp.diag(jnp.exp(1j * kappa * n**2)).astype(jnp.complex128)
 
 
 @partial(jax.jit, static_argnames=("cutoff",))
 def cross_kerr(kappa: float, cutoff: int) -> jnp.ndarray:
-    """
-    Two-mode cross-Kerr: CK(kappa) = exp(i * kappa * n1 * n2)
-
-    Diagonal in the two-mode Fock basis, phases proportional to n1*n2.
-    """
+    """Apply the cross-Kerr phase exp(i kappa n1 n2)."""
     n1 = jnp.arange(cutoff, dtype=jnp.float64)[None, :]
     n2 = jnp.arange(cutoff, dtype=jnp.float64)[:, None]
 
@@ -145,16 +130,10 @@ def squeezing_truncated_unitary(r: float, theta: float, cutoff: int) -> jnp.ndar
 
 @partial(jax.jit, static_argnames=("cutoff",))
 def beamsplitter(theta: float, phi: float, cutoff: int) -> jnp.ndarray:
-    """
-    Beamsplitter: BS(θ, φ) = exp( θ * ( e^{i φ} a† b - e^{-i φ} a b† ) )
+    """Build the two-mode beam splitter by recurrence in the Fock basis.
 
-    Two-mode beamsplitter operator in Fock basis.
-
-    Uses a 4D tensor Z[cutoff, cutoff, cutoff, cutoff] and recurrence
-    relations along ranks 3 and 4 to fill matrix elements.
-
-    Physical mask ensures total photon number conservation.
-    Returns flattened matrix of shape (cutoff^2, cutoff^2).
+    The generator is exp(i phi) a† b - exp(-i phi) a b†.
+    The occupation mask enforces total photon number conservation.
     """
     sqrt_n = jnp.sqrt(jnp.arange(cutoff, dtype=jnp.complex128))
     ct = jnp.cos(theta)

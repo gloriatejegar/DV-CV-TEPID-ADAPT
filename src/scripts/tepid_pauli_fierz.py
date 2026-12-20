@@ -1,9 +1,8 @@
-"""Spin- and inversion-symmetric H2/STO-3G Pauli--Fierz production backend.
+"""Pauli-Fierz Hamiltonian for H2/STO-3G in atomic units.
 
-Atomic units; photon occupations 0,...,D-1. The four electronic coordinates
-are analytically prepared g2, open singlet, open triplet, u2, not interacting
-target eigenvectors. The full Ne=2,Sz=0 sector is retained, including both
-combined inversion/photon parities and the Sz=0 triplet.
+The basis combines photon occupations 0 through D-1 with the electronic
+states g2, open singlet, open triplet and u2. The Ne=2, Sz=0 basis includes both
+sectors of the combined inversion and photon parity symmetry.
 """
 
 from functools import lru_cache
@@ -127,10 +126,8 @@ def pf_generators(cutoff):
     )
 
 
-# Declared native set: fermionic Givens/double-excitation rotations, qubit Z,
-# mode D/R/S/K and Z-conditioned mode displacements CD_Z. Not CNOT counts.
-# BQ: 4 orbital Givens + 4 native CD_Z = 8. AQ adds 4 orbital Z phases
-# and 2 mode phases, totaling 14. See docs/pf_benchmark.md.
+# Table XIII counts four Givens rotations and four CD_Z gates for BQ.
+# AQ adds four orbital Z rotations and two mode phases.
 PF_NATIVE_COST_CONVENTION = "declared_native_fermionic_rotations_CDZ_mode_gates_not_CNOT_counts_v2"
 PF_GATE_COSTS = dict(PFPY=1, PFPX=1, PFNU=2, PFN=1, PFK=1, PFSY=1, PFBQ=8, PFAQ=14)
 PF_RESCUE_NAMES = ("PFBQ", "PFPY", "PFAQ", "PFN", "PFNU", "PFSY")
@@ -181,12 +178,10 @@ def pf_global_gate_builders(cutoff):
 
 
 def native_compilation(name, theta, cutoff):
-    """Constructive declared-native decomposition in application order.
+    """Return native gates in application order (Table XIII).
 
-    Each Z-conditioned displacement is one hard-wall-unitary native operation.
-    Intermediate rotations need not conserve total spin/inversion; the complete
-    pool operation does. Fermionic Givens/double-excitation are native resource
-    classes here, not a claim of one CNOT or a hardware-independent count.
+    A Z-conditioned displacement counts as one native operation.
+    Spin and inversion symmetry hold for the complete pool operation.
     """
     from scipy.linalg import expm
 
@@ -197,8 +192,7 @@ def native_compilation(name, theta, cutoff):
     z = [u.T @ (np.eye(16) - 2 * a.T @ a) @ u for a in full_a]
     ip = np.eye(cutoff)
     if name == "PFNU":
-        # exp(-i theta Nu)=global phase times these two Z rotations;
-        # retain the global phase on the first matrix for exact comparison.
+        # Include the global phase of exp(-i theta Nu) in the first Z rotation.
         return [
             np.exp(-1j * theta) * np.kron(expm(0.5j * theta * z[2]), ip),
             np.kron(expm(0.5j * theta * z[3]), ip),
@@ -212,8 +206,7 @@ def native_compilation(name, theta, cutoff):
     n = np.diag(np.arange(cutoff))
     middle = []
     for ze, coefficient in zip(z, (-0.5, -0.5, 0.5, 0.5)):
-        # CD_Z(alpha)=exp(alpha Z (a^dagger-a)); do not charge its
-        # optional controlled-parity/displacement decomposition as native work.
+        # Count CD_Z(alpha) as one conditional displacement.
         middle.append(expm(theta * coefficient * np.kron(ze, a.T - a)))
     if name == "PFBQ":
         return r_before + middle + r_after

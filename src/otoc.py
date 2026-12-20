@@ -43,7 +43,7 @@ def build(record):
 
 
 def local_gate(name, params, a):
-    """Exponentiate finite ladder matrices in the original order of the modes."""
+    """Exponentiate finite ladder matrices in tensor-product mode order."""
     t = params[0]
     n = np.arange(len(a))
     if name in ("R", "K", "CK"):

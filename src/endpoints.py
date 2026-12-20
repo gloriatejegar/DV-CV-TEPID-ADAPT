@@ -113,7 +113,7 @@ def main():
         replay.check(ground, 0.9, name, 1e-8)
         if name in COLD:
             H, reconstruct = replay.prepare_replay(spec["model"], spec["parameters"])
-            # The archived optimizer converts the Hamiltonian to complex128.
+            # Use the same complex precision as the variational calculation.
             H = np.asarray(H, dtype=np.complex128)
             eig, U = np.linalg.eigh(H)
             np.testing.assert_allclose(eig, spectrum, atol=1e-11, rtol=1e-11)

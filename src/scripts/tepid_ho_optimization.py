@@ -59,14 +59,7 @@ def canonical_initial_weight_strategy(strategy: str) -> str:
 
 
 def canonical_objective_compilation(mode: str) -> str:
-    """Return the canonical objective-compilation strategy.
-
-    ``full_jit`` compiles each complete value-and-gradient objective as one
-    XLA executable.  ``segmented`` leaves the outer autodiff function eager so
-    that JAX dispatches its lower-level primitives and matrix-free control-flow
-    kernels separately.  The latter preserves the objective and derivatives
-    while avoiding oversized LLVM modules for long sparse circuits.
-    """
+    """Choose whether JAX compiles the entire objective or its individual kernels."""
     key = str(mode).strip().lower().replace("-", "_")
     aliases = {
         "jit": "full_jit",
@@ -282,7 +275,6 @@ class TEPIDGenericAdaptOptimizer:
             raise ValueError("If both m and c_states are provided, m must equal len(c_states).")
 
         if c_states is None:
-            # Default rank: keep one local ladder if m is omitted, but m is global.
             self.m = min(self.cutoff, self.total_dim) if m is None else int(m)
             if self.m < 1 or self.m > self.total_dim:
                 raise ValueError(f"m must satisfy 1 <= m <= total_dim={self.total_dim}.")
@@ -409,10 +401,7 @@ class TEPIDGenericAdaptOptimizer:
             )
 
         self.selected_gates: list[GateSpec] = []
-        # Runtime-only optimization trajectory.  Entries intentionally retain
-        # the GateSpec objects and parameter arrays needed to reconstruct the
-        # mixed state after each ADAPT step.  They are converted to a compact,
-        # JSON-safe diagnostic by the experiment runner.
+        # Save the gates and angles at each ADAPT step for continuation and rescue.
         self.adapt_history: list[dict] = []
         self._prior_progress_history: list[dict] = []
         self._prior_circuit_history: list[dict] = []
@@ -538,9 +527,7 @@ class TEPIDGenericAdaptOptimizer:
             "none" if self.candidate_selection_policy == "gradient_only" else "new_gate_only"
         )
         self.candidate_maxiter = int(candidate_maxiter)
-        # Legacy gtol arguments remain accepted for callers that construct
-        # this optimizer directly. Every BFGS invocation uses the same
-        # fixed tolerance computed by _bfgs_gradient_tolerance instead.
+        # _bfgs_gradient_tolerance sets the tolerance for all BFGS passes.
         self.candidate_gtol = float(candidate_gtol)
         self.candidate_improvement_threshold = float(candidate_improvement_threshold)
         if self.lookahead_top_k is not None and self.lookahead_top_k < 1:
@@ -691,14 +678,7 @@ class TEPIDGenericAdaptOptimizer:
         self.objective_compilation = canonical_objective_compilation(objective_compilation)
 
     def _value_and_grad(self, objective: Callable) -> Callable:
-        """Build the configured value-and-gradient evaluator.
-
-        The segmented path intentionally omits only the *outer* ``jax.jit``.
-        JAX still differentiates the same function and compiles individual
-        primitives and internal ``lax`` loops.  This keeps large matrix-free
-        circuits out of a single LLVM object without changing the numerical
-        cost function or gradient definition.
-        """
+        """Differentiate the objective and apply JIT at the configured level."""
         transformed = jax.value_and_grad(objective)
         if getattr(self, "objective_compilation", "full_jit") == "full_jit":
             return jax.jit(transformed)
@@ -753,11 +733,7 @@ class TEPIDGenericAdaptOptimizer:
         return mu_from_weight_parameters(weight_params, self.weight_mode)
 
     def prepared_state_energies(self, theta_params: jnp.ndarray) -> np.ndarray:
-        """Energy expectations of the retained states after the ADAPT circuit.
-
-        The energies are sorted before comparison because a variational
-        unitary may permute the retained computational reference states.
-        """
+        """Sort branch energies for comparison since the circuit can permute references."""
         energies = (
             self.ritz_energies(theta_params)
             if self.weight_mode == "ritz_profiled"
@@ -802,13 +778,7 @@ class TEPIDGenericAdaptOptimizer:
         weight_params: jnp.ndarray,
         theta_params: jnp.ndarray,
     ) -> jnp.ndarray:
-        """Objective used for ADAPT selection and circuit construction.
-
-        ``thermal`` at the physical beta exactly reproduces the historical
-        behavior.  A smaller ``adapt_beta`` gives a tempered projected free
-        energy, while ``state_average`` minimizes the equal-weight mean branch
-        energy (the Ky Fan/SSVQE-style subspace objective).
-        """
+        """Evaluate the objective used to rank candidate gates."""
         if self.adapt_objective == "thermal" and self.adapt_beta == self.beta:
             return self.free_energy(weight_params, theta_params)
         energies = (
@@ -828,14 +798,7 @@ class TEPIDGenericAdaptOptimizer:
         weight_params: jnp.ndarray,
         states: jnp.ndarray,
     ) -> jnp.ndarray:
-        """Evaluate the ADAPT objective from an already evolved ensemble.
-
-        Candidate screening freezes every existing gate.  Reusing the evolved
-        ensemble is therefore mathematically identical to replaying the fixed
-        circuit for every objective evaluation, while avoiding that repeated
-        work.  The implementation mirrors :meth:`adapt_objective_value` for
-        every supported weight mode and construction objective.
-        """
+        """Reuse the evolved reference columns while optimizing a trial gate."""
         h_states = self.H @ states
         if self.weight_mode == "ritz_profiled":
             projected = jnp.conj(states.T) @ h_states
@@ -967,15 +930,9 @@ class TEPIDGenericAdaptOptimizer:
         return chosen
 
     def _is_redundant_number_diagonal_append(self, candidate: GateSpec) -> bool:
-        """Return whether an appended R/K/CK can be merged exactly.
+        """Check whether a rotation, Kerr or cross-Kerr gate can merge with a matching gate.
 
-        Number rotations, Kerr gates, and cross-Kerr gates all commute.  They
-        also commute through operations on disjoint modes.  If an identical
-        generator is not separated by an operation touching its support, an
-        appended copy changes only the written parameterization: its angle can
-        be added to the earlier copy.  Skipping it prevents unfinished
-        classical reoptimization from making ADAPT pay repeatedly for the same
-        physical gate.
+        Diagonal gates commute with each other and with gates on disjoint modes.
         """
         if not self.skip_redundant_diagonal_appends:
             return False
@@ -1004,16 +961,9 @@ class TEPIDGenericAdaptOptimizer:
         restart_perturbations: Optional[Sequence[np.ndarray]] = None,
         cached_base_states: jnp.ndarray | None = None,
     ) -> tuple[np.ndarray, float, int]:
-        """Optimize an appended candidate locally or screen an insertion globally.
+        """Optimize the trial gate with the existing angles and joint weights fixed.
 
-        Joint weight parameters are held fixed during screening. Profiled
-        weights (and the Ritz rotation, when requested) are recomputed at each
-        trial point, so the screening objective is consistently the free energy.
-
-        Ordinary look-ahead appends use ``position=None`` and vary only the new
-        gate parameters; all existing circuit parameters remain fixed.  The
-        alternative-position insertion rescue supplies an explicit position and
-        retains its established full-circuit screening behavior.
+        An explicit insertion position requests a full circuit optimization.
         """
         old_selected = self.selected_gates
         if cached_base_states is None and position is None:
@@ -1178,14 +1128,7 @@ class TEPIDGenericAdaptOptimizer:
         init_amplitude: float,
         cached_base_states: jnp.ndarray | None = None,
     ) -> list[tuple[int, GateSpec, np.ndarray, float, int]]:
-        """Locally optimize shortlisted candidates in deterministic order.
-
-        The candidate gates are screened sequentially.  For each candidate,
-        the identity start and randomized starts run concurrently up to
-        ``candidate_restart_workers``.  Random perturbations are generated in
-        deterministic candidate order before any worker is launched, so the
-        worker count changes scheduling rather than the scientific inputs.
-        """
+        """Screen in candidate order and draw each set of restart angles before dispatch."""
         ordered_indices = [int(index) for index in candidate_indices]
         tasks = []
         for candidate_index in ordered_indices:
@@ -1226,7 +1169,7 @@ class TEPIDGenericAdaptOptimizer:
         return screened
 
     def physical_gate_count(self, gates=None) -> int:
-        """Declared native cost; existing one-native-gate pools are unchanged."""
+        """Sum the native gate costs, counting each undecomposed operation once."""
         gates = self.selected_gates if gates is None else gates
         return sum(
             getattr(self, "gate_native_costs", {}).get(
@@ -1244,7 +1187,6 @@ class TEPIDGenericAdaptOptimizer:
             return int(row["num_pool_operators"])
         if "selected_gates" in row:
             return len(row["selected_gates"])
-        # Unit-cost diagnostic fixtures have an unambiguous equivalent count.
         if not getattr(self, "gate_native_costs", {}):
             return int(row["num_gates"])
         raise ValueError("Pool-operation count missing from multi-cost history.")
@@ -1255,11 +1197,9 @@ class TEPIDGenericAdaptOptimizer:
         theta_params: jnp.ndarray,
         scores: Sequence[float],
     ) -> list[tuple]:
-        """Select an ordinary addition, including in temporary rescue branches.
+        """Choose the next gate for the main circuit or a rescue branch.
 
-        The gradient-only control appends the first finite maximum at identity.
-        It performs no local objective optimization and consumes no restart RNG.
-        Subsequent windowed/full optimization and plateau safeguards are shared.
+        The direct-gradient comparison in Fig. 2 starts the selected gate at identity.
         """
         started = time.perf_counter_ns()
         try:
@@ -1288,12 +1228,7 @@ class TEPIDGenericAdaptOptimizer:
         theta_params: jnp.ndarray,
         scores: Sequence[float],
     ) -> list[tuple]:
-        """Locally screen only the highest-scoring finite-gradient gates.
-
-        The ordinary append screen never broadens to the rest of the pool.
-        The independent progress-aware structured-block rescue remains the
-        escape route after two confirmed weak five-gate windows.
-        """
+        """Screen the top k gates with finite gradient scores."""
         score_array = np.asarray(scores, dtype=float)
         order = np.argsort(score_array)[::-1]
         order = order[np.isfinite(score_array[order])]
@@ -1422,10 +1357,7 @@ class TEPIDGenericAdaptOptimizer:
                 "disp": False,
             },
         )
-        # BFGS occasionally reports precision loss after stepping uphill from
-        # an already well-optimized continuation point.  The previous circuit
-        # parameters are always a feasible member of the enlarged ansatz, so a
-        # global reoptimization must never replace them by a worse point.
+        # Keep the starting point if BFGS loses precision and steps uphill.
         if not np.isfinite(res.fun) or float(res.fun) > initial_value + 1e-12:
             selected_x = x0
             selected_value = initial_value
@@ -1469,11 +1401,9 @@ class TEPIDGenericAdaptOptimizer:
         *,
         adapt_step: int,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Use a recent-gate pass, with periodic and near-target full polishes.
+        """Optimize the most recent operations, with full passes at the specified interval.
 
-        This is the direct-model default. An explicit zero window retains the
-        all-parameter-after-every-addition diagnostic control. The window
-        counts complete pool operations, independently of native gate cost.
+        The window counts pool operations. A zero window frees all gate parameters.
         """
         if self.routine_gate_window == 0:
             weight_params, theta_params, _, _, _ = self._optimize_all_params(
@@ -1542,15 +1472,7 @@ class TEPIDGenericAdaptOptimizer:
         *,
         preserve_supplied_parameters: bool,
     ) -> tuple[np.ndarray, str, np.ndarray, float]:
-        """Initialize joint weights with the diagonal-Boltzmann distribution.
-
-        Before ADAPT adds its first gate, the retained reference density
-        matrix is diagonal in the computational basis.  Its probability-only
-        free-energy minimum is therefore the Boltzmann distribution of the
-        diagonal seed energies.  Computing that conditional optimum directly
-        is both more accurate and less expensive than asking BFGS to rediscover
-        Eq. (E2).  Explicit continuation parameters are never overwritten.
-        """
+        """Initialize the empty circuit with Boltzmann weights from diagonal energies."""
         weights = np.asarray(weight_params, dtype=float)
         theta = np.asarray(theta_params, dtype=float)
         if preserve_supplied_parameters or self.selected_gates or theta.size:
@@ -1594,9 +1516,7 @@ class TEPIDGenericAdaptOptimizer:
         beamsplitters = [gate for gate in self.pool if gate.name in {"BS", "BSY"}]
         if len(kerr_by_mode) != self.num_sites or not beamsplitters:
             raise ValueError("The nonlinear escape block requires local K and BS gates.")
-        # Preserve the historical BH comparison order. On an unmixed Fock
-        # reference the leading Kerr layer contributes only a branch phase;
-        # the following beam splitters can still mix occupations.
+        # On a Fock state the Kerr layer adds a phase before the beam splitters mix occupations.
         return [kerr_by_mode[mode] for mode in range(self.num_sites)] + beamsplitters
 
     def locally_optimize_symmetry_block(
@@ -1671,16 +1591,9 @@ class TEPIDGenericAdaptOptimizer:
         input_already_fully_optimized: bool = False,
         input_optimization_quality: Mapping | None = None,
     ) -> dict:
-        """Grow by ``gate_count`` ordinary pool operations, respecting native caps.
-
-        The pool gradients and top-k local screens are recomputed after every
-        accepted gate.  Each local screen varies only the new gate, followed
-        by the same windowed/full optimization as the main ADAPT path. The
-        caller's selected circuit is restored before returning.
-        """
+        """Grow a trial branch within the native gate budget, rescoring after each step."""
         base_gates = list(self.selected_gates)
-        # Grow on a private list.  The caller may retain the original list as
-        # the incumbent circuit while comparing this temporary branch.
+        # Keep the current gate list intact while growing the trial branch.
         self.selected_gates = list(base_gates)
         previous_full_gate_count = getattr(
             self, "_run_last_full_pool_operation_count", len(base_gates)
@@ -1697,9 +1610,7 @@ class TEPIDGenericAdaptOptimizer:
                 native_count = self.physical_gate_count()
                 weight_j = jnp.asarray(branch_weight, dtype=jnp.float64)
                 theta_j = jnp.asarray(branch_theta, dtype=jnp.float64)
-                # The temporary branch uses the same one-gate screening
-                # objective as the main ADAPT path. Its parent ensemble is
-                # unchanged throughout this screen, so evolve it only once.
+                # Reuse the evolved columns for all trial gates.
                 self._screening_base_states_cache = self.state_ensemble(theta_j)
                 self.optimization_counters["cached_candidate_base_state_uses"] += 1
                 redundant_indices = {
@@ -1781,11 +1692,7 @@ class TEPIDGenericAdaptOptimizer:
             self._last_optimization_quality = previous_optimization_quality
 
     def _full_pass_quality(self, gradient_norm: float, nit: int) -> dict:
-        """Return the optimized parameters and BFGS diagnostics.
-
-        BFGS uses the infinity norm, not the returned Euclidean norm. A custom
-        optimizer that supplies only the latter gets a conservative fallback.
-        """
+        """Report the gradient infinity norm, tolerance and BFGS iteration count."""
         if self._last_optimization_quality is not None:
             return copy.deepcopy(self._last_optimization_quality)
         gtol = self._bfgs_gradient_tolerance()
@@ -1804,14 +1711,10 @@ class TEPIDGenericAdaptOptimizer:
         *,
         current_adapt_step: int,
     ) -> dict:
-        """Replace the two weak windows rather than append to their tail.
+        """Compare ordinary growth with a structured block at equal pool length.
 
-        The ordinary branch retains the optimized incumbent and grows only
-        enough to match the structured branch's pool-operation count. The
-        structured branch starts from the saved state before both windows.
-        Both are fully polished at the same final operation count. Native
-        costs may differ and remain subject to their independent caps. The incumbent
-        itself remains a candidate, so rescue cannot worsen the cell.
+        The block starts before the two slow windows. Optimize both branches
+        under the native gate cap and retain the current circuit if neither improves it.
         """
         current_gates = list(self.selected_gates)
         saved_full_count = self._run_last_full_pool_operation_count
@@ -1862,9 +1765,7 @@ class TEPIDGenericAdaptOptimizer:
             )
             block_quality = self._full_pass_quality(block_gradient_norm, block_nit)
             self._run_last_full_pool_operation_count = self.pool_operation_count()
-            # The old second pass can still improve a block whose first BFGS
-            # pass hit its iteration limit. Skip it only after the physical
-            # gradient has actually reached the configured full-pass tolerance.
+            # Retry a block if the first pass ended above the gradient tolerance.
             block_fully_optimized = (
                 np.isfinite(block_gradient_norm)
                 and block_gradient_norm <= self._bfgs_gradient_tolerance()
@@ -1898,15 +1799,7 @@ class TEPIDGenericAdaptOptimizer:
             self._last_optimization_quality = saved_optimization_quality
 
     def gate_parameter_summary(self, theta_params: np.ndarray) -> list[dict]:
-        """
-        Return optimized parameters grouped by selected ADAPT gate.
-
-        The flat theta vector is stored internally as
-
-            [params for gate 0, params for gate 1, ...]
-
-        where each gate consumes gate.num_params entries.
-        """
+        """Split the angle vector into consecutive groups of gate.num_params entries."""
         summary: list[dict] = []
         pos = 0
 
@@ -2002,9 +1895,7 @@ class TEPIDGenericAdaptOptimizer:
             "selected_gates": list(self.selected_gates),
         }
         if self.adapt_history and self.adapt_history[-1]["num_gates"] == snapshot["num_gates"]:
-            # A final global reoptimization can improve the existing ansatz
-            # without adding a gate.  Preserve its last candidate gradient but
-            # replace the thermodynamic state by the final optimized one.
+            # Update the state after final BFGS and retain the last candidate gradient.
             if snapshot["largest_candidate_gradient"] is None:
                 snapshot["largest_candidate_gradient"] = self.adapt_history[-1][
                     "largest_candidate_gradient"
@@ -2020,13 +1911,7 @@ class TEPIDGenericAdaptOptimizer:
             self.progress_callback(snapshot)
 
     def optimizer_restart_state(self) -> dict:
-        """Return deterministic search state needed after a circuit restart.
-
-        SciPy's internal BFGS state is intentionally not serialized because a
-        checkpoint is written only between ADAPT additions.  The next search
-        decision does depend on the candidate-start RNG, accumulated counters,
-        recent plateau history and rescue cooldown, so those values are kept.
-        """
+        """Save the random generator state, counters and rescue history between ADAPT steps."""
         required_points = max(1, 2 * self.progress_rescue_window + 1)
         combined_history = [
             *self._prior_progress_history,
@@ -2285,12 +2170,9 @@ class TEPIDGenericAdaptOptimizer:
         initial_optimizer_restart_state: Mapping | None = None,
         resume_at_adapt_boundary: bool = False,
     ) -> TEPIDResult:
-        """Run ADAPT, optionally continuing from a previously optimized circuit.
+        """Run ADAPT from an empty circuit or a continuation state.
 
-        ``frozen_theta_prefix`` identifies an analytic seed prefix that remains
-        cached during routine ADAPT global optimizations.  A positive
-        ``seed_unfreeze_interval`` temporarily unfreezes it after that many
-        accepted gates; ``final_unfreeze_seed`` controls the final joint pass.
+        A frozen seed prefix can be released at fixed intervals and in the final pass.
         """
         rng = np.random.default_rng(self.seed)
         initial_logits = rng.normal(loc=0.0, scale=1e-3, size=(self.m,))
@@ -2402,9 +2284,7 @@ class TEPIDGenericAdaptOptimizer:
             and int(self._prior_progress_history[-1]["adapt_iteration"]) == initial_adapt_steps
             and int(self._prior_progress_history[-1]["num_gates"]) == self.physical_gate_count()
         ):
-            # ``run`` records the supplied boundary before the next pool scan.
-            # Drop its saved duplicate so the rolling rescue window is exactly
-            # the same as in an uninterrupted execution.
+            # The next pool scan records this boundary again.
             self._prior_progress_history.pop()
         if (
             self._prior_circuit_history
@@ -2485,11 +2365,7 @@ class TEPIDGenericAdaptOptimizer:
                     "preoptimize_initial_circuit requires supplied restart parameters."
                 )
             if reweight_continuation_at_target_beta:
-                # A circuit checkpoint is inherited from a warmer point, but
-                # its thermal probabilities should describe the new target
-                # temperature before the joint warm-start optimization.  The
-                # branch energies are evaluated with the inherited circuit;
-                # the subsequent BFGS still optimizes both weights and gates.
+                # Reweight the inherited branches at the new temperature before joint BFGS.
                 branch_energies = np.asarray(
                     self.rotated_seed_energies(jnp.asarray(theta_params, dtype=jnp.float64)),
                     dtype=float,
@@ -2518,9 +2394,7 @@ class TEPIDGenericAdaptOptimizer:
             if initial_frozen_prefix == 0:
                 self._run_last_full_pool_operation_count = self.pool_operation_count()
 
-        # Persist a restartable state before the first pool scan.  If screening
-        # is interrupted, a rerun can resume from this exact optimized circuit
-        # rather than repeating every completed ADAPT step.
+        # Save the optimized circuit before the first pool scan.
         self._record_adapt_snapshot(
             adapt_iteration=adapt_steps_completed,
             weight_params=weight_params,
@@ -2637,9 +2511,7 @@ class TEPIDGenericAdaptOptimizer:
         if pending_stop is not None:
             stopping_reason = str(pending_stop)
         for local_it in () if pending_stop is not None else self._adapt_iteration_indices():
-            # Only this boundary is replayable without repeating a partly
-            # committed rescue/RNG decision. Existing diagnostic snapshots
-            # below are deliberately not advertised as restart boundaries.
+            # Save the random generator state before the next rescue decision.
             self._remaining_decisions = (
                 None if self.adapt_iters is None else self.adapt_iters - local_it
             )
@@ -2675,9 +2547,7 @@ class TEPIDGenericAdaptOptimizer:
                     else "maximum_adapt_gates"
                 )
                 break
-            # Confirm a slow two-window trajectory before screening the next
-            # gate. Doing this here keeps every screened candidate consistent
-            # with the polished parent if the full pass moves older angles.
+            # Recheck slow progress before scoring gates at the updated angles.
             progress_diagnostics = self._progress_rescue_diagnostics()
             if progress_diagnostics is not None and not bool(progress_diagnostics["triggered"]):
                 self._run_consecutive_failed_progress_rescues = 0
@@ -2827,7 +2697,7 @@ class TEPIDGenericAdaptOptimizer:
                 if accepted:
                     self._run_consecutive_failed_progress_rescues = 0
                 else:
-                    # Kept for work accounting and old clients, never for stopping.
+                    # This counter measures work and does not enter the stopping test.
                     self.optimization_counters["progress_rescue_no_improvement"] += 1
                     self._run_consecutive_failed_progress_rescues += 1
                     self.optimization_counters["progress_rescue_max_consecutive_failures"] = max(
@@ -2923,8 +2793,7 @@ class TEPIDGenericAdaptOptimizer:
                 break
 
             if self.lookahead_top_k is None:
-                # Standard ADAPT: select the largest-gradient gate and append
-                # it at the identity (zero new parameters) before global BFGS.
+                # Start the maximum-gradient gate at the identity.
                 best_gate = gradient_best_gate
                 initial_new_params = np.zeros(
                     best_gate.num_params,
@@ -2990,12 +2859,7 @@ class TEPIDGenericAdaptOptimizer:
             if effective_gate_cap is not None:
                 remaining_gate_slots = effective_gate_cap - self.physical_gate_count()
                 if remaining_gate_slots < self.physical_gate_count([batch_gates[0]]):
-                    # Another tournament worker can publish a tighter shared
-                    # cap while this worker is screening its next candidate.
-                    # Stop before copying ``initial_trial_theta``: that vector
-                    # already contains the screened gate's parameters, whereas
-                    # the gate itself has not yet been appended.  Keeping the
-                    # vector would make the inherited checkpoint inconsistent.
+                    # Discard the trial angles if the gate would exceed the current budget.
                     stopping_reason = (
                         "gate_synchronized_tournament_cap"
                         if shared_gate_cap is not None and shared_gate_cap <= effective_gate_cap

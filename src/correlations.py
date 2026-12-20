@@ -1,8 +1,4 @@
-"""Replay the ten saved cells behind Figs. 11 to 14 and Tables VIII and IX.
-
-Run from the project root with the same JAX environment as replay.py.
-The separate plot builder needs only the exported NPZ, JSON, NumPy, Matplotlib and LaTeX.
-"""
+"""Compute the correlations in Figs. 11-14 and Tables VIII and IX."""
 
 import argparse
 import csv

@@ -5,8 +5,6 @@ Reproduction code for the Bose-Hubbard (BH), bosonic Kitaev chain with Kerr inte
 
 The [figures](figures/) and [data](data/) cover 276 main scan points, 78 additional
 molecular points and the separate gate-selection comparison in Fig. 2.
-Each [selected circuit](data/rescue_selected.jsonl) includes its ordered operations, angles, reference indices
-and thermal probabilities.
 
 ## Installation
 
@@ -35,13 +33,90 @@ trajectories. It also checks the selection among 923 completed candidates.
 Table II gives the analytic loading costs. Table VII counts only qumode and hybrid
 gates. The CSV files retain unrounded values.
 
-For a single circuit, use
+## How the calculation works
+
+[layout.py](src/layout.py) reads [grid.json](config/grid.json) and names each
+point by model, parameters, temperature index and rank. In `bh_lambda_m3_b3_m9`,
+`bh_lambda_m3` denotes the Bose-Hubbard model at $\Lambda=-3$, `b3` selects
+the fourth temperature ($\beta J=0.27205645$) and `m9` sets the rank to nine.
+Nine bosons on three sites give 55
+Fock states. The [BH model](src/scripts/tepid_models/bh.py) builds the
+Hamiltonian in this basis and takes the first nine states as references.
+
+### Variational state
+
+The circuit applies the same gates to every reference. In the BH example,
+each gate multiplies a $55 \times 9$ matrix from the left. Its columns
+$|\psi_i\rangle=U(\theta)|c_i\rangle$ remain orthonormal. The trial state is
+$\rho=\sum_i\mu_i |\psi_i\rangle\langle\psi_i|$, so its entropy depends
+only on the probabilities $\mu_i$. The
+[optimizer](src/scripts/tepid_ho_optimization.py) minimizes
+
+$$
+F(\theta,\mu)=\sum_{i=1}^{m}\mu_i\langle\psi_i|H|\psi_i\rangle
++\frac{1}{\beta}\sum_{i=1}^{m}\mu_i\ln\mu_i .
+$$
+
+The [hyperspherical parametrization](src/scripts/tepid_ho_ansatz.py) uses $m-1$
+angles to keep the probabilities nonnegative and normalized.
+
+### Gate selection and stopping
+
+[scan.py](src/scan.py) starts each point with an empty circuit and Boltzmann
+weights from the diagonal reference energies. It also tries available
+[warm starts](src/model.py) from the preceding temperature at fixed rank
+and the preceding rank at fixed temperature.
+
+At each ADAPT step, JAX evaluates the free-energy gradients of eligible gates
+at the identity. The optimizer tests the five gates with the largest gradient
+norms. It varies each trial gate separately with the circuit and weights fixed,
+then appends the gate that gives the lowest free energy. BFGS updates the
+weights and the last ten operations, with a full optimization every ten additions.
+If two consecutive five-operation windows show little progress, the code
+tests a model-specific block against ordinary growth at equal pool length.
+
+The stopping test compares the optimization error $F-F_m$ with the
+truncation error $F_m-F_G$. Here $F_m$ uses the lowest $m$ eigenvalues of
+$H$ and $F_G$ uses its full spectrum. The main scans allow 1% of the
+truncation error, with a floor of $10^{-10}$. The driver selects the
+successful circuit with the fewest native gates and breaks ties by lower
+free energy. The [protocol](PROTOCOL.md) gives the rescue criteria and
+the separate tolerance and reference updates for the extended PF scan.
+
+### Replaying a circuit
+
+[replay.py](src/replay.py) reads `final.refs` from each
+[selected record](data/rescue_selected.jsonl). Each entry in `selected_gates`
+specifies the gate, its modes and how many values to take from `theta_params`.
+After applying the gates in order, `measure` uses `mu` to compute the energy
+and entropy. It obtains the Gibbs fidelity from the singular values of the
+probability-weighted overlaps between the circuit columns and the energy
+eigenvectors.
+
+To replay the BH example, run
 
 ```sh
 python src/replay.py build/example.csv --sample bh_lambda_m3_b3_m9
 ```
 
-### Figure index
+The selected circuit has [22 gates](data/replay.csv) and
+$F/J=-17.12942907$. The gap of $0.00212565\,J$ is below the stopping
+threshold of $0.00401508\,J$.
+
+### From circuits to figures
+
+[correlations.py](src/correlations.py) evolves the observable in the energy
+basis. It evaluates the same correlation function for the variational state,
+the exact rank-$m$ Gibbs state and the full Gibbs state. Their pairwise differences
+separate the optimization and truncation errors in Figs. 12 and 14.
+For Fig. 15, [otoc.py](src/otoc.py) keeps the gates fixed and recomputes
+the branch probabilities at $\beta J=0.8$. The cutoff curves in Figs. 16
+and 17 use [exact diagonalization](src/cutoffs.py).
+
+[plot.py](plot.py) reads the numerical results from `data/` by default.
+Pass `--data build/data` to plot the values computed by [verify.py](verify.py).
+
+## Figure index
 
 | Figure | PDF | Inputs and calculation |
 | --- | --- | --- |
@@ -58,7 +133,6 @@ python src/replay.py build/example.csv --sample bh_lambda_m3_b3_m9
 | 15 | [Parity OTOCs](figures/bkc_kerr_otoc_comparison.pdf) | [Samples](data/otoc/bkc_kerr_parity_otoc.csv) and [reweighting](src/otoc.py) |
 | 16, 17 | [BKC+Kerr](figures/bkc_thermal_cutoff_differences.pdf), [PF](figures/pf_photon_cutoff_differences.pdf) cutoff dependence | [Curves](data/cutoffs.npz) and [diagonalization](src/cutoffs.py) |
 
-
 ## Repeat the optimization
 
 [Scan settings and commands](PROTOCOL.md) describe the gate budgets, continuation
@@ -69,5 +143,5 @@ python src/scan.py bh_lambda_m3 --through bh_lambda_m3_b0_m5
 python src/replay.py build/test.csv --runs build/scans --sample bh_lambda_m3_b0_m3 bh_lambda_m3_b0_m5
 ```
 
-The full search is computationally expensive. Individual candidates can take
-many CPU hours. Replaying a saved circuit requires no optimization or cluster access.
+A single candidate can take many CPU hours. Use `replay.py` to evaluate a
+saved circuit without running the optimization.

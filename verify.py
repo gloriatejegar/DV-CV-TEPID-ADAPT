@@ -1,4 +1,4 @@
-"""Recompute the plotted data using the archived states and check numerical agreement."""
+"""Recompute observables from the selected circuits and check the figure data."""
 
 import csv
 import json

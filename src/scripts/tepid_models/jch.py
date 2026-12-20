@@ -1,4 +1,4 @@
-"""Fixed-charge Jaynes--Cummings--Hubbard lattice components."""
+"""Fixed-charge Jaynes-Cummings-Hubbard lattice components."""
 
 from __future__ import annotations
 
