@@ -18,11 +18,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-On Windows, activate with `.venv\Scripts\Activate.ps1`. The pinned versions were
-tested on CPU with double precision. Plotting also requires TeX Live with `latex`,
-`pdflatex`, `standalone`, TikZ, AMS math and Computer Modern fonts.
-The numerical checks run without TeX.
-
 ## Reproduce the paper
 
 | Command | Output |
