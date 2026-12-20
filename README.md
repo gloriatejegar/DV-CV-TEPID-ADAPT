@@ -58,17 +58,6 @@ python src/replay.py build/example.csv --sample bh_lambda_m3_b3_m9
 | 15 | [Parity OTOCs](figures/bkc_kerr_otoc_comparison.pdf) | [Samples](data/otoc/bkc_kerr_parity_otoc.csv) and [reweighting](src/otoc.py) |
 | 16, 17 | [BKC+Kerr](figures/bkc_thermal_cutoff_differences.pdf), [PF](figures/pf_photon_cutoff_differences.pdf) cutoff dependence | [Curves](data/cutoffs.npz) and [diagonalization](src/cutoffs.py) |
 
-### Degenerate levels
-
-Branch fidelities use the full eigenspace at the corresponding energy. If rank
-`m` splits a degenerate multiplet, the projector onto the first `m` eigenvectors
-can depend on the eigensolver. This affects the infidelity relative to the exact
-rank-`m` ensemble. The published endpoint data include the projector fingerprints.
-The source archive contains no projector matrices. The replay lists any differences at these
-boundaries and checks the branch and full Gibbs results independently. The six
-reference-sensitive entries in Figs. 6-8 are BH at Λ = ±3 and m = 5, 7, BKC+Kerr
-at U/J = -1 and m = 3, and JCH at J/g = 0.5, δ/g = 0 and m = 5. Use
-`python plot.py` for the published reference choices.
 
 ## Repeat the optimization
 
