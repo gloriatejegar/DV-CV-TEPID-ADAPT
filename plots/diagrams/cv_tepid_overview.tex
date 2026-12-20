@@ -1,0 +1,251 @@
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{arrows.meta,calc}
+
+% Self-contained vector artwork. All positions are in centimeters.
+% The page is designed for the full two-column width of the manuscript.
+% Use standard Computer Modern text and mathematics throughout.
+\definecolor{ink}{HTML}{252B31}
+\definecolor{muted}{HTML}{30373D}
+\definecolor{inputbg}{HTML}{F7EEDB}
+\definecolor{preparebg}{HTML}{D7EBF8}
+\definecolor{usebg}{HTML}{D9EFE6}
+\definecolor{blue}{HTML}{2479AD}
+\definecolor{green}{HTML}{268774}
+\definecolor{blueheading}{HTML}{20343F}
+\definecolor{greenheading}{HTML}{243B33}
+\definecolor{rose}{HTML}{BF5B82}
+\definecolor{gold}{HTML}{D99B33}
+\definecolor{gatebg}{HTML}{FFFFFF}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\fontsize{9}{11}\selectfont,
+  text=ink,
+  line cap=round,line join=round,
+  flow/.style={draw=ink,line width=0.65pt,-{Stealth[length=1.6mm,width=1.2mm]}},
+  feedback/.style={draw=blue,line width=0.8pt,-{Stealth[length=1.6mm,width=1.2mm]}},
+  branch/.style={draw=green,line width=0.65pt,-{Stealth[length=1.5mm,width=1.1mm]}},
+  heading/.style={font=\fontsize{11}{13}\selectfont,anchor=west},
+  stage/.style={font=\bfseries\fontsize{8.5}{10.2}\selectfont,align=center},
+  inputstage/.style={stage,font=\bfseries\fontsize{7.8}{9.5}\selectfont},
+  detail/.style={font=\fontsize{8.5}{10.3}\selectfont,align=center,text=muted},
+  tick/.style={circle,draw=ink,fill=white,line width=0.65pt,inner sep=0pt,minimum size=3.5pt},
+  mini/.style={draw=blue!55,fill=white,rounded corners=2pt,line width=0.55pt,minimum height=0.38cm,font=\fontsize{8}{9}\selectfont},
+  gate/.style={draw=blue!75,fill=gatebg,rounded corners=1.4pt,line width=0.6pt,minimum width=0.47cm,minimum height=0.40cm,inner sep=2pt}
+]
+
+% Panel backgrounds.
+\fill[rounded corners=9pt,inputbg] (0,0) rectangle (2.30,7.45);
+\fill[rounded corners=9pt,preparebg] (2.58,3.47) rectangle (18.50,7.45);
+\fill[rounded corners=9pt,usebg] (2.58,0) rectangle (18.50,3.20);
+
+% Shared inputs.
+\node[align=center,font=\bfseries\fontsize{10}{11.5}\selectfont]
+  at (1.15,6.93) {Qubits and\\qumodes};
+
+% Two harmonic oscillators (bottom) and two two-level systems (top).
+% The two columns are 0.66 cm apart and have no connecting lines.
+\begin{scope}[yshift=0.10cm]
+
+
+% Upper row: two two-level systems.
+\foreach \x in {0.82,1.48}{
+  \begin{scope}[shift={(\x,6.08)}]
+    \filldraw[
+      fill=green!22,
+      draw=green!85!ink,
+      line width=0.9pt
+    ] (0,0) circle (0.26);
+
+    % Two qubit energy levels.
+    \draw[ink,line width=1.1pt]
+      (-0.16, 0.09) -- (0.16, 0.09);
+    \draw[ink,line width=1.1pt]
+      (-0.16,-0.09) -- (0.16,-0.09);
+  \end{scope}
+}
+
+% Lower row: two harmonic oscillators.
+\foreach \x in {0.82,1.48}{
+  \begin{scope}[shift={(\x,5.43)}]
+    \filldraw[
+      fill=blue!18,
+      draw=blue!85!ink,
+      line width=0.9pt
+    ] (0,0) circle (0.26);
+
+    % Harmonic oscillator potential and levels, shifted downward.
+    \begin{scope}[yshift=-0.06cm]
+
+      % Harmonic oscillator potential (unchanged).
+      \draw[ink,line width=0.9pt]
+        (-0.19,0.16)
+        .. controls (-0.12,-0.19)
+                 and (0.12,-0.19)
+        .. (0.19,0.16);
+
+      % Three oscillator energy levels, shifted upward.
+      \begin{scope}[yshift=0.03cm]
+        \draw[ink,line width=0.95pt]
+          (-0.07,-0.07) -- (0.07,-0.07);
+        \draw[ink,line width=0.95pt]
+          (-0.12, 0.00) -- (0.12, 0.00);
+        \draw[ink,line width=0.95pt]
+          (-0.15, 0.07) -- (0.15, 0.07);
+      \end{scope}
+
+
+    \end{scope}
+
+  \end{scope}
+}
+\end{scope}
+
+% Move the input text below the symbols 0.15 cm downward.
+\begin{scope}[yshift=-0.30cm]
+
+% Target.
+\node[inputstage] at (1.15,5.17) {Target};
+\node[font=\fontsize{12}{13}\selectfont]
+  at (1.15,4.79) {$\hat H,\ \beta,\ m$};
+
+% Separator between Target and References.
+\draw[ink!17,line width=0.5pt]
+  (0.30,4.39) -- (2.00,4.39);
+
+% References.
+\node[inputstage] at (1.15,4.10) {References};
+\node[font=\fontsize{11}{12}\selectfont]
+  at (1.15,3.65) {$\{|c_k\rangle\}_{k=0}^{m-1}$};
+\node[detail] at (1.15,3.08)
+  {Symmetry\\adapted};
+
+% Separator between References and Gate pool.
+\draw[ink!17,line width=0.5pt]
+  (0.30,2.60) -- (2.00,2.60);
+
+% Gate pool.
+\node[inputstage] at (1.15,2.31) {Gate pool};
+\node[font=\fontsize{11}{12}\selectfont]
+  at (1.15,1.87) {$\{\hat O_r(\vartheta_r)\}$};
+\node[detail] at (1.15,1.10)
+  {Symmetry\\compatible\\operations};
+
+\end{scope}
+
+% Panel (a): one adaptive loop, with two ways to load the same mixture.
+\node[heading,text=blueheading] at (2.97,7.04) {(a)\ Adaptive thermal-state preparation};
+
+\node[mini,minimum width=1.25cm] (purify) at (3.75,6.40) {Purify};
+\node[mini,minimum width=1.25cm] (sample) at (5.18,6.40) {Sample};
+\draw[blue!70,line width=0.6pt] (purify.south) -- (3.75,6.07) -- (4.47,6.07);
+\draw[blue!70,line width=0.6pt] (sample.south) -- (5.18,6.07) -- (4.47,6.07);
+\node[fill=preparebg,inner sep=1pt] (refstate) at (4.47,5.77) {$\hat\rho_{\mathrm{ref}}(\boldsymbol\mu)$};
+\draw[feedback] (4.47,6.07) -- (refstate.north);
+
+% Shared adaptive circuit, shown as a complete system unitary.
+% The wires represent the full physical qubit and qumode registers.
+% Loading ancillas are not part of this U block.
+\node[font=\fontsize{7.3}{8}\selectfont,anchor=east,text=muted] at (7.10,6.35) {$\mathcal H_{\rm q}^{\otimes n_{\rm q}}$};
+\node[font=\fontsize{7.3}{8}\selectfont,anchor=east,text=muted] at (7.10,5.94) {$\mathcal H_{\rm m}^{\otimes n_{\rm m}}$};
+\draw[ink!70,line width=0.55pt] (7.15,6.35) -- (9.11,6.35);
+\foreach \off in {-.055,0,.055}{
+  \draw[ink!70,line width=0.55pt] (7.15,5.94+\off) -- (9.11,5.94+\off);
+}
+\node[gate,minimum width=1.52cm,minimum height=0.84cm,
+      fill=rose!14,draw=rose!85,font=\fontsize{10}{12}\selectfont]
+  at (8.13,6.145) {$\hat U(\boldsymbol\vartheta)$};
+
+% Measurements and the classical objective.
+\node[font=\fontsize{10.5}{12}\selectfont] at (11.79,6.45)
+  {$\varepsilon_k=\langle\psi_k|\hat H|\psi_k\rangle$};
+\node[font=\fontsize{10}{11}\selectfont] at (11.79,5.94)
+  {$g_r=\left.\partial_{\vartheta_r}F\right|_{\vartheta_r=0}$};
+\node[font=\fontsize{11}{12.5}\selectfont] at (16.00,6.48)
+  {$F=\sum_k\mu_k\varepsilon_k-\frac{S}{\beta}$};
+\node[font=\fontsize{9}{10}\selectfont,text=muted] at (16.00,5.94)
+  {$S(\boldsymbol\mu)=-\sum_k\mu_k\ln\mu_k$};
+
+% The forward pass.
+\draw[flow] (2.30,5.40) -- (4.31,5.40);
+\draw[flow] (4.62,5.40) -- (7.97,5.40);
+\draw[flow] (8.28,5.40) -- (11.64,5.40);
+\draw[flow] (11.94,5.40) -- (15.85,5.40);
+\node[tick] at (4.47,5.40) {};
+\node[tick] at (8.13,5.40) {};
+\node[tick] at (11.79,5.40) {};
+\node[tick] at (16.00,5.40) {};
+\node[stage] at (4.47,5.02) {Load references};
+\node[stage] at (8.13,5.02) {Apply adaptive circuit};
+\node[stage] at (11.79,5.02) {Measure};
+\node[stage] at (16.00,5.02) {Select and optimize};
+\node[detail] at (4.47,4.45) {Purified or sampled\\reference mixture};
+\node[detail] at (8.13,4.45) {$|\psi_k\rangle=\hat U(\boldsymbol\vartheta)|c_k\rangle$};
+\node[detail,text width=3.1cm] at (11.79,4.45) {Branch energies and\\pool gradients};
+\node[detail] at (16.00,4.45) {Append a gate\\and minimize $F$};
+
+% Both the probabilities and the shared circuit change during optimization.
+\draw[feedback] (16.15,5.40) -- (18.13,5.40) -- (18.13,3.86)
+  -- (4.47,3.86) -- (4.47,4.13);
+\node[fill=preparebg,inner xsep=5pt,inner ysep=1pt,
+      font=\fontsize{8.5}{10}\selectfont,text=blueheading] at (10.85,3.86)
+  {Update thermal weights $\boldsymbol\mu$ and circuit parameters $\boldsymbol\vartheta$};
+
+% Panel (b): all outputs use the same optimized state or learned basis.
+\node[heading,text=greenheading] at (2.97,2.84) {(b)\ Observables and reuse};
+\node[stage] at (4.99,2.26) {Prepared finite-rank state};
+\node[font=\fontsize{10.5}{12}\selectfont] at (4.99,1.57)
+  {$\hat\rho_{\mathrm V}=\displaystyle\sum_{k=0}^{m-1}\mu_k|\psi_k\rangle\langle\psi_k|$};
+\node[detail,text width=3.9cm] at (4.99,0.64)
+  {Optimized weights and\\a common low-energy basis};
+\draw[green,line width=0.65pt] (7.19,1.57) -- (7.63,1.57) -- (7.63,2.34) -- (16.54,2.34);
+\draw[branch] (9.40,2.34) -- (9.40,2.02);
+\draw[branch] (12.97,2.34) -- (12.97,2.02);
+\draw[branch] (16.54,2.34) -- (16.54,2.02);
+
+% Thermodynamics icon. Curves are schematic, not numerical results.
+\begin{scope}[shift={(8.87,1.31)}]
+  \draw[ink!65,line width=0.45pt] (0,0.03) -- (0,0.59);
+  \draw[ink!65,line width=0.45pt] (0,0.03) -- (1.06,0.03);
+  \draw[blue,line width=0.95pt] plot[smooth] coordinates
+    {(0.07,0.53) (0.22,0.33) (0.44,0.21) (0.70,0.16) (1.02,0.13)};
+  \draw[gold,line width=0.95pt] plot[smooth] coordinates
+    {(0.07,0.12) (0.26,0.17) (0.48,0.29) (0.73,0.42) (1.02,0.47)};
+\end{scope}
+\node[stage] at (9.40,0.98) {Thermodynamics};
+\node[detail] at (9.40,0.51) {$F,\quad\langle\hat H\rangle,\quad S$};
+
+% Temperature transfer icon: changing probabilities in a fixed basis.
+\begin{scope}[shift={(12.33,1.32)}]
+  \draw[ink!55,line width=0.4pt] (0,0.02) -- (0.49,0.02);
+  \fill[blue!85] (0.05,0.02) rectangle (0.14,0.35);
+  \fill[blue!60] (0.21,0.02) rectangle (0.30,0.24);
+  \fill[blue!35] (0.37,0.02) rectangle (0.46,0.14);
+  \draw[flow] (0.58,0.27) -- (0.80,0.27);
+  \draw[ink!55,line width=0.4pt] (0.88,0.02) -- (1.37,0.02);
+  \fill[green!90] (0.93,0.02) rectangle (1.02,0.51);
+  \fill[green!60] (1.09,0.02) rectangle (1.18,0.13);
+  \fill[green!35] (1.25,0.02) rectangle (1.34,0.05);
+\end{scope}
+\node[stage] at (12.97,0.98) {Temperature transfer};
+\node[detail] at (12.97,0.51) {Reweight the learned basis};
+
+% Correlation icon: a schematic oscillatory observable.
+\begin{scope}[shift={(15.92,1.33)}]
+  \draw[ink!65,line width=0.45pt] (0,-0.03) -- (0,0.55);
+  \draw[ink!30,line width=0.4pt] (0,0.23) -- (1.23,0.23);
+  \draw[green,line width=0.95pt]
+    plot[domain=0.04:1.23,samples=65] (\x,{0.23+0.26*exp(-0.8*\x)*cos(510*\x)});
+  \draw[rose,line width=0.7pt,densely dotted]
+    plot[domain=0.04:1.23,samples=65] (\x,{0.23+0.235*exp(-0.8*\x)*cos(510*\x+8)});
+\end{scope}
+\node[stage] at (16.54,0.98) {Thermal correlations};
+\node[detail,font=\fontsize{7.8}{9.5}\selectfont] at (16.54,0.51)
+  {$C_{\hat\rho}(t)=\operatorname{Tr}[\hat\rho\,\hat A(t)\hat A]$};
+
+\end{tikzpicture}
+\end{document}

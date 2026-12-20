@@ -1,0 +1,106 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\begin{document}
+\begin{minipage}{510pt}
+\begingroup%
+\definecolor{loadMotifBlue}{RGB}{232,243,251}%
+\definecolor{loadMotifGreen}{RGB}{232,246,236}%
+\definecolor{loadMotifPeach}{RGB}{252,241,225}%
+\definecolor{loadMotifInk}{RGB}{40,48,55}%
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+ x=1cm,y=1cm,
+ font=\small,
+ text=loadMotifInk,
+ line width=.55pt,
+ loadMotifGate/.style={draw=loadMotifInk,fill=white,rounded corners=1.2pt,
+   minimum width=1.04cm,inner sep=2pt},
+ loadMotifLabel/.style={anchor=east,font=\footnotesize},
+ loadMotifTitle/.style={font=\small\bfseries,anchor=west},
+ loadMotifMap/.style={font=\small,align=center}
+]
+ % Use the complete panel bounds when scaling to the manuscript width.
+
+ \begin{scope}
+   \fill[loadMotifBlue,rounded corners=5pt] (0,.03) rectangle (5.65,4.48);
+   \node[loadMotifTitle] at (.20,4.12) {(a) Number transfer};
+   \node[loadMotifLabel] at (1.56,3.42) {$\ket{\downarrow}_f$};
+   \node[loadMotifLabel] at (1.56,2.75) {$\ket{n_a}_a$};
+   \node[loadMotifLabel,align=right] at (1.56,2.08) {$\ket{\downarrow}_s$};
+   \node[loadMotifLabel] at (1.56,1.41) {$\ket{n_b}_b$};
+   \draw (1.73,3.42)--(5.29,3.42);
+   \draw (1.73,2.08)--(4.95,2.08);
+   \foreach \yy in {2.75,1.41}{
+     \foreach \off in {-.055,0,.055}{
+       \draw (1.73,\yy+\off)--(5.29,\yy+\off);
+     }
+   }
+   \draw (2.64,3.42)--(2.64,2.98);
+   \fill (2.64,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=1.13cm] at (2.64,2.415) {${\rm RSB}_a$};
+   \draw (4.22,3.42)--(4.22,2.31);
+   \fill (4.22,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=1.13cm] at (4.22,1.745) {${\rm RSB}_b$};
+   \node[font=\footnotesize,anchor=west,inner sep=1pt] at (5.01,2.08) {$\ket{\downarrow}_s$};
+   \node[loadMotifMap] at (2.825,.66)
+     {$\ket{n_a,n_b}_{ab}\to\ket{n_a-1,n_b+1}_{ab}$};
+   \node[font=\footnotesize] at (2.825,.26) {Two controlled red-sideband pulses};
+ \end{scope}
+
+ \begin{scope}[xshift=5.88cm]
+   \fill[loadMotifGreen,rounded corners=5pt] (0,.03) rectangle (5.65,4.48);
+   \node[loadMotifTitle] at (.20,4.12) {(b) Pair loading};
+   \node[loadMotifLabel] at (1.56,3.42) {$\ket{\downarrow}_f$};
+   \node[loadMotifLabel] at (1.56,2.75) {$\ket{n_a}_a$};
+   \node[loadMotifLabel,align=right] at (1.56,2.08) {$\ket{\downarrow}_s$};
+   \node[loadMotifLabel] at (1.56,1.41) {$\ket{n_b}_b$};
+   \draw (1.73,3.42)--(5.29,3.42);
+   \draw (1.73,2.08)--(4.95,2.08);
+   \foreach \yy in {2.75,1.41}{
+     \foreach \off in {-.055,0,.055}{
+       \draw (1.73,\yy+\off)--(5.29,\yy+\off);
+     }
+   }
+   \draw (2.64,3.42)--(2.64,2.98);
+   \fill (2.64,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=1.13cm] at (2.64,2.415) {${\rm BSB}_a$};
+   \draw (4.22,3.42)--(4.22,2.31);
+   \fill (4.22,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=1.13cm] at (4.22,1.745) {${\rm RSB}_b$};
+   \node[font=\footnotesize,anchor=west,inner sep=1pt] at (5.01,2.08) {$\ket{\downarrow}_s$};
+   \node[loadMotifMap] at (2.825,.66)
+     {$\ket{n_a,n_b}_{ab}\to\ket{n_a+1,n_b+1}_{ab}$};
+   \node[font=\footnotesize] at (2.825,.26) {Controlled blue and red sidebands};
+ \end{scope}
+
+ \begin{scope}[xshift=11.76cm]
+   \fill[loadMotifPeach,rounded corners=5pt] (0,.03) rectangle (5.65,4.48);
+   \node[loadMotifTitle] at (.20,4.12) {(c) Single-boson addition};
+   \node[loadMotifLabel] at (1.56,3.42) {$\ket{\downarrow}_f$};
+   \node[loadMotifLabel,align=right] at (1.56,2.42) {$\ket{\downarrow}_s$};
+   \node[loadMotifLabel] at (1.56,1.41) {$\ket{n_a}_a$};
+   \draw (1.73,3.42)--(5.29,3.42);
+   \draw (1.73,2.42)--(4.95,2.42);
+   \foreach \off in {-.055,0,.055}{
+     \draw (1.73,1.41+\off)--(5.29,1.41+\off);
+   }
+   \draw (2.64,3.42)--(2.64,2.65);
+   \fill (2.64,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=1.47cm] at (2.64,1.915) {${\rm BSB}_a$};
+   \draw (4.22,3.42)--(4.22,2.64);
+   \fill (4.22,3.42) circle (.046);
+   \node[loadMotifGate,minimum height=.44cm,minimum width=.74cm]
+     at (4.22,2.42) {$\hat X_s$};
+   \node[font=\footnotesize,anchor=west,inner sep=1pt] at (5.01,2.42) {$\ket{\downarrow}_s$};
+   \node[loadMotifMap] at (2.825,.66) {$\ket{n_a}_a\to\ket{n_a+1}_a$};
+   \node[font=\footnotesize] at (2.825,.26) {Controlled blue sideband and reset};
+ \end{scope}
+\end{tikzpicture}%
+}%
+\endgroup%
+
+\end{minipage}
+\end{document}

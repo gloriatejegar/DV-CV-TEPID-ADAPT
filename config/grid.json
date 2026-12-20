@@ -1,0 +1,2736 @@
+{
+  "bh_lambda_m3": {
+    "model": "bh",
+    "parameters": {
+      "U": -0.3333333333333333
+    },
+    "betas": [
+      0.055148236144304974,
+      0.09388021872351154,
+      0.15981463930255757,
+      0.27205644898023773,
+      0.46312848281447905,
+      0.788395174597099
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        30,
+        30,
+        30,
+        40,
+        50,
+        80
+      ],
+      [
+        30,
+        30,
+        30,
+        40,
+        60,
+        90
+      ],
+      [
+        30,
+        30,
+        40,
+        50,
+        80,
+        100
+      ],
+      [
+        40,
+        40,
+        40,
+        60,
+        90,
+        140
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -31.608066524985823,
+          "full_free_energy": -68.43900354481751,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -39.04113439325154,
+          "full_free_energy": -68.43900354481751,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -43.89563934652948,
+          "full_free_energy": -68.43900354481751,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -47.388554071959,
+          "full_free_energy": -68.43900354481751,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -23.45413923047556,
+          "full_free_energy": -39.826816432537505,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -27.154363482436455,
+          "full_free_energy": -39.826816432537505,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -29.553449938945576,
+          "full_free_energy": -39.826816432537505,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -31.217280275911797,
+          "full_free_energy": -39.826816432537505,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -18.739517273491156,
+          "full_free_energy": -24.550307529670974,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -20.345314505037717,
+          "full_free_energy": -24.550307529670974,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -21.370745164056217,
+          "full_free_energy": -24.550307529670974,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.025179901379307,
+          "full_free_energy": -24.550307529670974,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -16.10063330466221,
+          "full_free_energy": -17.533062913462665,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.631874019004556,
+          "full_free_energy": -17.533062913462665,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.959868459502488,
+          "full_free_energy": -17.533062913462665,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.13155472016268,
+          "full_free_energy": -17.533062913462665,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -14.761258892515137,
+          "full_free_energy": -14.96393585357226,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.862665572928705,
+          "full_free_energy": -14.96393585357226,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.921136418847386,
+          "full_free_energy": -14.96393585357226,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.94033273361295,
+          "full_free_energy": -14.96393585357226,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -14.240249600205775,
+          "full_free_energy": -14.251190565728438,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.246939694473223,
+          "full_free_energy": -14.251190565728438,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.25046273742652,
+          "full_free_energy": -14.251190565728438,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.25089236256915,
+          "full_free_energy": -14.251190565728438,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "bh_lambda_p3": {
+    "model": "bh",
+    "parameters": {
+      "U": 0.3333333333333333
+    },
+    "betas": [
+      0.07218233133971808,
+      0.13382013626037678,
+      0.24809158330540226,
+      0.45994149630234465,
+      0.8526939011890018,
+      1.5808247243840015
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        40,
+        40,
+        50,
+        70,
+        90,
+        120
+      ],
+      [
+        40,
+        50,
+        50,
+        80,
+        110,
+        170
+      ],
+      [
+        40,
+        50,
+        70,
+        100,
+        160,
+        360
+      ],
+      [
+        40,
+        50,
+        80,
+        130,
+        220,
+        720
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -36.22560697262938,
+          "full_free_energy": -63.718283952717314,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -42.24532925791781,
+          "full_free_energy": -63.718283952717314,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -46.114942579374556,
+          "full_free_energy": -63.718283952717314,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -48.87977621379977,
+          "full_free_energy": -63.718283952717314,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -29.239821662132304,
+          "full_free_energy": -39.947612199629575,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -32.04854909072705,
+          "full_free_energy": -39.947612199629575,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -33.81360944319264,
+          "full_free_energy": -39.947612199629575,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -35.01646358570614,
+          "full_free_energy": -39.947612199629575,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -25.505176035115497,
+          "full_free_energy": -28.81786024711879,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -26.644144567522126,
+          "full_free_energy": -28.81786024711879,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -27.327502496091633,
+          "full_free_energy": -28.81786024711879,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -27.744490441598735,
+          "full_free_energy": -28.81786024711879,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -23.554785643289325,
+          "full_free_energy": -24.285693737625042,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -23.897840400389416,
+          "full_free_energy": -24.285693737625042,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -24.08447381826676,
+          "full_free_energy": -24.285693737625042,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -24.170926433316602,
+          "full_free_energy": -24.285693737625042,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -22.619195002270647,
+          "full_free_energy": -22.706066257897643,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.673016892181973,
+          "full_free_energy": -22.706066257897643,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.697040499850722,
+          "full_free_energy": -22.706066257897643,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.70268050831693,
+          "full_free_energy": -22.706066257897643,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -22.279776560242283,
+          "full_free_energy": -22.282639911438004,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.281912210053484,
+          "full_free_energy": -22.282639911438004,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.28259427787154,
+          "full_free_energy": -22.282639911438004,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.28263020415942,
+          "full_free_energy": -22.282639911438004,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "bh_lambda_m1": {
+    "model": "bh",
+    "parameters": {
+      "U": -0.1111111111111111
+    },
+    "betas": [
+      0.05980006991740083,
+      0.10299372857008224,
+      0.17738621609338795,
+      0.30551248213641596,
+      0.5261844961618359,
+      0.90624815740739
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        30,
+        30,
+        30,
+        40,
+        50,
+        80
+      ],
+      [
+        30,
+        30,
+        30,
+        40,
+        60,
+        90
+      ],
+      [
+        30,
+        30,
+        40,
+        50,
+        80,
+        100
+      ],
+      [
+        40,
+        40,
+        40,
+        60,
+        90,
+        140
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -32.93841893882329,
+          "full_free_energy": -66.77756356847777,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -39.861298376758384,
+          "full_free_energy": -66.77756356847777,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -44.3729468264295,
+          "full_free_energy": -66.77756356847777,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -47.61686445040172,
+          "full_free_energy": -66.77756356847777,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -25.288188115045564,
+          "full_free_energy": -40.05174042283798,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -28.706141859071696,
+          "full_free_energy": -40.05174042283798,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -30.914172529206198,
+          "full_free_energy": -40.05174042283798,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -32.44238778409333,
+          "full_free_energy": -40.05174042283798,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -20.91093135934682,
+          "full_free_energy": -26.045922713615386,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.381746606597105,
+          "full_free_energy": -26.045922713615386,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -23.31541465653641,
+          "full_free_energy": -26.045922713615386,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -23.9078489213646,
+          "full_free_energy": -26.045922713615386,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -18.48313956069181,
+          "full_free_energy": -19.733433840417277,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -18.964048251362474,
+          "full_free_energy": -19.733433840417277,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.258287451340294,
+          "full_free_energy": -19.733433840417277,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.409727856116554,
+          "full_free_energy": -19.733433840417277,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -17.260128918298264,
+          "full_free_energy": -17.434487093806602,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.34961309165506,
+          "full_free_energy": -17.434487093806602,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.400580868038592,
+          "full_free_energy": -17.434487093806602,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.416528541635905,
+          "full_free_energy": -17.434487093806602,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -16.789132377261925,
+          "full_free_energy": -16.79802483854034,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.79464797442677,
+          "full_free_energy": -16.79802483854034,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.79751387128322,
+          "full_free_energy": -16.79802483854034,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.79782289637699,
+          "full_free_energy": -16.79802483854034,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "bh_lambda_p1": {
+    "model": "bh",
+    "parameters": {
+      "U": 0.1111111111111111
+    },
+    "betas": [
+      0.06543649131890561,
+      0.11514546153219507,
+      0.2026159570024445,
+      0.356533600940388,
+      0.6273751114182297,
+      1.1039619530638447
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        30,
+        30,
+        30,
+        40,
+        50,
+        80
+      ],
+      [
+        30,
+        30,
+        30,
+        40,
+        60,
+        90
+      ],
+      [
+        30,
+        30,
+        40,
+        50,
+        80,
+        200
+      ],
+      [
+        40,
+        40,
+        40,
+        60,
+        90,
+        140
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -34.40413110867877,
+          "full_free_energy": -65.13229230697367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -40.83886773510587,
+          "full_free_energy": -65.13229230697367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -45.02048850451101,
+          "full_free_energy": -65.13229230697367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -48.023331066283106,
+          "full_free_energy": -65.13229230697367,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -27.197958114238446,
+          "full_free_energy": -40.17821083052442,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -30.326741646541464,
+          "full_free_energy": -40.17821083052442,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -32.33753905404081,
+          "full_free_energy": -40.17821083052442,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -33.724407617103786,
+          "full_free_energy": -40.17821083052442,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -23.154413929075265,
+          "full_free_energy": -27.53018166756616,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -24.48006971591932,
+          "full_free_energy": -27.53018166756616,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -25.313938658516214,
+          "full_free_energy": -27.53018166756616,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -25.837936330426704,
+          "full_free_energy": -27.53018166756616,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -20.94977042347037,
+          "full_free_energy": -21.994904632802125,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -21.374087030217005,
+          "full_free_energy": -21.994904632802125,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -21.62973109783436,
+          "full_free_energy": -21.994904632802125,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -21.757616543908153,
+          "full_free_energy": -21.994904632802125,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -19.854667112125703,
+          "full_free_energy": -19.995709819659183,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.93003044978281,
+          "full_free_energy": -19.995709819659183,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.971933455974117,
+          "full_free_energy": -19.995709819659183,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.984001316439056,
+          "full_free_energy": -19.995709819659183,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -19.440539878525794,
+          "full_free_energy": -19.446971315860576,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.444633629889434,
+          "full_free_energy": -19.446971315860576,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.4466910952301,
+          "full_free_energy": -19.446971315860576,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.446869540475042,
+          "full_free_energy": -19.446971315860576,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "bkc_kerr_um10": {
+    "model": "bkc_kerr",
+    "parameters": {
+      "kerr_interaction": -1.0
+    },
+    "betas": [
+      0.060102447128883796,
+      0.10086407501944575,
+      0.16927033948737855,
+      0.2840699012472818,
+      0.47672680895554914,
+      0.8000441066760686
+    ],
+    "ranks": [
+      3,
+      5,
+      7
+    ],
+    "budgets": [
+      [
+        60,
+        60,
+        70,
+        80,
+        90,
+        110
+      ],
+      [
+        90,
+        110,
+        130,
+        160,
+        180,
+        220
+      ],
+      [
+        110,
+        120,
+        150,
+        170,
+        210,
+        280
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -15.563621893856977,
+          "full_free_energy": -50.04421062643136,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.584808141858115,
+          "full_free_energy": -50.04421062643136,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -26.889868508308826,
+          "full_free_energy": -50.04421062643136,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -8.312627519666387,
+          "full_free_energy": -22.82271260718757,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.931886980558225,
+          "full_free_energy": -22.82271260718757,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.03506502110194,
+          "full_free_energy": -22.82271260718757,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -4.130428907600551,
+          "full_free_energy": -9.151778390090188,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.774994633185253,
+          "full_free_energy": -9.151778390090188,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.638634530839592,
+          "full_free_energy": -9.151778390090188,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.8434982701429299,
+          "full_free_energy": -3.121169740685494,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.4213461757407013,
+          "full_free_energy": -3.121169740685494,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.6686821104757463,
+          "full_free_energy": -3.121169740685494,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -0.7388596350331393,
+          "full_free_energy": -0.9301226302987045,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.8596027823220774,
+          "full_free_energy": -0.9301226302987045,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.893310103119911,
+          "full_free_energy": -0.9301226302987045,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -0.32042508498308186,
+          "full_free_energy": -0.33213862836160507,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.3301758970489297,
+          "full_free_energy": -0.33213862836160507,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.3313552176386424,
+          "full_free_energy": -0.33213862836160507,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "bkc_kerr_um05": {
+    "model": "bkc_kerr",
+    "parameters": {
+      "kerr_interaction": -0.5
+    },
+    "betas": [
+      0.06877634964803292,
+      0.11447791221927785,
+      0.19054794930453983,
+      0.31716617013959825,
+      0.5279216063367204,
+      0.8787230438683764
+    ],
+    "ranks": [
+      3,
+      5,
+      7
+    ],
+    "budgets": [
+      [
+        60,
+        60,
+        70,
+        80,
+        90,
+        110
+      ],
+      [
+        90,
+        110,
+        130,
+        160,
+        180,
+        220
+      ],
+      [
+        110,
+        120,
+        150,
+        170,
+        210,
+        280
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -13.479073979071474,
+          "full_free_energy": -43.76535794330815,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -19.622437009541894,
+          "full_free_energy": -43.76535794330815,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -23.207693768259293,
+          "full_free_energy": -43.76535794330815,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -7.237280596151913,
+          "full_free_energy": -20.128916201592727,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.435800908506804,
+          "full_free_energy": -20.128916201592727,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.148144466780373,
+          "full_free_energy": -20.128916201592727,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -3.620707268261228,
+          "full_free_energy": -8.109872995342986,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.090182000532063,
+          "full_free_energy": -8.109872995342986,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.763531962633624,
+          "full_free_energy": -8.109872995342986,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.6400682002162816,
+          "full_free_energy": -2.775263673448661,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.162980698121791,
+          "full_free_energy": -2.775263673448661,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.3416574197920728,
+          "full_free_energy": -2.775263673448661,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -0.6830423591547736,
+          "full_free_energy": -0.85154576110849,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.7942608602326113,
+          "full_free_energy": -0.85154576110849,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.8158520090469109,
+          "full_free_energy": -0.85154576110849,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -0.31703382885388787,
+          "full_free_energy": -0.32766638921235547,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.3262898679556322,
+          "full_free_energy": -0.32766638921235547,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -0.3269271537777866,
+          "full_free_energy": -0.32766638921235547,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "jch_j05_d0": {
+    "model": "jch",
+    "parameters": {
+      "J": 0.5,
+      "delta": 0.0
+    },
+    "betas": [
+      0.14826678437384544,
+      0.2632660376883835,
+      0.467461453978681,
+      0.8300357040907619,
+      1.473831188008215,
+      2.6169698002631776
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        110,
+        110,
+        140,
+        160,
+        180,
+        240
+      ],
+      [
+        150,
+        180,
+        250,
+        280,
+        300,
+        320
+      ],
+      [
+        190,
+        250,
+        320,
+        420,
+        440,
+        500
+      ],
+      [
+        190,
+        250,
+        310,
+        370,
+        500,
+        580
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -11.307376597266803,
+          "full_free_energy": -24.855007699528667,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.261818894323298,
+          "full_free_energy": -24.855007699528667,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.18631137242754,
+          "full_free_energy": -24.855007699528667,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.61259333918452,
+          "full_free_energy": -24.855007699528667,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -8.088780647971257,
+          "full_free_energy": -14.38565848290635,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.555296028553858,
+          "full_free_energy": -14.38565848290635,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.500139897712884,
+          "full_free_energy": -14.38565848290635,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.193380333394124,
+          "full_free_energy": -14.38565848290635,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -6.298929204395431,
+          "full_free_energy": -8.772945702813349,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.948758951524072,
+          "full_free_energy": -8.772945702813349,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.357079239042523,
+          "full_free_energy": -8.772945702813349,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.648606667751473,
+          "full_free_energy": -8.772945702813349,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -5.3324638359193,
+          "full_free_energy": -6.03355380396274,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.560047960573467,
+          "full_free_energy": -6.03355380396274,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.6943317159339015,
+          "full_free_energy": -6.03355380396274,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.782835342906196,
+          "full_free_energy": -6.03355380396274,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -4.858893713019204,
+          "full_free_energy": -4.965327074493288,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.906754273583218,
+          "full_free_energy": -4.965327074493288,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.9307621844035445,
+          "full_free_energy": -4.965327074493288,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.943288903394384,
+          "full_free_energy": -4.965327074493288,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -4.684835213976579,
+          "full_free_energy": -4.690255417719871,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.688329634229972,
+          "full_free_energy": -4.690255417719871,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.689557960433544,
+          "full_free_energy": -4.690255417719871,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.689913881810354,
+          "full_free_energy": -4.690255417719871,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "jch_j15_d0": {
+    "model": "jch",
+    "parameters": {
+      "J": 1.5,
+      "delta": 0.0
+    },
+    "betas": [
+      0.06872590951024904,
+      0.1183687864200389,
+      0.20387026811865333,
+      0.35113214792354497,
+      0.6047658957001263,
+      1.0416072432126384
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        110,
+        110,
+        140,
+        160,
+        180,
+        240
+      ],
+      [
+        150,
+        180,
+        250,
+        280,
+        300,
+        320
+      ],
+      [
+        190,
+        250,
+        320,
+        420,
+        440,
+        500
+      ],
+      [
+        190,
+        250,
+        310,
+        370,
+        500,
+        580
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -23.862062512657015,
+          "full_free_energy": -53.455058631866905,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -30.31876112786569,
+          "full_free_energy": -53.455058631866905,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -34.47982725009165,
+          "full_free_energy": -53.455058631866905,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -37.57368298059521,
+          "full_free_energy": -53.455058631866905,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -17.213740166501726,
+          "full_free_energy": -31.658932614158175,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -20.57702711426907,
+          "full_free_energy": -31.658932614158175,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.703452677563085,
+          "full_free_energy": -31.658932614158175,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -24.276090741878484,
+          "full_free_energy": -31.658932614158175,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -13.420033392478128,
+          "full_free_energy": -19.48903619491174,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -15.017077491249452,
+          "full_free_energy": -19.48903619491174,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -15.987023387051991,
+          "full_free_energy": -19.48903619491174,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.694393815465354,
+          "full_free_energy": -19.48903619491174,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -11.33365692561444,
+          "full_free_energy": -13.23574913382385,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.961581689522795,
+          "full_free_energy": -13.23574913382385,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.309183232397594,
+          "full_free_energy": -13.23574913382385,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.55253496099915,
+          "full_free_energy": -13.23574913382385,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -10.308987711241603,
+          "full_free_energy": -10.658385253861972,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.474006511582232,
+          "full_free_energy": -10.658385253861972,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.546583383176538,
+          "full_free_energy": -10.658385253861972,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.59154223025841,
+          "full_free_energy": -10.658385253861972,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -9.939000902247745,
+          "full_free_energy": -9.966648789034759,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.958272283090915,
+          "full_free_energy": -9.966648789034759,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.963191454771364,
+          "full_free_energy": -9.966648789034759,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.965427753312893,
+          "full_free_energy": -9.966648789034759,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "jch_j05_d2": {
+    "model": "jch",
+    "parameters": {
+      "J": 0.5,
+      "delta": 2.0
+    },
+    "betas": [
+      0.11620657252206001,
+      0.20864010695065888,
+      0.3745975230455984,
+      0.6725615047018862,
+      1.2075332851354807,
+      2.1680346325447317
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        60,
+        70,
+        80,
+        90,
+        110,
+        130
+      ],
+      [
+        100,
+        110,
+        140,
+        160,
+        210,
+        270
+      ],
+      [
+        140,
+        160,
+        200,
+        280,
+        300,
+        480
+      ],
+      [
+        190,
+        250,
+        310,
+        370,
+        500,
+        1150
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -12.428291542646964,
+          "full_free_energy": -29.64559174128432,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.143877604176755,
+          "full_free_energy": -29.64559174128432,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -18.584780530612246,
+          "full_free_energy": -29.64559174128432,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -20.34861545924128,
+          "full_free_energy": -29.64559174128432,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -8.260209110668843,
+          "full_free_energy": -16.094557100260474,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.056676685471121,
+          "full_free_energy": -16.094557100260474,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.232791460815308,
+          "full_free_energy": -16.094557100260474,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.055049796835439,
+          "full_free_energy": -16.094557100260474,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -5.9648137350760395,
+          "full_free_energy": -8.926163530311085,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.727599391532062,
+          "full_free_energy": -8.926163530311085,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.222253196173995,
+          "full_free_energy": -8.926163530311085,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.543143625527134,
+          "full_free_energy": -8.926163530311085,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -4.734547244383284,
+          "full_free_energy": -5.509942308870587,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.981643033153755,
+          "full_free_energy": -5.509942308870587,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.137443479991915,
+          "full_free_energy": -5.509942308870587,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.221550911217506,
+          "full_free_energy": -5.509942308870587,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -4.133013128364471,
+          "full_free_energy": -4.2347443996342236,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.177549392413048,
+          "full_free_energy": -4.2347443996342236,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.203630289630126,
+          "full_free_energy": -4.2347443996342236,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.212512550336353,
+          "full_free_energy": -4.2347443996342236,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -3.9107955208015164,
+          "full_free_energy": -3.9148186094937913,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.913164581679248,
+          "full_free_energy": -3.9148186094937913,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.914393978258736,
+          "full_free_energy": -3.9148186094937913,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.914540098898377,
+          "full_free_energy": -3.9148186094937913,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "jch_j15_d2": {
+    "model": "jch",
+    "parameters": {
+      "J": 1.5,
+      "delta": 2.0
+    },
+    "betas": [
+      0.05786650098161772,
+      0.09801150024820507,
+      0.1660071719898097,
+      0.28117497520459533,
+      0.47624066920529096,
+      0.8066335734183667
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        60,
+        70,
+        80,
+        90,
+        110,
+        130
+      ],
+      [
+        100,
+        110,
+        140,
+        160,
+        210,
+        270
+      ],
+      [
+        140,
+        160,
+        200,
+        280,
+        300,
+        480
+      ],
+      [
+        190,
+        250,
+        310,
+        370,
+        500,
+        580
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -25.983027232256582,
+          "full_free_energy": -61.33475006453973,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -33.57420563410433,
+          "full_free_energy": -61.33475006453973,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -38.525249262848135,
+          "full_free_energy": -61.33475006453973,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -42.16231263809531,
+          "full_free_energy": -61.33475006453973,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -18.282770655743757,
+          "full_free_energy": -35.98528238017844,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -22.28342753715192,
+          "full_free_energy": -35.98528238017844,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -24.8738823367135,
+          "full_free_energy": -35.98528238017844,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -26.748279042193815,
+          "full_free_energy": -35.98528238017844,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -13.823832296709295,
+          "full_free_energy": -21.511336647835265,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -15.738404585681057,
+          "full_free_energy": -21.511336647835265,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.961184291296192,
+          "full_free_energy": -21.511336647835265,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -17.817289296013147,
+          "full_free_energy": -21.511336647835265,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -11.341126601376939,
+          "full_free_energy": -13.846526307854663,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.09264355323326,
+          "full_free_energy": -13.846526307854663,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.558277710116554,
+          "full_free_energy": -13.846526307854663,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.859601356432876,
+          "full_free_energy": -13.846526307854663,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -10.109918428733456,
+          "full_free_energy": -10.582059732586682,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.302592377795587,
+          "full_free_energy": -10.582059732586682,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.412990938156959,
+          "full_free_energy": -10.582059732586682,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.47143860238199,
+          "full_free_energy": -10.582059732586682,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -9.659029094967451,
+          "full_free_energy": -9.695652465081967,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.679890771032401,
+          "full_free_energy": -9.695652465081967,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.689867410541964,
+          "full_free_energy": -9.695652465081967,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.693127876829298,
+          "full_free_energy": -9.695652465081967,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "pf_d16": {
+    "model": "pf",
+    "parameters": {
+      "photon_cutoff": 16
+    },
+    "betas": [
+      0.17997262923745438,
+      0.341636926863898,
+      0.648519668193626,
+      1.2310664537780522,
+      2.3368984595933417,
+      4.436067926057149
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        150,
+        150,
+        150,
+        180,
+        210,
+        240
+      ],
+      [
+        150,
+        150,
+        150,
+        180,
+        220,
+        320
+      ],
+      [
+        150,
+        150,
+        150,
+        220,
+        550,
+        750
+      ],
+      [
+        150,
+        150,
+        180,
+        260,
+        840,
+        1300
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -6.7708238436257115,
+          "full_free_energy": -17.762410698157115,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -9.271367874934013,
+          "full_free_energy": -17.762410698157115,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.894523674100505,
+          "full_free_energy": -17.762410698157115,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -12.02492040923997,
+          "full_free_energy": -17.762410698157115,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -3.8916410552524496,
+          "full_free_energy": -8.069896096505701,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.061169905142882,
+          "full_free_energy": -8.069896096505701,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.807861777592027,
+          "full_free_energy": -8.069896096505701,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.293933755477706,
+          "full_free_energy": -8.069896096505701,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -2.388128121287198,
+          "full_free_energy": -3.7251351923066367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.8731349984464356,
+          "full_free_energy": -3.7251351923066367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.1704040852738418,
+          "full_free_energy": -3.7251351923066367,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.3386284157232327,
+          "full_free_energy": -3.7251351923066367,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.6215797896255837,
+          "full_free_energy": -1.9412222761323377,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.7763349727189888,
+          "full_free_energy": -1.9412222761323377,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.8611781678141517,
+          "full_free_energy": -1.9412222761323377,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.89656264746341,
+          "full_free_energy": -1.9412222761323377,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.2638853206923808,
+          "full_free_energy": -1.3055935639302154,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2910312603346488,
+          "full_free_energy": -1.3055935639302154,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3019122518389108,
+          "full_free_energy": -1.3055935639302154,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3042165212991894,
+          "full_free_energy": -1.3055935639302154,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.1391284063317377,
+          "full_free_energy": -1.140673393093978,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1404170721431997,
+          "full_free_energy": -1.140673393093978,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406580754356626,
+          "full_free_energy": -1.140673393093978,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.140670389579721,
+          "full_free_energy": -1.140673393093978,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "pf_d32": {
+    "model": "pf",
+    "parameters": {
+      "photon_cutoff": 32
+    },
+    "betas": [
+      0.1901094186177943,
+      0.35694602049509266,
+      0.6701954194254607,
+      1.2583468491842853,
+      2.3626493809961477,
+      4.436067926057149
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "budgets": [
+      [
+        150,
+        150,
+        150,
+        180,
+        210,
+        240
+      ],
+      [
+        150,
+        150,
+        150,
+        180,
+        220,
+        320
+      ],
+      [
+        150,
+        150,
+        150,
+        220,
+        550,
+        750
+      ],
+      [
+        150,
+        150,
+        180,
+        260,
+        840,
+        1300
+      ]
+    ],
+    "high": false,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -6.44592242541019,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -8.795880080727207,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.319851446191253,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.376828402404703,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -3.754619633249092,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.861168826852191,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.566420893940162,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.02248854709735,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -2.334635509174211,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.7957866278949695,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.077487129289141,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.235241305816307,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.6038763949166899,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.751548920717641,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.8320034180294256,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.8650449313013469,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.2601872340617075,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2863089758937198,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2966914253744652,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2988536336296939,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.1391284063317373,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.140417072143199,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406580754356619,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406703895797203,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  },
+  "pf_high": {
+    "model": "pf",
+    "parameters": {
+      "photon_cutoff": 32
+    },
+    "betas": [
+      0.1901094186177943,
+      0.35694602049509266,
+      0.6701954194254607,
+      1.2583468491842853,
+      2.3626493809961477,
+      4.436067926057149
+    ],
+    "ranks": [
+      3,
+      5,
+      7,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ],
+    "budgets": [
+      [
+        160,
+        160,
+        160,
+        160,
+        170,
+        160
+      ],
+      [
+        160,
+        160,
+        160,
+        160,
+        170,
+        160
+      ],
+      [
+        160,
+        160,
+        160,
+        160,
+        170,
+        160
+      ],
+      [
+        160,
+        200,
+        260,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        200,
+        260,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        200,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        200,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ],
+      [
+        160,
+        840,
+        650,
+        450,
+        320,
+        160
+      ]
+    ],
+    "high": true,
+    "reference": [
+      [
+        {
+          "rank_m_free_energy": -6.44592242541019,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -8.795880080727207,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -10.319851446191253,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -11.815506765739356,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -14.334367871011976,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -15.448653917474946,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.041883257774842,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.376855984955483,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.57662977392364,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.696206282136256,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.76957722757171,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.81452920937785,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -16.84232970301942,
+          "full_free_energy": -16.874859680956455,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -3.754619633249092,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -4.861168826852191,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -5.566420893940162,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -6.209329309144087,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.149277719089492,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.45729273633086,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.57558018029262,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.621885559630179,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.6409762255568925,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.64864057079183,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.6518073711244,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.65309461884053,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -7.653623677073671,
+          "full_free_energy": -7.653951404423703,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -2.334635509174211,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -2.7957866278949695,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.077487129289141,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.2976706532545226,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5380080165869314,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5786270473019406,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5862776066747393,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5876579778771376,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.587926442712423,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5879749863187547,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5879842884128847,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5879860019189636,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -3.5879863254510638,
+          "full_free_energy": -3.58798639801339,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.6038763949166899,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.751548920717641,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.8320034180294256,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.876924295846869,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.9045988130669032,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.9057406176872904,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.905792483312891,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.905794531423239,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.905794628740852,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.9057946325609503,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.9057946327358266,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.905794632743027,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.9057946327433442,
+          "full_free_energy": -1.9057946327433584,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.2601872340617075,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2863089758937198,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2966914253744652,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.2994645756061307,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.300126157196592,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001277968038742,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.300127802087073,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.300127802098164,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001278020982046,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001278020982046,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001278020982046,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001278020982046,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.3001278020982046,
+          "full_free_energy": -1.3001278020982046,
+          "source": "ED_stop_only"
+        }
+      ],
+      [
+        {
+          "rank_m_free_energy": -1.1391284063317373,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.140417072143199,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406580754356619,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406725024703428,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930846795,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939772,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        },
+        {
+          "rank_m_free_energy": -1.1406733930939774,
+          "full_free_energy": -1.1406733930939774,
+          "source": "ED_stop_only"
+        }
+      ]
+    ]
+  }
+}
