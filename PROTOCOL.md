@@ -21,6 +21,59 @@ gate pools and rescue blocks. The [molecular Hamiltonian](src/scripts/tepid_paul
 uses the tabulated integrals, including nuclear repulsion. Both photon parities
 and the triplet with Sz = 0 are retained.
 
+## BKC+Kerr reference states
+
+The BKC default `reference_selection="auxiliary_free"` allocates references
+using an auxiliary number-conserving, noninteracting ring. Only this allocation
+sets Delta=U=0. For the three-site periodic ring, the analytical dispersion is
+`epsilon(q)=-mu-2 J cos(q)`, with `q=0,+/-2 pi/3`. At mu/J=-3.5, the mode
+energies are (1.5,4.5,4.5) J. A best-first occupation heap generates the lowest
+many-body levels, including multiplicities, without numerical diagonalization.
+Energy ties prefer smaller total boson number. To stabilize analytical
+degeneracies, ordering keys round energy divided by the largest free-mode
+energy to twelve decimal places; physical energies and probabilities are
+not rounded.
+
+In even parity, the first seven auxiliary levels have energies
+(0,3,6,6,6,9,9) J and particle numbers (0,2,2,2,4,2,2). Each entry draws the
+next unused site Fock state from that number sector, ordered by increasing
+sum(n_r^2) and then lexicographically: compare occupations from left to right
+and prefer the smaller occupation at the first differing site. Both U/J=-0.5
+and -1 use the ordered list
+
+```text
+000, 011, 101, 110, 112, 002, 020
+```
+
+Ranks 3 and 5 use the corresponding prefixes. These auxiliary levels are
+allocation energies, not diagonal energies of the site configurations.
+The physical Hamiltonian initializes weights and determines the optimization:
+its Fock diagonal in units of J is `3.5 N + (-U/J) sum_r n_r(n_r-1)/2`.
+Thus the 112 reference has diagonal energy 14.5 or 15 J, and 002/020 have
+7.5 or 8 J, for U/J=-0.5 or -1 respectively.
+
+For three sites, mu/J=-3.5, D=6 and ranks at most seven, a sufficient interval
+of agreement with the fixed-number interacting benchmark is -1.5<U/J<0.
+Writing u=-U/J, its first three N=2 levels are at most (6+u) J; the first
+N=4 level is between (6+u) J and (6+2u) J < 9 J; the remaining N=2 levels
+are between 9 J and (9+u) J. The next N=4 level is at least (9+u) J, and
+N>=6 is bounded below by (3N/2+3u) J. Smaller-N tie breaking fixes the
+boundaries. Outside this interval the analytical allocation is a heuristic,
+not an asserted equality of interacting spectra or reference counts.
+
+The simulator still builds its finite basis and physical Hamiltonian; this
+change removes interacting-block diagonalization from reference allocation.
+The analytical selector requires nonnegative free-mode energies and raises
+an error otherwise, rather than silently reverting to diagonalization. An
+explicit `diagonal_energy` diagnostic remains available. The former
+`occupation_aware` setting is a compatibility alias for `auxiliary_free`.
+Metadata records the effective selector, auxiliary energies and ordering rules.
+
+`python src/check_bkc_references.py` checks the allocation, rank prefixes,
+physical diagonal probabilities and all 36 saved selected BKC circuits.
+Its bounded interacting-sector check is a validation benchmark only; the
+preparation path is also exercised with eigensolver calls forbidden.
+
 ## Search and selection
 
 1. Start with an empty circuit and diagonal Boltzmann probabilities. Where

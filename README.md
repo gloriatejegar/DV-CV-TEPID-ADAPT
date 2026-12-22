@@ -64,6 +64,15 @@ weights from the diagonal reference energies. It also tries available
 [warm starts](src/model.py) from the preceding temperature at fixed rank
 and the preceding rank at fixed temperature.
 
+For BKC+Kerr, [reference allocation](src/scripts/bkc_references.py) uses the
+analytical spectrum of an auxiliary free ring, without diagonalizing
+interacting number blocks. Both paper couplings use prefixes of
+`000, 011, 101, 110, 112, 002, 020` for ranks 3, 5 and 7. Weights and circuit
+optimization retain the full physical Hamiltonian. The
+[protocol](PROTOCOL.md#bkckerr-reference-states) gives the allocation and
+tie-breaking rules; `python src/check_bkc_references.py` verifies them and
+replays the saved BKC circuits.
+
 At each ADAPT step, JAX evaluates the free-energy gradients of eligible gates
 at the identity. The optimizer tests the five gates with the largest gradient
 norms. It varies each trial gate separately with the circuit and weights fixed,

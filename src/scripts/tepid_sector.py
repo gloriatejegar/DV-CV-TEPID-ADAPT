@@ -15,6 +15,11 @@ import jax.numpy as jnp
 import numpy as np
 from jax.experimental import sparse as jsparse
 
+from bkc_references import (
+    bkc_auxiliary_free_reference_states,
+    canonical_bkc_reference_selection,
+)
+
 jax.config.update("jax_enable_x64", True)
 
 
@@ -90,72 +95,28 @@ def diagonal_energy_ordered_states(
     return [tuple(basis[index]) for index in order[: int(rank)]]
 
 
-def bkc_occupation_aware_reference_states(
-    hamiltonian,
-    basis: Sequence[tuple[int, ...]],
-    rank: int,
-) -> list[tuple[int, ...]]:
-    """Allocate BKC references by the energies of the fixed-number blocks.
-
-    Within each block, order Fock states by diagonal energy and break ties by
-    occupation balance. Increasing the rank preserves the reference prefix.
-    """
-    if rank < 1 or rank > len(basis):
-        raise ValueError(f"rank must lie in [1,{len(basis)}].")
-    states = [tuple(int(number) for number in state) for state in basis]
-    if len(set(states)) != len(states):
-        raise ValueError("basis must contain distinct Fock states.")
-    if len({sum(state) % 2 for state in states}) != 1:
-        raise ValueError("basis must contain only one parity sector.")
-
-    dense = np.asarray(matrix_to_dense(hamiltonian))
-    if dense.shape != (len(states), len(states)):
-        raise ValueError("The Hamiltonian dimension must equal the number of basis states.")
-    diagonal = np.real(np.diag(dense))
-    by_number: defaultdict[int, list[int]] = defaultdict(list)
-    for index, state in enumerate(states):
-        by_number[sum(state)].append(index)
-
-    proxy_levels: list[tuple[float, int, int]] = []
-    fock_candidates: dict[int, list[int]] = {}
-    for number, indices in by_number.items():
-        block = dense[np.ix_(indices, indices)]
-        for level, energy in enumerate(np.linalg.eigvalsh(block)):
-            proxy_levels.append((float(energy), number, level))
-        fock_candidates[number] = sorted(
-            indices,
-            key=lambda index: (
-                float(diagonal[index]),
-                sum(occupation * occupation for occupation in states[index]),
-                states[index],
-            ),
-        )
-
-    # Quantization makes symmetry-enforced cross-sector degeneracies stable
-    # against floating-point eigensolver noise.  Prefer lower occupation when
-    # proxy energies coincide, without changing any physical energy value.
-    proxy_levels.sort(key=lambda entry: (round(entry[0], 10), entry[1], entry[2]))
-    selected_per_number: defaultdict[int, int] = defaultdict(int)
-    selected: list[tuple[int, ...]] = []
-    for _, number, _ in proxy_levels[:rank]:
-        index = fock_candidates[number][selected_per_number[number]]
-        selected.append(states[index])
-        selected_per_number[number] += 1
-    return selected
-
-
 def select_bkc_reference_states(
     hamiltonian,
     basis: Sequence[tuple[int, ...]],
     rank: int,
-    strategy: str = "occupation_aware",
+    strategy: str = "auxiliary_free",
+    *,
+    hopping: float | None = None,
+    chemical_potential: float | None = None,
+    periodic: bool = True,
 ) -> list[tuple[int, ...]]:
-    """Select BKC Fock states by occupation or diagonal energy."""
-    if strategy == "occupation_aware":
-        return bkc_occupation_aware_reference_states(hamiltonian, basis, rank)
+    """Use analytical free modes, or an explicit diagonal-energy diagnostic."""
+    strategy = canonical_bkc_reference_selection(strategy)
+    if strategy == "auxiliary_free":
+        if hopping is None or chemical_potential is None:
+            raise ValueError("Auxiliary reference selection requires hopping and chemical_potential.")
+        return bkc_auxiliary_free_reference_states(
+            basis, rank, hopping=hopping, chemical_potential=chemical_potential,
+            periodic=periodic,
+        )
     if strategy == "diagonal_energy":
         return diagonal_energy_ordered_states(hamiltonian, basis, rank)
-    raise ValueError("BKC reference selection must be 'occupation_aware' or 'diagonal_energy'.")
+    raise AssertionError("Unreachable BKC reference selection.")
 
 
 def fixed_number_basis(

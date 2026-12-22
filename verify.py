@@ -48,6 +48,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
     OUT.mkdir(parents=True, exist_ok=True)
+    run("check_bkc_references")
     run("tables", "--out", ROOT / "build/tables")
     run("pauli", "--out", ROOT / "build/tables")
     run("replay", OUT / "replay.csv")

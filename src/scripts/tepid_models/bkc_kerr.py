@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from bkc_references import (
+    ENERGY_TIE_DIGITS,
+    bkc_free_mode_energies,
+    canonical_bkc_reference_selection,
+)
 from gate_pools import generate_gate_pool_BKC_all_to_all, nearest_neighbor_pairs
 from tepid_ho_hamiltonian import bosonic_kitaev_hamiltonian
 from tepid_sector import (
@@ -24,7 +29,7 @@ DEFAULTS = dict(
     kerr_interaction=-0.5,
     periodic=True,
     parity="even",
-    reference_selection="occupation_aware",
+    reference_selection="auxiliary_free",
 )
 
 
@@ -76,8 +81,10 @@ def build(params: dict, rank: int) -> ModelComponents:
     periodic = bool(params["periodic"])
     hamiltonian, basis = build_hamiltonian(params)
     rank = checked_rank(rank, len(basis))
+    reference_selection = canonical_bkc_reference_selection(params["reference_selection"])
     references = select_bkc_reference_states(
-        hamiltonian, basis, rank, params["reference_selection"]
+        hamiltonian, basis, rank, reference_selection,
+        hopping=params["J"], chemical_potential=params["mu"], periodic=periodic,
     )
     pool = build_gate_pool(params)
     block = build_rescue_block(params, pool)
@@ -104,6 +111,21 @@ def build(params: dict, rank: int) -> ModelComponents:
             mu=params["mu"],
             kerr_interaction=(params["kerr_interaction"]),
             periodic=periodic,
-            reference_selection=params["reference_selection"],
+            reference_selection=reference_selection,
+            reference_allocation=(
+                dict(
+                    auxiliary_pairing=0.0,
+                    auxiliary_kerr_interaction=0.0,
+                    mode_energies=bkc_free_mode_energies(
+                        sites, params["J"], params["mu"], periodic=periodic
+                    ),
+                    energy_tie_scaled_decimals=ENERGY_TIE_DIGITS,
+                    level_tie_break="smaller_total_number",
+                    fock_order="sum_squared_occupations_then_lexicographic",
+                    selected_particle_numbers=[sum(state) for state in references],
+                    initial_weights="physical_hamiltonian_diagonal_boltzmann",
+                )
+                if reference_selection == "auxiliary_free" else None
+            ),
         ),
     )
